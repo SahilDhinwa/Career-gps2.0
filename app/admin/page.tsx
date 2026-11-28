@@ -18,6 +18,7 @@ import {
   Activity,
   AlertTriangle,
   ArrowLeft,
+  Calendar,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -62,9 +63,20 @@ type Visitor = {
   time: string | null;
 };
 
+type DailyMetric = {
+  date: string;
+  totalVisits: number;
+  uniqueVisitors: number;
+};
+
 type AnalyticsResponse = {
+  source: "aggregated" | "pending_migration";
+  schemaVersion?: number;
   totalViews: number;
+  uniqueVisitors: number;
   uniqueIPs: number;
+  updatedAt: string | null;
+  daily: DailyMetric[];
   recent: Visitor[];
 };
 
@@ -659,7 +671,7 @@ export default function AdminPage() {
   }
 
   // ------------------------------------------
-  // DERIVED USER DATA
+  // DERIVED USER & ANALYTICS DATA
   // ------------------------------------------
 
   const filteredUsers =
@@ -687,6 +699,15 @@ export default function AdminPage() {
     users.filter(
       (user) => user.isPremium
     ).length;
+
+  const dailyList = Array.isArray(analytics?.daily)
+    ? analytics.daily
+    : [];
+
+  const maxDailyVisits = Math.max(
+    1,
+    ...dailyList.map((day) => day.totalVisits)
+  );
 
   const inputClass =
     "w-full rounded-xl border border-emerald-900/60 bg-black/40 px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-emerald-500";
@@ -1135,11 +1156,43 @@ export default function AdminPage() {
             <Panel>
               <SectionHeading
                 icon={Activity}
-                title="Analytics Node"
-                subtitle="Restricted visitor intelligence retrieved from the administrator API."
+                title="Analytics Node 2.0"
+                subtitle="Pre-aggregated visitor intelligence served from global counters and UTC daily rollups."
               />
 
-              <div className="mb-5 flex justify-end">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                {analytics ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider ${
+                        analytics.source === "aggregated"
+                          ? "border-emerald-700/70 bg-emerald-950/60 text-emerald-300"
+                          : "border-amber-700/70 bg-amber-950/60 text-amber-300"
+                      }`}
+                    >
+                      {analytics.source === "aggregated" ? (
+                        <>
+                          <CheckCircle2 size={12} />
+                          Aggregated Counters Active
+                        </>
+                      ) : (
+                        <>
+                          <AlertTriangle size={12} />
+                          Migration Pending
+                        </>
+                      )}
+                    </span>
+
+                    {analytics.updatedAt && (
+                      <span className="font-mono text-[10px] text-zinc-500">
+                        Updated {formatDate(analytics.updatedAt)}
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <div />
+                )}
+
                 <button
                   type="button"
                   onClick={() =>
@@ -1171,10 +1224,10 @@ export default function AdminPage() {
                 <Spinner />
               ) : analytics ? (
                 <>
-                  <div className="mb-6 grid gap-4 sm:grid-cols-3">
+                  <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
                     <div className="rounded-xl border border-emerald-900/50 bg-black/30 p-5">
                       <p className="text-xs text-zinc-500">
-                        Recorded Views
+                        Total Visits
                       </p>
 
                       <p className="mt-3 text-3xl font-bold text-emerald-400">
@@ -1184,7 +1237,17 @@ export default function AdminPage() {
 
                     <div className="rounded-xl border border-emerald-900/50 bg-black/30 p-5">
                       <p className="text-xs text-zinc-500">
-                        Unique IPs
+                        Unique Visitors
+                      </p>
+
+                      <p className="mt-3 text-3xl font-bold text-white">
+                        {analytics.uniqueVisitors.toLocaleString()}
+                      </p>
+                    </div>
+
+                    <div className="rounded-xl border border-emerald-900/50 bg-black/30 p-5">
+                      <p className="text-xs text-zinc-500">
+                        Recent IPs (Top 100)
                       </p>
 
                       <p className="mt-3 text-3xl font-bold text-white">
@@ -1194,7 +1257,7 @@ export default function AdminPage() {
 
                     <div className="rounded-xl border border-emerald-900/50 bg-black/30 p-5">
                       <p className="text-xs text-zinc-500">
-                        Recent Records
+                        Recent Feed Rows
                       </p>
 
                       <p className="mt-3 text-3xl font-bold text-white">
@@ -1202,6 +1265,60 @@ export default function AdminPage() {
                       </p>
                     </div>
                   </div>
+
+                  {/* 14-DAY UTC ROLLUP BREAKDOWN */}
+
+                  {dailyList.length > 0 && (
+                    <div className="mb-6 rounded-xl border border-zinc-800 bg-black/30 p-4">
+                      <div className="mb-3 flex items-center justify-between gap-2">
+                        <p className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-emerald-400">
+                          <Calendar size={14} />
+                          Daily Activity (Latest 14 Days · UTC)
+                        </p>
+                        <span className="font-mono text-[10px] text-zinc-500">
+                          analytics_daily
+                        </span>
+                      </div>
+
+                      <div className="space-y-2">
+                        {dailyList.map((day) => {
+                          const barWidth = Math.max(
+                            4,
+                            Math.round(
+                              (day.totalVisits / maxDailyVisits) * 100
+                            )
+                          );
+
+                          return (
+                            <div
+                              key={day.date}
+                              className="grid grid-cols-[90px_1fr_auto] items-center gap-3 font-mono text-xs"
+                            >
+                              <span className="text-zinc-400">
+                                {day.date}
+                              </span>
+
+                              <div className="h-2 overflow-hidden rounded-full bg-zinc-900">
+                                <div
+                                  className="h-full rounded-full bg-emerald-500/80"
+                                  style={{ width: `${barWidth}%` }}
+                                />
+                              </div>
+
+                              <span className="text-right text-[11px] text-zinc-300">
+                                <strong className="text-emerald-300">
+                                  {day.totalVisits}
+                                </strong>{" "}
+                                visits · {day.uniqueVisitors} unique
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* BOUNDED RECENT VISITORS TABLE */}
 
                   <div className="overflow-x-auto rounded-xl border border-zinc-800">
                     <table className="w-full min-w-[600px] text-left text-sm">
@@ -1261,11 +1378,10 @@ export default function AdminPage() {
                   </div>
 
                   <p className="mt-4 text-xs text-zinc-500">
-                    Unique IPs are an approximation,
-                    not a count of unique people.
-                    Recent records are limited to
-                    the latest 100 returned by
-                    the API.
+                    Total Visits and Unique Visitors are read directly from
+                    aggregated counters without scanning the visitors
+                    collection. Recent feed rows are bounded to the latest
+                    100 visits.
                   </p>
                 </>
               ) : null}
