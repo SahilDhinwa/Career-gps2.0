@@ -1,25 +1,121 @@
-import { NextResponse } from "next/server";
-import Razorpay from "razorpay";
+import { NextRequest, NextResponse } from "next/server";
+import { randomBytes } from "node:crypto";
+import { FieldValue } from "firebase-admin/firestore";
+import { getAdminDb } from "../../../lib/firebase-admin";
+import {
+  PaymentAuthError,
+  requireAuthenticatedUser,
+} from "../../../lib/auth/payment-user";
+import { getPaidPlan } from "../../../lib/payments/plans";
+import {
+  PAYMENT_ORDERS_COLLECTION,
+  getRazorpayClient,
+  getRazorpayPublicKey,
+} from "../../../lib/payments/razorpay";
 
-// Initialize Razorpay with your hidden secret keys
-const razorpay = new Razorpay({
-  key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
-  key_secret: process.env.RAZORPAY_KEY_SECRET!,
-});
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
-export async function POST(request: Request) {
+const HEADERS = {
+  "Cache-Control": "private, no-store",
+  "X-Content-Type-Options": "nosniff",
+};
+
+function jsonError(message: string, status: number) {
+  return NextResponse.json(
+    { success: false, error: message },
+    { status, headers: HEADERS }
+  );
+}
+
+export async function POST(request: NextRequest) {
   try {
-    // 1. Create an order for ₹999 (Razorpay expects the amount in paise, so multiply by 100)
+    const origin = request.headers.get("origin");
+    if (!origin || origin !== request.nextUrl.origin) {
+      return jsonError("Invalid request origin.", 403);
+    }
+
+    const user = await requireAuthenticatedUser(request);
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return jsonError("Invalid JSON request body.", 400);
+    }
+
+    const requestedPlanId =
+      body &&
+      typeof body === "object" &&
+      "planId" in body
+        ? (body as Record<string, unknown>).planId
+        : "semester";
+
+    const plan = getPaidPlan(requestedPlanId);
+    if (!plan) {
+      return jsonError("Invalid subscription plan selected.", 400);
+    }
+
+    const receipt = `atreya_${plan.id}_${randomBytes(6).toString("hex")}`.slice(
+      0,
+      40
+    );
+
+    const razorpay = getRazorpayClient();
+
     const order = await razorpay.orders.create({
-      amount: 999 * 100, 
+      amount: plan.amountPaise,
       currency: "INR",
-      receipt: "receipt_" + Math.random().toString(36).substring(7),
+      receipt,
+      notes: {
+        uid: user.uid,
+        planId: plan.id,
+        email: user.email || "",
+        brand: "ATREYA Med",
+      },
     });
 
-    // 2. Send the secure Order ID back to the frontend
-    return NextResponse.json({ orderId: order.id }, { status: 200 });
+    const db = getAdminDb();
+    await db
+      .collection(PAYMENT_ORDERS_COLLECTION)
+      .doc(order.id)
+      .set({
+        orderId: order.id,
+        receipt,
+        uid: user.uid,
+        email: user.email,
+        planId: plan.id,
+        planName: plan.name,
+        amountPaise: plan.amountPaise,
+        currency: "INR",
+        durationDays: plan.durationDays,
+        status: "created",
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+
+    return NextResponse.json(
+      {
+        success: true,
+        orderId: order.id,
+        amount: plan.amountPaise,
+        currency: "INR",
+        planId: plan.id,
+        planName: plan.name,
+        description: plan.description,
+        keyId: getRazorpayPublicKey(),
+      },
+      { status: 200, headers: HEADERS }
+    );
   } catch (error) {
-    console.error("Razorpay Error:", error);
-    return NextResponse.json({ error: "Failed to create order" }, { status: 500 });
+    if (error instanceof PaymentAuthError) {
+      return jsonError(error.message, error.status);
+    }
+
+    console.error("Razorpay order creation failed:", error);
+    return jsonError(
+      "Could not create payment order. Please try again.",
+      500
+    );
   }
 }
