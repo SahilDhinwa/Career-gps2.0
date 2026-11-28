@@ -1,0 +1,164 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { ArrowLeft } from "lucide-react";
+import { MERCHANT_INFO } from "../../lib/legal/merchant";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy | ATREYA Med",
+  description:
+    "How ATREYA Med collects, uses, stores, and protects student and visitor data.",
+};
+
+export default function PrivacyPolicyPage() {
+  return (
+    <main className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6">
+      <article className="max-w-4xl mx-auto space-y-6">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 rounded-xl border border-surfaceBorder bg-surface px-4 py-2 text-xs font-bold text-foreground/80 hover:border-primary/50 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to Home
+        </Link>
+
+        <div className="rounded-2xl border border-surfaceBorder bg-surface p-6 sm:p-10 space-y-6">
+          <header className="border-b border-surfaceBorder pb-5">
+            <p className="text-xs font-extrabold uppercase tracking-widest text-primary">
+              Legal Disclosure
+            </p>
+            <h1 className="mt-1 font-heading text-3xl font-extrabold text-foreground">
+              Privacy Policy
+            </h1>
+            <p className="mt-2 text-xs text-foreground/60">
+              Last Updated: {MERCHANT_INFO.lastUpdated} · Operated by{" "}
+              {MERCHANT_INFO.legalName} ({MERCHANT_INFO.brandName})
+            </p>
+          </header>
+
+          <section className="space-y-2 text-sm text-foreground/80 leading-relaxed">
+            <h2 className="font-heading text-lg font-bold text-foreground">
+              1. Information We Collect
+            </h2>
+            <p>
+              When you register, study, or purchase a digital pass on{" "}
+              <strong>{MERCHANT_INFO.brandName}</strong>, we collect only the
+              information necessary to deliver and secure the service:
+            </p>
+            <ul className="list-disc pl-5 space-y-1.5">
+              <li>
+                <strong>Account Details:</strong> Your name, email address,
+                profile photo (if signing in via Google/Firebase Auth), and
+                unique user identifier.
+              </li>
+              <li>
+                <strong>Academic Progress:</strong> Syllabus checklist progress,
+                MCQ practice records, and plan entitlement status stored in
+                Google Cloud Firestore.
+              </li>
+              <li>
+                <strong>Payment Records:</strong> Razorpay Order ID, Payment ID,
+                selected plan, and transaction status.{" "}
+                <strong>
+                  We never see, collect, or store your UPI PIN, bank login, or
+                  credit/debit card numbers
+                </strong>
+                ; all payment credentials are handled directly by Razorpay under
+                PCI-DSS standards.
+              </li>
+              <li>
+                <strong>Visitor Analytics &amp; Security Logs:</strong> Session
+                cookies, IP address (for rate limiting and abuse prevention),
+                optional visitor display name, and optional approximate GPS
+                coordinates only if you explicitly choose to share your
+                location.
+              </li>
+            </ul>
+          </section>
+
+          <section className="space-y-2 text-sm text-foreground/80 leading-relaxed">
+            <h2 className="font-heading text-lg font-bold text-foreground">
+              2. How We Use Your Information
+            </h2>
+            <ul className="list-disc pl-5 space-y-1.5">
+              <li>
+                Authenticate your account and maintain secure login sessions.
+              </li>
+              <li>
+                Verify Razorpay payments server-side and activate your purchased
+                digital access pass.
+              </li>
+              <li>
+                Sync study checklists and personalize your BAMS academic
+                dashboard.
+              </li>
+              <li>
+                Protect the platform against spam, unauthorized access, and
+                automated abuse.
+              </li>
+              <li>
+                Respond to support emails, WhatsApp inquiries, and refund
+                requests.
+              </li>
+            </ul>
+          </section>
+
+          <section className="space-y-2 text-sm text-foreground/80 leading-relaxed">
+            <h2 className="font-heading text-lg font-bold text-foreground">
+              3. Third-Party Infrastructure &amp; Data Sharing
+            </h2>
+            <p>
+              We do not sell or rent your personal data to advertisers or third
+              parties. We use trusted service providers solely to operate the
+              platform: <strong>Google Firebase</strong> (authentication and
+              database), <strong>Vercel</strong> (application hosting), and{" "}
+              <strong>Razorpay</strong> (payment processing).
+            </p>
+          </section>
+
+          <section className="space-y-2 text-sm text-foreground/80 leading-relaxed">
+            <h2 className="font-heading text-lg font-bold text-foreground">
+              4. Cookies &amp; Local Storage
+            </h2>
+            <p>
+              We use HTTP-only cookies for authenticated sessions and visitor
+              deduplication, along with browser local storage for theme
+              preferences (Light, Dark, Batman Mode) and offline UI continuity.
+            </p>
+          </section>
+
+          <section className="space-y-2 text-sm text-foreground/80 leading-relaxed">
+            <h2 className="font-heading text-lg font-bold text-foreground">
+              5. Data Retention &amp; Deletion Requests
+            </h2>
+            <p>
+              Account and study data is retained while your account remains
+              active. Payment audit logs are retained as required for accounting
+              and tax compliance. You may request access to, correction of, or
+              deletion of your personal account data at any time by emailing{" "}
+              <a
+                href={`mailto:${MERCHANT_INFO.email}`}
+                className="text-primary underline"
+              >
+                {MERCHANT_INFO.email}
+              </a>
+              .
+            </p>
+          </section>
+
+          <section className="space-y-2 text-sm text-foreground/80 leading-relaxed border-t border-surfaceBorder pt-5">
+            <h2 className="font-heading text-lg font-bold text-foreground">
+              6. Contact &amp; Grievance Officer
+            </h2>
+            <p>
+              <strong>{MERCHANT_INFO.legalName}</strong> —{" "}
+              {MERCHANT_INFO.fullAddress}
+              <br />
+              Email: {MERCHANT_INFO.email} · Phone: {MERCHANT_INFO.phoneDisplay}{" "}
+              ({MERCHANT_INFO.supportHours})
+            </p>
+          </section>
+        </div>
+      </article>
+    </main>
+  );
+}
