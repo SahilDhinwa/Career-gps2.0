@@ -1,5 +1,9 @@
-
 import { NextResponse } from "next/server";
+
+import {
+  FieldPath,
+  Timestamp,
+} from "firebase-admin/firestore";
 
 import {
   AdminAuthError,
@@ -7,84 +11,153 @@ import {
 } from "../../../../lib/auth/admin";
 
 import {
-  getAdminDb,
-} from "../../../../lib/firebase-admin";
-
-import { Timestamp } from "firebase-admin/firestore";
+  ANALYTICS_COLLECTIONS,
+  ANALYTICS_CONFIG,
+  getAnalyticsDb,
+  getAnalyticsSummaryRef,
+  normalizeVisitCount,
+} from "../../../../lib/analytics/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const DAILY_HISTORY_LIMIT = 14;
 
 const HEADERS = {
   "Cache-Control": "private, no-store",
   "X-Content-Type-Options": "nosniff",
 };
 
+function toIsoTimestamp(value: unknown): string | null {
+  if (value instanceof Timestamp) {
+    const date = value.toDate();
+    return Number.isFinite(date.getTime())
+      ? date.toISOString()
+      : null;
+  }
+
+  if (typeof value === "string" && value.trim()) {
+    const parsed = new Date(value);
+    return Number.isFinite(parsed.getTime())
+      ? parsed.toISOString()
+      : null;
+  }
+
+  if (
+    typeof value === "number" &&
+    Number.isFinite(value)
+  ) {
+    const parsed = new Date(value);
+    return Number.isFinite(parsed.getTime())
+      ? parsed.toISOString()
+      : null;
+  }
+
+  return null;
+}
+
 export async function GET() {
   try {
     await requireAdmin();
 
-    const snapshot = await getAdminDb()
-      .collection("visitors")
-      .get();
+    const database = getAnalyticsDb();
 
-    let totalViews = 0;
+    // Run all three bounded reads in parallel (no full-collection scan).
+    const [summarySnap, dailySnap, recentSnap] =
+      await Promise.all([
+        getAnalyticsSummaryRef().get(),
+        database
+          .collection(ANALYTICS_COLLECTIONS.daily)
+          .orderBy(FieldPath.documentId(), "desc")
+          .limit(DAILY_HISTORY_LIMIT)
+          .get(),
+        database
+          .collection(ANALYTICS_COLLECTIONS.visitors)
+          .orderBy("visitedAt", "desc")
+          .limit(ANALYTICS_CONFIG.recentVisitorsLimit)
+          .get(),
+      ]);
 
-    const uniqueIPs = new Set<string>();
+    const summary = summarySnap.data();
 
-    const recent = snapshot.docs.map((document) => {
+    const isAggregatedReady =
+      summary?.migrationComplete === true &&
+      summary.schemaVersion ===
+        ANALYTICS_CONFIG.schemaVersion;
+
+    const recentUniqueIPs = new Set<string>();
+
+    const recent = recentSnap.docs.map((document) => {
       const data = document.data();
 
-      const visits =
-        typeof data.visits === "number" &&
-        Number.isFinite(data.visits)
-          ? Math.max(0, data.visits)
-          : 1;
-
-      totalViews += visits;
+      const visits = normalizeVisitCount(
+        data.visits,
+        1
+      );
 
       const ip =
-        typeof data.ip === "string"
-          ? data.ip
+        typeof data.ip === "string" && data.ip.trim()
+          ? data.ip.trim()
           : "Unknown IP";
 
       if (ip !== "Unknown IP" && ip !== "Unknown") {
-        uniqueIPs.add(ip);
+        recentUniqueIPs.add(ip);
       }
-
-      const timestamp =
-        data.visitedAt instanceof Timestamp
-          ? data.visitedAt.toDate()
-          : typeof data.visitedAt === "string"
-            ? new Date(data.visitedAt)
-            : null;
 
       return {
         id: document.id,
         name:
-          typeof data.name === "string"
-            ? data.name
+          typeof data.name === "string" &&
+          data.name.trim()
+            ? data.name.trim()
             : "Unknown Visitor",
         ip,
         visits,
-        time:
-          timestamp &&
-          Number.isFinite(timestamp.getTime())
-            ? timestamp.toISOString()
-            : null,
+        time: toIsoTimestamp(data.visitedAt),
       };
     });
 
-    recent.sort((a, b) =>
-      (b.time ? Date.parse(b.time) : 0) -
-      (a.time ? Date.parse(a.time) : 0)
-    );
+    const daily = dailySnap.docs.map((document) => {
+      const data = document.data();
+
+      return {
+        date:
+          typeof data.date === "string"
+            ? data.date
+            : document.id,
+        totalVisits: normalizeVisitCount(
+          data.totalVisits,
+          0
+        ),
+        uniqueVisitors: normalizeVisitCount(
+          data.uniqueVisitors,
+          0
+        ),
+      };
+    });
+
+    const totalViews = isAggregatedReady
+      ? normalizeVisitCount(summary.totalVisits, 0)
+      : 0;
+
+    const uniqueVisitors = isAggregatedReady
+      ? normalizeVisitCount(summary.uniqueVisitors, 0)
+      : 0;
 
     return NextResponse.json(
       {
+        source: isAggregatedReady
+          ? "aggregated"
+          : "pending_migration",
+        schemaVersion: ANALYTICS_CONFIG.schemaVersion,
         totalViews,
-        uniqueIPs: uniqueIPs.size,
-        recent: recent.slice(0, 100),
+        uniqueVisitors,
+        uniqueIPs: recentUniqueIPs.size,
+        updatedAt: toIsoTimestamp(
+          summary?.updatedAt ?? summary?.migratedAt
+        ),
+        daily,
+        recent,
       },
       { headers: HEADERS }
     );
