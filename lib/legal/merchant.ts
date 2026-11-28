@@ -1,0 +1,20 @@
+export const MERCHANT_INFO = {
+  brandName: "ATREYA Med",
+  brandTagline: "Ayurvedic Traditional Research & Education for Youth Abroad",
+  legalName: "SAHIL DHINWA",
+  entityType: "Individual / Unregistered Business (Proprietor)",
+  addressLine1: "ATREYA Med Head Office, Hadota",
+  addressLine2: "Chomu, District Jaipur, Rajasthan – 303702, India",
+  fullAddress:
+    "ATREYA Med Head Office, Hadota, Chomu, District Jaipur, Rajasthan – 303702, India",
+  pinCode: "303702",
+  email: "ayuratreyamed@gmail.com",
+  phoneDisplay: "+91 8764948303",
+  phoneHref: "tel:+918764948303",
+  whatsappNumber: "918764948303",
+  supportHours: "Monday – Saturday, 10:00 AM – 6:00 PM IST",
+  jurisdiction: "Jaipur, Rajasthan, India",
+  refundReportWindowHours: 48,
+  refundProcessingDays: "5–7 business days",
+  lastUpdated: "November 28, 2026",
+} as const;
