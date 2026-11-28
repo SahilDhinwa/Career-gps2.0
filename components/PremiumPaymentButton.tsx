@@ -1,77 +1,205 @@
 "use client";
 
-import { db } from "../lib/firebase"; 
-import { doc, setDoc } from "firebase/firestore"; 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Lock, Loader2 } from "lucide-react"; 
-import { useAuth } from "../context/AuthContext"; // NEW: Connect to the Global Brain
+import { useRouter } from "next/navigation";
+import {
+  CheckCircle2,
+  AlertTriangle,
+  Lock,
+  Loader2,
+} from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { PAID_PLANS, type PaidPlanId } from "../lib/payments/plans";
 
-export default function PremiumPaymentButton() {
-  const router = useRouter();
-  const [isProcessing, setIsProcessing] = useState(false);
-  
-  // NEW: Pull the user and the sync function from the Brain
-  const { user, refreshUserData } = useAuth(); 
+interface RazorpayHandlerResponse {
+  razorpay_payment_id: string;
+  razorpay_order_id: string;
+  razorpay_signature: string;
+}
 
-  const loadRazorpayScript = () => {
-    return new Promise((resolve) => {
-      const script = document.createElement("script");
-      script.src = "https://checkout.razorpay.com/v1/checkout.js";
-      script.onload = () => resolve(true);
-      script.onerror = () => resolve(false);
-      document.body.appendChild(script);
-    });
+interface RazorpayCheckoutOptions {
+  key: string;
+  amount: number;
+  currency: string;
+  name: string;
+  description: string;
+  order_id: string;
+  handler: (response: RazorpayHandlerResponse) => Promise<void>;
+  prefill?: {
+    name?: string;
+    email?: string;
   };
+  theme?: {
+    color?: string;
+  };
+  modal?: {
+    ondismiss?: () => void;
+  };
+}
+
+interface RazorpayInstance {
+  open: () => void;
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: RazorpayCheckoutOptions) => RazorpayInstance;
+  }
+}
+
+interface PremiumPaymentButtonProps {
+  planId?: PaidPlanId;
+  label?: string;
+  className?: string;
+  onSuccess?: () => void;
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  if (typeof window === "undefined") {
+    return Promise.resolve(false);
+  }
+
+  if (window.Razorpay) {
+    return Promise.resolve(true);
+  }
+
+  const existing = document.querySelector(
+    'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
+  ) as HTMLScriptElement | null;
+
+  if (existing) {
+    return new Promise((resolve) => {
+      existing.addEventListener("load", () => resolve(Boolean(window.Razorpay)), {
+        once: true,
+      });
+      existing.addEventListener("error", () => resolve(false), { once: true });
+    });
+  }
+
+  return new Promise((resolve) => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => resolve(Boolean(window.Razorpay));
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
+export default function PremiumPaymentButton({
+  planId = "semester",
+  label,
+  className,
+  onSuccess,
+}: PremiumPaymentButtonProps) {
+  const router = useRouter();
+  const { user, refreshUserData } = useAuth();
+
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  const plan = PAID_PLANS[planId];
 
   const handlePaymentClick = async () => {
-    // NEW: Use the user from the Brain instead of checking Firebase directly
+    if (isProcessing) return;
+
     if (!user) {
-      router.push("/login");
+      router.push("/account/login?redirect=/pricing");
       return;
     }
 
     setIsProcessing(true);
+    setStatusMessage(null);
 
     try {
-      const res = await loadRazorpayScript();
-      if (!res) {
-        alert("Razorpay SDK failed to load. Are you online?");
+      const sdkLoaded = await loadRazorpayScript();
+      if (!sdkLoaded || !window.Razorpay) {
+        setStatusMessage({
+          type: "error",
+          text: "Razorpay Checkout failed to load. Please check your internet connection and retry.",
+        });
         setIsProcessing(false);
         return;
       }
 
-      const orderResponse = await fetch("/api/razorpay", { method: "POST" });
-      const orderData = await orderResponse.json();
+      const idToken = await user.getIdToken();
 
-      if (!orderData.orderId) throw new Error("No Order ID returned");
+      const orderRes = await fetch("/api/razorpay", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify({ planId }),
+      });
 
-      const options = {
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID, 
-        amount: 999 * 100, 
-        currency: "INR",
-        name: "Career GPS Premium",
-        description: "Unlock all Scholarships & Roadmaps",
+      const orderData = await orderRes.json();
+
+      if (!orderRes.ok || !orderData.success || !orderData.orderId) {
+        throw new Error(
+          orderData.error || "Unable to start checkout. Please try again."
+        );
+      }
+
+      const options: RazorpayCheckoutOptions = {
+        key: orderData.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "",
+        amount: orderData.amount,
+        currency: orderData.currency || "INR",
+        name: "ATREYA Med",
+        description: orderData.description || plan.description,
         order_id: orderData.orderId,
-        handler: async function (response: any) {
-          
+        handler: async (response: RazorpayHandlerResponse) => {
           try {
-            const userRef = doc(db, "users", user.uid);
-            
-            await setDoc(userRef, {
-              isPremium: true,
-              paymentId: response.razorpay_payment_id,
-              email: user.email 
-            }, { merge: true });
-            
-            // THE FIX: Tell the Brain to sync instantly instead of refreshing the page!
+            const freshToken = await user.getIdToken();
+
+            const verifyRes = await fetch("/api/razorpay/verify", {
+              method: "POST",
+              credentials: "same-origin",
+              cache: "no-store",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${freshToken}`,
+              },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              }),
+            });
+
+            const verifyData = await verifyRes.json();
+
+            if (!verifyRes.ok || !verifyData.success) {
+              throw new Error(
+                verifyData.error ||
+                  `Verification delayed for Payment ID ${response.razorpay_payment_id}.`
+              );
+            }
+
             await refreshUserData();
-            
-            alert("Payment Successful! Welcome to Premium.");
-            
-          } catch (error: any) {
-            console.error("Firebase update failed", error);
-            alert("Payment captured, but database update failed: " + error.message);
+
+            setStatusMessage({
+              type: "success",
+              text: `${plan.name} activated! Your ATREYA Med Pro access is live.`,
+            });
+
+            onSuccess?.();
+          } catch (verifyError) {
+            const message =
+              verifyError instanceof Error
+                ? verifyError.message
+                : "Verification failed. Please contact support with your payment ID.";
+            setStatusMessage({
+              type: "error",
+              text: `${message} (Payment ID: ${response.razorpay_payment_id})`,
+            });
+          } finally {
+            setIsProcessing(false);
           }
         },
         prefill: {
@@ -79,37 +207,70 @@ export default function PremiumPaymentButton() {
           email: user.email || "",
         },
         theme: {
-          color: "#114232", // Updated to match your exact Primary Green variable
+          color: "#114232",
+        },
+        modal: {
+          ondismiss: () => {
+            setIsProcessing(false);
+          },
         },
       };
 
-      const paymentObject = new (window as any).Razorpay(options);
-      paymentObject.open();
-
+      const razorpayInstance = new window.Razorpay(options);
+      razorpayInstance.open();
     } catch (error) {
-      console.error("Payment setup failed", error);
-      alert("Could not initialize payment. Please try again.");
-    } finally {
+      setStatusMessage({
+        type: "error",
+        text:
+          error instanceof Error
+            ? error.message
+            : "Could not initialize payment. Please retry.",
+      });
       setIsProcessing(false);
     }
   };
 
   return (
-    <button 
-      onClick={handlePaymentClick}
-      disabled={isProcessing}
-      className="w-full bg-primary text-white py-4 px-6 font-bold rounded-sm shadow-lg hover:bg-primaryHover transition-all flex items-center justify-center gap-2"
-    >
-      {isProcessing ? (
-        <>
-          <Loader2 className="w-5 h-5 animate-spin" /> Securely Connecting...
-        </>
-      ) : (
-        <>
-          <Lock className="w-5 h-5" /> 
-          Unlock Access for ₹999
-        </>
+    <div className="w-full space-y-2.5">
+      <button
+        type="button"
+        onClick={() => void handlePaymentClick()}
+        disabled={isProcessing}
+        className={
+          className ||
+          "w-full bg-primary text-white py-3.5 px-6 font-bold rounded-xl shadow-md hover:bg-primaryHover transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+        }
+      >
+        {isProcessing ? (
+          <>
+            <Loader2 className="w-4 h-4 animate-spin" />
+            <span>Connecting to Razorpay...</span>
+          </>
+        ) : (
+          <>
+            <Lock className="w-4 h-4" />
+            <span>{label || `Unlock for ₹${plan.priceInr}`}</span>
+          </>
+        )}
+      </button>
+
+      {statusMessage && (
+        <p
+          role="status"
+          className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-xs font-medium ${
+            statusMessage.type === "success"
+              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+              : "border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300"
+          }`}
+        >
+          {statusMessage.type === "success" ? (
+            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+          ) : (
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+          )}
+          <span>{statusMessage.text}</span>
+        </p>
       )}
-    </button>
+    </div>
   );
 }
