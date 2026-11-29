@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, {
@@ -20,6 +19,7 @@ import {
 import {
   doc,
   getDoc,
+  Timestamp,
   type DocumentData,
 } from "firebase/firestore";
 
@@ -31,6 +31,11 @@ export interface AtreyaUserData extends DocumentData {
 
   role?: string;
   isPremium?: boolean;
+  premiumPlanId?: string;
+  premiumPlanName?: string;
+  premiumExpiresAt?: Timestamp | string | null;
+  lastOrderId?: string;
+  lastPaymentId?: string;
 
   roadmapProgress?: Record<
     string,
@@ -47,6 +52,8 @@ interface AuthContextType {
   user: User | null;
   userData: AtreyaUserData | null;
   isPremium: boolean;
+  premiumPlanName: string | null;
+  premiumExpiresAt: Date | null;
   isLoading: boolean;
   refreshUserData: () => Promise<void>;
 }
@@ -55,6 +62,8 @@ const AuthContext = createContext<AuthContextType>({
   user: null,
   userData: null,
   isPremium: false,
+  premiumPlanName: null,
+  premiumExpiresAt: null,
   isLoading: true,
   refreshUserData: async () => {},
 });
@@ -65,6 +74,71 @@ const CACHE_PREFIX = "veblen_cache_";
 
 function getCacheKey(uid: string): string {
   return `${CACHE_PREFIX}${uid}`;
+}
+
+function parseExpiryDate(value: unknown): Date | null {
+  if (!value) return null;
+
+  if (value instanceof Timestamp) {
+    const date = value.toDate();
+    return Number.isFinite(date.getTime()) ? date : null;
+  }
+
+  if (
+    typeof value === "object" &&
+    value !== null &&
+    "seconds" in value &&
+    typeof (value as { seconds: unknown }).seconds === "number"
+  ) {
+    const date = new Date(
+      (value as { seconds: number }).seconds * 1000
+    );
+    return Number.isFinite(date.getTime()) ? date : null;
+  }
+
+  if (typeof value === "string" && value.trim()) {
+    const date = new Date(value);
+    return Number.isFinite(date.getTime()) ? date : null;
+  }
+
+  return null;
+}
+
+function evaluatePremiumStatus(data: AtreyaUserData): {
+  active: boolean;
+  expiresAt: Date | null;
+  planName: string | null;
+} {
+  const expiresAt = parseExpiryDate(data.premiumExpiresAt);
+  const planName =
+    typeof data.premiumPlanName === "string" &&
+    data.premiumPlanName.trim()
+      ? data.premiumPlanName.trim()
+      : null;
+
+  if (data.role === "admin") {
+    return {
+      active: true,
+      expiresAt,
+      planName: planName || "Administrator Access",
+    };
+  }
+
+  if (data.isPremium !== true) {
+    return { active: false, expiresAt, planName };
+  }
+
+  // Manual grants from BATCOMPUTER without an expiry remain active.
+  if (!expiresAt) {
+    return {
+      active: true,
+      expiresAt: null,
+      planName: planName || "ATREYA Scholar Pro",
+    };
+  }
+
+  const active = expiresAt.getTime() > Date.now();
+  return { active, expiresAt, planName };
 }
 
 function readCachedUserData(
@@ -114,7 +188,6 @@ function saveCachedUserData(
     );
   } catch {
     // Storage may be unavailable or full.
-    // Authentication must continue working.
   }
 }
 
@@ -148,13 +221,16 @@ export const AuthProvider = ({
   const [isPremium, setIsPremium] =
     useState(false);
 
+  const [premiumPlanName, setPremiumPlanName] =
+    useState<string | null>(null);
+
+  const [premiumExpiresAt, setPremiumExpiresAt] =
+    useState<Date | null>(null);
+
   const [isLoading, setIsLoading] =
     useState(true);
 
-  // Prevent older requests from replacing
-  // data belonging to a newer auth session.
   const requestVersionRef = useRef(0);
-
   const mountedRef = useRef(false);
 
   const fetchUserData = useCallback(
@@ -184,6 +260,8 @@ export const AuthProvider = ({
         if (!snapshot.exists()) {
           setUserData(null);
           setIsPremium(false);
+          setPremiumPlanName(null);
+          setPremiumExpiresAt(null);
 
           clearCachedUserData(
             currentUser.uid
@@ -195,11 +273,12 @@ export const AuthProvider = ({
         const data =
           snapshot.data() as AtreyaUserData;
 
-        setUserData(data);
+        const status = evaluatePremiumStatus(data);
 
-        setIsPremium(
-          data.isPremium === true
-        );
+        setUserData(data);
+        setIsPremium(status.active);
+        setPremiumPlanName(status.planName);
+        setPremiumExpiresAt(status.expiresAt);
 
         saveCachedUserData(
           currentUser.uid,
@@ -211,9 +290,6 @@ export const AuthProvider = ({
           error
         );
 
-        // Cached data is useful for UI continuity,
-        // but privileged states must not be trusted
-        // when the fresh request fails.
         if (
           mountedRef.current &&
           requestVersionRef.current ===
@@ -222,6 +298,8 @@ export const AuthProvider = ({
             currentUser.uid
         ) {
           setIsPremium(false);
+          setPremiumPlanName(null);
+          setPremiumExpiresAt(null);
 
           setUserData((previous) => {
             if (!previous) {
@@ -271,18 +349,19 @@ export const AuthProvider = ({
           setUser(null);
           setUserData(null);
           setIsPremium(false);
+          setPremiumPlanName(null);
+          setPremiumExpiresAt(null);
           setIsLoading(false);
 
           return;
         }
 
         setUser(currentUser);
-
-        // Immediately reset previous-account data.
         setUserData(null);
         setIsPremium(false);
+        setPremiumPlanName(null);
+        setPremiumExpiresAt(null);
 
-        // Restore non-authoritative UI cache.
         const cachedData =
           readCachedUserData(
             currentUser.uid
@@ -291,18 +370,13 @@ export const AuthProvider = ({
         if (cachedData) {
           setUserData({
             ...cachedData,
-
-            // Never treat cached privilege flags
-            // as current authorization.
             role: undefined,
             isPremium: false,
           });
         }
 
-        // Preserve fast page rendering.
         setIsLoading(false);
 
-        // Refresh from Firestore in background.
         void fetchUserData(
           currentUser,
           requestVersion
@@ -324,6 +398,8 @@ export const AuthProvider = ({
         user,
         userData,
         isPremium,
+        premiumPlanName,
+        premiumExpiresAt,
         isLoading,
         refreshUserData,
       }}
