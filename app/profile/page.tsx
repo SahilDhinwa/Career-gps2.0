@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -7,17 +6,23 @@ import {
   useState,
   type ChangeEvent,
 } from "react";
+import Link from "next/link";
 import { doc, setDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
   Activity,
+  AlertTriangle,
   ArrowUpRight,
   BookOpen,
   Brain,
+  Calendar,
   Camera,
+  CheckCircle2,
   ChevronRight,
   ClipboardList,
+  Clock,
+  Crosshair,
   Crown,
   FlaskConical,
   GraduationCap,
@@ -25,13 +30,14 @@ import {
   Lock,
   LogOut,
   Moon,
+  Receipt,
   ShieldCheck,
+  Sparkles,
   Stethoscope,
   Sun,
   Terminal,
   Unlock,
   UserRound,
-  Crosshair,
 } from "lucide-react";
 
 import { db } from "../../lib/firebase";
@@ -150,6 +156,25 @@ const OPERATIVES = [
   },
 ] as const;
 
+function formatPassDate(date: Date): string {
+  return date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function getDaysRemaining(
+  expiresAt: Date | null
+): number | null {
+  if (!expiresAt) return null;
+
+  const diffMs = expiresAt.getTime() - Date.now();
+  if (diffMs <= 0) return 0;
+
+  return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+}
+
 function getImageDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const image = new Image();
@@ -220,6 +245,8 @@ export default function UserProfile() {
     user,
     userData,
     isPremium,
+    premiumPlanName,
+    premiumExpiresAt,
     isLoading,
     refreshUserData,
   } = useAuth();
@@ -406,6 +433,27 @@ export default function UserProfile() {
 
   const isBatman = mounted && theme === "batman";
 
+  const daysRemaining = getDaysRemaining(
+    premiumExpiresAt
+  );
+
+  const hasExpiredPass =
+    !isPremium &&
+    premiumExpiresAt !== null &&
+    daysRemaining === 0;
+
+  const isExpiringSoon =
+    isPremium &&
+    daysRemaining !== null &&
+    daysRemaining > 0 &&
+    daysRemaining <= 7;
+
+  const lastPaymentId =
+    typeof userData?.lastPaymentId === "string" &&
+    userData.lastPaymentId.trim()
+      ? userData.lastPaymentId.trim()
+      : null;
+
   const activeOperative =
     OPERATIVES.find(
       (item) => item.id === selectedOperative
@@ -417,7 +465,7 @@ export default function UserProfile() {
     selectedOperative === "apex"
       ? isVerifiedAdmin
         ? "/admin"
-        : "/dashboard/vault"
+        : "/bams-scholar"
       : selectedOperative === "clinical"
         ? "/diagnosis-hub"
         : selectedOperative === "scholar"
@@ -532,12 +580,17 @@ export default function UserProfile() {
                   Scholar Account
                 </span>
 
-                {isPremium && (
+                {isPremium ? (
                   <span className="inline-flex items-center gap-2 rounded-sm border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-500">
                     <Crown size={14} />
-                    Premium
+                    {premiumPlanName || "Pro Active"}
                   </span>
-                )}
+                ) : hasExpiredPass ? (
+                  <span className="inline-flex items-center gap-2 rounded-sm border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-bold text-rose-500">
+                    <AlertTriangle size={14} />
+                    Pass Expired
+                  </span>
+                ) : null}
               </div>
             </div>
           </div>
@@ -575,7 +628,17 @@ export default function UserProfile() {
               </button>
             )}
 
-            {!isPremium && <PremiumPaymentButton />}
+            {!isPremium && (
+              <Link
+                href="/pricing"
+                className="flex items-center justify-center gap-2 rounded-sm bg-primary px-5 py-3 font-bold text-white shadow-md hover:bg-primaryHover transition-colors"
+              >
+                <Sparkles size={17} />
+                {hasExpiredPass
+                  ? "Renew Pro Pass"
+                  : "Upgrade to Pro"}
+              </Link>
+            )}
 
             <button
               type="button"
@@ -787,6 +850,164 @@ export default function UserProfile() {
 
           {/* SIDEBAR */}
           <aside className="space-y-8">
+            {/* SCHOLAR PASS STATUS CARD */}
+            <section className="rounded-sm border border-surfaceBorder bg-surface/90 p-6 shadow-xl backdrop-blur-md space-y-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className={`rounded-sm p-2.5 border ${
+                      isPremium
+                        ? "border-amber-500/30 bg-amber-500/10 text-amber-500"
+                        : "border-surfaceBorder bg-background text-foreground/60"
+                    }`}
+                  >
+                    <Crown size={18} />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-foreground/55">
+                      Membership
+                    </p>
+                    <h2 className="font-heading text-lg font-bold text-foreground">
+                      Scholar Pass Status
+                    </h2>
+                  </div>
+                </div>
+
+                {isPremium ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                    <CheckCircle2 size={12} />
+                    Active
+                  </span>
+                ) : hasExpiredPass ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-rose-500">
+                    <AlertTriangle size={12} />
+                    Expired
+                  </span>
+                ) : (
+                  <span className="rounded-full border border-surfaceBorder bg-background px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-foreground/60">
+                    Free Tier
+                  </span>
+                )}
+              </div>
+
+              {isPremium ? (
+                <div className="space-y-4">
+                  <div className="rounded-sm border border-surfaceBorder bg-background/60 p-4 space-y-2.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-foreground/60">
+                        Active Plan
+                      </span>
+                      <span className="font-bold text-right text-foreground">
+                        {premiumPlanName || "ATREYA Scholar Pro"}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-foreground/60">
+                        <Calendar size={13} />
+                        Valid Until
+                      </span>
+                      <span className="font-bold text-foreground">
+                        {premiumExpiresAt
+                          ? formatPassDate(premiumExpiresAt)
+                          : "Unlimited / Granted"}
+                      </span>
+                    </div>
+
+                    {daysRemaining !== null && (
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-foreground/60">
+                          <Clock size={13} />
+                          Remaining
+                        </span>
+                        <span
+                          className={`font-bold ${
+                            isExpiringSoon
+                              ? "text-amber-500"
+                              : "text-emerald-600 dark:text-emerald-400"
+                          }`}
+                        >
+                          {daysRemaining}{" "}
+                          {daysRemaining === 1 ? "day" : "days"}
+                        </span>
+                      </div>
+                    )}
+
+                    {lastPaymentId && (
+                      <div className="flex items-center justify-between gap-2 border-t border-surfaceBorder pt-2.5">
+                        <span className="inline-flex items-center gap-1.5 text-foreground/55">
+                          <Receipt size={13} />
+                          Payment ID
+                        </span>
+                        <span className="font-mono text-[11px] text-foreground/80 truncate max-w-[140px]">
+                          {lastPaymentId}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {isExpiringSoon && (
+                    <div className="flex items-start gap-2 rounded-sm border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-600 dark:text-amber-400">
+                      <AlertTriangle
+                        size={15}
+                        className="shrink-0 mt-0.5"
+                      />
+                      <span>
+                        Your pass expires soon. Renew early to stack new
+                        days onto your current validity.
+                      </span>
+                    </div>
+                  )}
+
+                  {!isVerifiedAdmin && (
+                    <Link
+                      href="/pricing"
+                      className="flex w-full items-center justify-between rounded-sm border border-surfaceBorder bg-background px-4 py-3 text-xs font-bold text-foreground hover:border-primary/50 hover:text-primary transition-colors"
+                    >
+                      <span>Extend or Upgrade Pass</span>
+                      <ChevronRight size={16} />
+                    </Link>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <p className="text-xs leading-relaxed text-foreground/70">
+                    {hasExpiredPass && premiumExpiresAt ? (
+                      <>
+                        Your previous{" "}
+                        <strong>
+                          {premiumPlanName || "Pro Pass"}
+                        </strong>{" "}
+                        expired on{" "}
+                        <strong>
+                          {formatPassDate(premiumExpiresAt)}
+                        </strong>
+                        . Renew anytime with a one-time pass—no
+                        auto-debits.
+                      </>
+                    ) : (
+                      "You are on the Free Scholar Tier. Unlock full NCISM handwritten notebooks, solved university PYQs, and clinical references."
+                    )}
+                  </p>
+
+                  <div className="space-y-2.5">
+                    <Link
+                      href="/pricing"
+                      className="flex w-full items-center justify-between rounded-xl border border-primary/50 bg-primary/10 px-4 py-3 text-xs font-bold text-primary hover:bg-primary hover:text-white transition-colors"
+                    >
+                      <span>Compare All Passes (From ₹199)</span>
+                      <ChevronRight size={16} />
+                    </Link>
+
+                    <PremiumPaymentButton
+                      planId="semester"
+                      label="Quick Unlock — Semester (₹499)"
+                    />
+                  </div>
+                </div>
+              )}
+            </section>
+
             <section className="relative overflow-hidden rounded-sm border border-amber-800/30 bg-gradient-to-br from-amber-900 to-black p-8 shadow-2xl dark:from-black dark:to-amber-950">
               <div className="relative z-10">
                 <LibraryBig className="mb-4 h-7 w-7 text-amber-400" />
