@@ -2,33 +2,32 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { db } from "../lib/firebase";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { trackProductEvent } from "../lib/analytics/client";
 
 export default function AnalyticsTracker() {
   const pathname = usePathname();
 
   useEffect(() => {
     if (!pathname) return;
+    if (process.env.NEXT_PUBLIC_ANALYTICS_ENABLED !== "true") return;
+    trackProductEvent({ name: "page_view", route: pathname });
     
     // Wait 1.5 seconds so it NEVER blocks the user's screen from loading
     const timer = setTimeout(async () => {
       try {
-        // Generate an encrypted fingerprint to track unique users (IP stand-in)
-        let fingerprint = localStorage.getItem("veblen_visitor_ip");
-        if (!fingerprint) {
-          fingerprint = "USR_" + Math.random().toString(36).substring(2, 12).toUpperCase();
-          localStorage.setItem("veblen_visitor_ip", fingerprint);
+        let sessionId = sessionStorage.getItem("atreya_visitor_session_id");
+        if (!sessionId) {
+          sessionId = crypto.randomUUID();
+          sessionStorage.setItem("atreya_visitor_session_id", sessionId);
         }
-
-        // Silently send the traffic ping to Firestore
-        await addDoc(collection(db, "visitors"), {
-          ip: fingerprint,
-          name: pathname === "/" ? "Landing Page" : pathname,
-          visits: 1,
-          visitedAt: serverTimestamp()
+        await fetch("/api/track-visitor", {
+          method: "POST",
+          credentials: "same-origin",
+          keepalive: true,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ event: "visit", sessionId }),
         });
-      } catch (e) {
+      } catch {
         console.warn("Analytics ping blocked or failed.");
       }
     }, 1500);

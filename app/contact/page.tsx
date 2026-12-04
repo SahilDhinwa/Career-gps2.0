@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   title: "Contact Us | ATREYA Med",
   description:
     "Official contact details, physical address, and support hours for ATREYA Med (operated by Sahil Dhinwa).",
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {
@@ -24,7 +25,7 @@ export default function ContactPage() {
   )}`;
 
   return (
-    <main className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6">
+    <div data-page-main="" className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6">
       <div className="max-w-4xl mx-auto space-y-8">
         <Link
           href="/"
@@ -143,6 +144,6 @@ export default function ContactPage() {
           </div>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

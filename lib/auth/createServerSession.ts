@@ -24,4 +24,5 @@ export async function createServerSession(
       "Unable to establish a secure server session."
     );
   }
+  window.dispatchEvent(new Event("atreya:session-changed"));
 }

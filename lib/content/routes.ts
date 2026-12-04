@@ -1,0 +1,46 @@
+export type RouteStatus = "public" | "authenticated" | "paid" | "suspended" | "legacy";
+export type RouteCategory = "core" | "study" | "quiz" | "legal" | "account";
+
+export interface ContentRoute {
+  path: `/${string}` | "/";
+  canonical?: `/${string}` | "/";
+  title: string;
+  description: string;
+  category: RouteCategory;
+  status: RouteStatus;
+  subject?: string;
+  professionalYear?: 1 | 2 | 3;
+  language?: "en" | "hi" | "sa" | "mixed";
+  updatedAt?: `${number}-${number}-${number}`;
+  keywords: readonly string[];
+  sitemap?: { priority: number; changeFrequency: "weekly" | "monthly" };
+}
+
+export const CONTENT_ROUTES = [
+  { path: "/", title: "ATREYA Med", description: "BAMS study tools, quizzes and educational Ayurveda resources.", category: "core", status: "public", keywords: ["BAMS", "Ayurveda", "study"], sitemap: { priority: 1, changeFrequency: "weekly" } },
+  { path: "/bams-scholar", title: "BAMS Scholar Hub", description: "Navigate BAMS professional subjects and study resources.", category: "study", status: "public", keywords: ["BAMS syllabus", "NCISM"], sitemap: { priority: .9, changeFrequency: "weekly" } },
+  { path: "/bams-hub", title: "BAMS Second Professional Hub", description: "Study modules for the second BAMS professional curriculum.", category: "study", status: "public", keywords: ["Dravyaguna", "Roga Nidana", "Agada Tantra"], sitemap: { priority: .9, changeFrequency: "weekly" } },
+  { path: "/short-notes", title: "BAMS Short Notes", description: "Concise educational notes organized by BAMS subject.", category: "study", status: "public", keywords: ["short notes", "revision"], sitemap: { priority: .9, changeFrequency: "weekly" } },
+  { path: "/short-notes/agada-tantra", title: "Agada Tantra Notes", description: "Educational Agada Tantra chapter notes and revision material.", category: "study", status: "public", keywords: ["Agada Tantra", "toxicology"], sitemap: { priority: .85, changeFrequency: "weekly" } },
+  { path: "/short-notes/charaka-samhita", title: "Charaka Samhita Notes", description: "Study notes for selected Charaka Samhita chapters.", category: "study", status: "public", keywords: ["Charaka Samhita"], sitemap: { priority: .85, changeFrequency: "weekly" } },
+  { path: "/short-notes/roga-nidan", title: "Roga Nidana Notes", description: "Roga Nidana educational notes for BAMS revision.", category: "study", status: "public", keywords: ["Roga Nidana", "pathology"], sitemap: { priority: .85, changeFrequency: "weekly" } },
+  { path: "/short-notes/swasth-vritta", title: "Swasthavritta Notes", description: "Swasthavritta study notes and chapter guides.", category: "study", status: "public", keywords: ["Swasthavritta", "public health"], sitemap: { priority: .85, changeFrequency: "weekly" } },
+  { path: "/mcq-practice", title: "BAMS MCQ Practice", description: "Practice educational multiple-choice questions by BAMS subject.", category: "quiz", status: "public", keywords: ["BAMS MCQ", "quiz"], sitemap: { priority: .9, changeFrequency: "weekly" } },
+  { path: "/mcq-practice/charaka", title: "Charaka Samhita MCQs", description: "Practice Charaka Samhita revision questions.", category: "quiz", status: "public", keywords: ["Charaka MCQ"], sitemap: { priority: .8, changeFrequency: "weekly" } },
+  { path: "/mcq-practice/dravyaguna", title: "Dravyaguna MCQs", description: "Practice Dravyaguna revision questions.", category: "quiz", status: "public", keywords: ["Dravyaguna MCQ"], sitemap: { priority: .8, changeFrequency: "weekly" } },
+  { path: "/interactive-topics", title: "Interactive Learning Topics", description: "Explore available interactive educational modules.", category: "study", status: "public", keywords: ["interactive learning"], sitemap: { priority: .75, changeFrequency: "monthly" } },
+  { path: "/interactive-topics/obesity", title: "Obesity Learning Module", description: "An educational overview of obesity mechanisms.", category: "study", status: "public", keywords: ["obesity", "metabolism"], sitemap: { priority: .7, changeFrequency: "monthly" } },
+  { path: "/dinacharya", title: "Dinacharya Learning Guide", description: "An educational daily-routine learning and checklist tool.", category: "study", status: "public", keywords: ["Dinacharya", "daily routine"], sitemap: { priority: .75, changeFrequency: "monthly" } },
+  { path: "/pricing", title: "ATREYA Med Pro Passes", description: "Compare duration-based Pro access passes and included features.", category: "core", status: "public", keywords: ["pricing", "Pro pass"], sitemap: { priority: .8, changeFrequency: "monthly" } },
+  { path: "/about", title: "About ATREYA Med", description: "Learn about the ATREYA Med educational platform.", category: "core", status: "public", keywords: ["about"], sitemap: { priority: .5, changeFrequency: "monthly" } },
+  { path: "/contact", title: "Contact ATREYA Med", description: "Contact ATREYA Med support.", category: "core", status: "public", keywords: ["support"], sitemap: { priority: .5, changeFrequency: "monthly" } },
+  { path: "/privacy-policy", title: "Privacy Policy", description: "How ATREYA Med collects, uses and retains data.", category: "legal", status: "public", keywords: ["privacy"], sitemap: { priority: .4, changeFrequency: "monthly" } },
+  { path: "/terms", title: "Terms and Conditions", description: "Terms governing use of ATREYA Med.", category: "legal", status: "public", keywords: ["terms"], sitemap: { priority: .4, changeFrequency: "monthly" } },
+  { path: "/refund-policy", title: "Refund Policy", description: "Refund, cancellation and access-revocation terms.", category: "legal", status: "public", keywords: ["refund"], sitemap: { priority: .4, changeFrequency: "monthly" } },
+  { path: "/accessibility", title: "Accessibility Statement", description: "ATREYA Med accessibility commitments, limitations and feedback route.", category: "legal", status: "public", keywords: ["accessibility"], sitemap: { priority: .4, changeFrequency: "monthly" } },
+  { path: "/e-books", title: "E-book Library", description: "Suspended pending rights verification.", category: "study", status: "suspended", keywords: ["e-book"] },
+  { path: "/interactive-topics/sketchfab", title: "3D Botanical Studio", description: "Suspended pending rights verification.", category: "study", status: "suspended", keywords: ["3D", "botanical"] },
+] as const satisfies readonly ContentRoute[];
+
+export const PUBLIC_ROUTES = CONTENT_ROUTES.filter((route) => route.status === "public");
+export const SEARCHABLE_ROUTES = PUBLIC_ROUTES.filter((route) => route.category !== "legal");

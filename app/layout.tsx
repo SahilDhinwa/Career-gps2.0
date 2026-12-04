@@ -1,51 +1,37 @@
 import type { Metadata } from "next";
-import { Syne, DM_Sans, Kalam, Cinzel } from "next/font/google";
 import "./globals.css";
 
 import AnalyticsTracker from "../components/AnalyticsTracker";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { ThemeProvider } from "../components/ThemeProvider";
-import { AuthProvider } from "../context/AuthContext";
+import { SessionSummaryProvider } from "../context/SessionContext";
 import BatcaveBackground from "../components/BatcaveBackground";
+import RenewalNotice from "../components/RenewalNotice";
+
+const siteUrl = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://atreya-med.vercel.app");
 
 export const metadata: Metadata = {
-  title: "ATREYA Med",
-  description: "Clinical Ayurveda & BAMS Dissection Studio",
+  metadataBase: siteUrl,
+  title: { default: "ATREYA Med", template: "%s | ATREYA Med" },
+  description: "BAMS study tools, quizzes and educational Ayurveda resources.",
+  applicationName: "ATREYA Med",
+  openGraph: {
+    type: "website",
+    siteName: "ATREYA Med",
+    title: "ATREYA Med",
+    description: "BAMS study tools, quizzes and educational Ayurveda resources.",
+    url: siteUrl,
+  },
+  twitter: {
+    card: "summary",
+    title: "ATREYA Med",
+    description: "BAMS study tools, quizzes and educational Ayurveda resources.",
+  },
   verification: {
     google: "google5d6579aa2a41b08f.html",
   },
 };
-
-// 1. Configure the Brand Logo Font (Cinzel)
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-cinzel",
-  display: "swap",
-});
-
-// 2. Configure the Heading Font (Syne)
-const syne = Syne({
-  subsets: ["latin"],
-  variable: "--font-syne",
-  display: "swap",
-});
-
-// 3. Configure the Body Font (DM Sans)
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  variable: "--font-dm-sans",
-  display: "swap",
-});
-
-// 4. Configure the Handwritten Font (Kalam)
-const kalam = Kalam({
-  weight: ["300", "400", "700"],
-  subsets: ["latin", "devanagari"],
-  variable: "--font-kalam",
-  display: "swap",
-});
 
 export default function RootLayout({
   children,
@@ -54,9 +40,46 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "WebSite",
+                  name: "ATREYA Med",
+                  url: siteUrl.toString(),
+                  description: "BAMS study tools, quizzes and educational Ayurveda resources.",
+                },
+                {
+                  "@type": "Organization",
+                  name: "ATREYA Med",
+                  url: siteUrl.toString(),
+                  email: "ayuratreyamed@gmail.com",
+                  address: {
+                    "@type": "PostalAddress",
+                    addressLocality: "Chomu",
+                    addressRegion: "Rajasthan",
+                    postalCode: "303702",
+                    addressCountry: "IN",
+                  },
+                },
+              ],
+            }).replace(/</g, "\\u003c"),
+          }}
+        />
+      </head>
       <body
-        className={`${cinzel.variable} ${syne.variable} ${dmSans.variable} ${kalam.variable} font-body antialiased`}
+        className="font-body antialiased"
       >
+        <a
+          href="#main-content"
+          className="sr-only fixed left-4 top-4 z-[100] rounded-lg bg-background px-4 py-3 font-bold text-foreground shadow-xl focus:not-sr-only focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          Skip to main content
+        </a>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -66,14 +89,15 @@ export default function RootLayout({
         >
           <BatcaveBackground />
 
-          <AuthProvider>
+          <SessionSummaryProvider>
             <AnalyticsTracker />
             <Navbar />
-            <main className="min-h-screen bg-background text-foreground transition-colors duration-300">
+            <RenewalNotice />
+            <main id="main-content" tabIndex={-1} className="min-h-screen bg-background text-foreground transition-colors duration-300 focus:outline-none">
               {children}
             </main>
             <Footer />
-          </AuthProvider>
+          </SessionSummaryProvider>
         </ThemeProvider>
       </body>
     </html>

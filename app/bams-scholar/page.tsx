@@ -9,6 +9,7 @@ import {
   ArrowLeft, ArrowRight, BookOpen, CheckSquare, Sparkles, 
   Stethoscope, Brain, Eye, CheckCircle2, Layers, ShieldCheck, ChevronRight 
 } from "lucide-react";
+import { makeProgressId, useLearnerProgress } from "@/lib/progress/client";
 
 type ProfKey = "prof1" | "prof2" | "prof3";
 
@@ -17,21 +18,27 @@ export default function BAMSScholarMasterGateway() {
   const [mounted, setMounted] = useState(false);
 
   const [activeProfTab, setActiveProfTab] = useState<ProfKey>("prof1");
-  const [completedTopics, setCompletedTopics] = useState<string[]>([
-    "Padartha Vigyan & Darshana",
-    "Tridosha & Prakriti Physiology",
-  ]);
+  const [completedTopics, setCompletedTopics] = useState<string[]>([]);
+  const { records, saveProgress, isSignedIn } = useLearnerProgress();
   const [selectedShloka, setSelectedShloka] = useState<number>(0);
   const [revealMeaning, setRevealMeaning] = useState<boolean>(true);
 
   useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    setCompletedTopics(Object.values(records)
+      .filter((record) => record.kind === "checklist" && record.completed && record.itemId.startsWith("bams:topic:"))
+      .map((record) => record.itemId.replace(/^bams:topic:/, "")));
+  }, [records]);
 
   const isBatman = mounted && (theme === "batman" || resolvedTheme === "batman");
 
   const toggleTopic = (topic: string) => {
+    const topicKey = makeProgressId(topic);
+    const completed = !completedTopics.includes(topicKey);
     setCompletedTopics((prev) =>
-      prev.includes(topic) ? prev.filter((t) => t !== topic) : [...prev, topic]
+      prev.includes(topicKey) ? prev.filter((t) => t !== topicKey) : [...prev, topicKey]
     );
+    void saveProgress(`bams:topic:${topicKey}`, "checklist", completed);
   };
 
   const profGateways = [
@@ -43,7 +50,7 @@ export default function BAMSScholarMasterGateway() {
       description:
         "Foundational basic sciences vault featuring Ashtanga Hridaya & Kriya Sharir MCQs, Paper I & II archives, Marma spotters, and Prakriti practical logs.",
       href: "/bams-scholar/prof-1",
-      status: "5 Core Pillars Ready",
+      status: "Overview Ready · Pillars Planned",
       accent: "border-amber-500/30 hover:border-amber-500",
     },
     {
@@ -65,7 +72,7 @@ export default function BAMSScholarMasterGateway() {
       description:
         "Clinical & surgical command center featuring Chikitsa Sutra prescriptions, Shashti Upakrama & Kshara Sutra notes, Samsarjana Krama flowcharts, and IPD case sheets.",
       href: "/bams-scholar/prof-3",
-      status: "5 Core Pillars Ready",
+      status: "Overview Ready · Pillars Planned",
       accent: "border-amber-500/30 hover:border-amber-500",
     },
   ];
@@ -295,6 +302,11 @@ export default function BAMSScholarMasterGateway() {
           <p className="text-base sm:text-lg text-foreground/75 font-medium max-w-3xl relative z-10">
             Select your Professional Year below to enter its dedicated 5-Pillar Command Center (MCQs, Past Papers, High-Yield Notes, Handwritten Notebook &amp; Practical Manuals), or practice with our Shloka Memorization Engine below.
           </p>
+          {!isSignedIn && (
+            <p className="mt-3 text-sm text-foreground/65" role="status">
+              Guest progress is saved only in this browser. Sign in to sync progress across devices.
+            </p>
+          )}
         </div>
 
         {/* =================================================================
@@ -486,9 +498,10 @@ export default function BAMSScholarMasterGateway() {
 
                   <div className="space-y-2 mb-5">
                     {subj.highYieldTopics.map((topic) => {
-                      const isChecked = completedTopics.includes(topic);
+                      const isChecked = completedTopics.includes(makeProgressId(topic));
                       return (
-                        <div
+                        <button
+                          type="button"
                           key={topic}
                           onClick={() => toggleTopic(topic)}
                           className={`p-3 rounded-sm border flex items-center gap-3 cursor-pointer transition-all ${
@@ -501,7 +514,7 @@ export default function BAMSScholarMasterGateway() {
                           <span className={`text-xs sm:text-sm ${isChecked ? "line-through opacity-75" : ""}`}>
                             {topic}
                           </span>
-                        </div>
+                        </button>
                       );
                     })}
                   </div>

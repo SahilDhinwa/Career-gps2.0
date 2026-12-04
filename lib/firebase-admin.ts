@@ -9,6 +9,8 @@ import {
 } from "firebase-admin/app";
 
 import { getAuth } from "firebase-admin/auth";
+import { getStorage } from "firebase-admin/storage";
+import { requireServerEnv, validateFirebaseProjectPair } from "./env/server";
 
 import {
   getFirestore,
@@ -29,21 +31,10 @@ function getAdminApp(): App {
     return existing;
   }
 
-  const projectId =
-    process.env.FIREBASE_PROJECT_ID;
-
-  const clientEmail =
-    process.env.FIREBASE_CLIENT_EMAIL;
-
-  const privateKey =
-    process.env.FIREBASE_PRIVATE_KEY
-      ?.replace(/\\n/g, "\n");
-
-  if (!projectId || !clientEmail || !privateKey) {
-    throw new Error(
-      "Firebase Admin environment variables are missing."
-    );
-  }
+  validateFirebaseProjectPair();
+  const projectId = requireServerEnv("FIREBASE_PROJECT_ID");
+  const clientEmail = requireServerEnv("FIREBASE_CLIENT_EMAIL");
+  const privateKey = requireServerEnv("FIREBASE_PRIVATE_KEY").replace(/\\n/g, "\n");
 
   return initializeApp(
     {
@@ -66,4 +57,9 @@ export function getAdminDb(): Firestore {
     getAdminApp(),
     DATABASE_ID
   );
+}
+
+export function getAdminBucket() {
+  const bucketName = requireServerEnv("FIREBASE_STORAGE_BUCKET");
+  return getStorage(getAdminApp()).bucket(bucketName);
 }

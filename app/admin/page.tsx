@@ -38,6 +38,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { requestConfirmation } from "@/lib/ui/confirm";
 
 type Tab = "users" | "analytics" | "cms";
 
@@ -47,7 +48,12 @@ type AdminUser = {
   email?: string | null;
   photoURL?: string | null;
   isPremium?: boolean;
-  role?: string | null;
+  entitlement?: {
+    status: string;
+    planId: string | null;
+    expiresAt: string | null;
+    unlimited: boolean;
+  };
 };
 
 type UsersResponse = {
@@ -481,16 +487,12 @@ export default function AdminPage() {
     const newValue =
       !Boolean(user.isPremium);
 
-    const confirmed =
-      window.confirm(
-        `${newValue ? "Activate" : "Deactivate"} premium access for ${
-          user.email ||
-          user.displayName ||
-          user.id
-        }?`
-      );
-
-    if (!confirmed) return;
+    const decision = await requestConfirmation({
+      title: newValue ? "Grant Pro access" : "Revoke Pro access",
+      message: `${newValue ? "Activate" : "Deactivate"} premium access for ${user.email || user.displayName || user.id}?`,
+      confirmLabel: newValue ? "Grant 30 days" : "Revoke access",
+    });
+    if (!decision.confirmed) return;
 
     setUpdatingUser(user.id);
     setNotice(null);
@@ -502,7 +504,13 @@ export default function AdminPage() {
           method: "PATCH",
           body: JSON.stringify({
             userId: user.id,
-            isPremium: newValue,
+            operation: newValue
+              ? "grant_until"
+              : "revoke",
+            days: newValue ? 30 : undefined,
+            reason: newValue
+              ? "30-day grant from the admin console"
+              : "Revoked from the admin console",
           }),
         }
       );
@@ -685,7 +693,6 @@ export default function AdminPage() {
         user.displayName,
         user.email,
         user.id,
-        user.role,
       ]
         .filter(Boolean)
         .some((value) =>
@@ -721,7 +728,7 @@ export default function AdminPage() {
 
   if (checking) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#030807] text-emerald-400">
+      <div data-page-main="" className="flex min-h-screen items-center justify-center bg-[#030807] text-emerald-400">
         <div className="text-center">
           <Shield
             className="mx-auto mb-5 h-12 w-12 animate-pulse"
@@ -731,7 +738,7 @@ export default function AdminPage() {
             VERIFYING ADMIN CLEARANCE
           </p>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -741,7 +748,7 @@ export default function AdminPage() {
 
   if (!authorized) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#030807] px-4 text-white">
+      <div data-page-main="" className="flex min-h-screen items-center justify-center bg-[#030807] px-4 text-white">
         <div className="w-full max-w-md rounded-2xl border border-red-900/50 bg-[#110909] p-8 text-center">
           <LockKeyhole
             className="mx-auto mb-5 h-12 w-12 text-red-400"
@@ -776,7 +783,7 @@ export default function AdminPage() {
             </Link>
           </div>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -785,7 +792,7 @@ export default function AdminPage() {
   // ------------------------------------------
 
   return (
-    <main className="min-h-screen bg-[#030807] text-zinc-200">
+    <div data-page-main="" className="min-h-screen bg-[#030807] text-zinc-200">
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.09),transparent_55%)]"
@@ -1040,8 +1047,7 @@ export default function AdminPage() {
 
                             <td className="px-4 py-4">
                               <span className="rounded-md border border-zinc-700 px-2 py-1 text-xs text-zinc-300">
-                                {user.role ||
-                                  "scholar"}
+                                Scholar
                               </span>
                             </td>
 
@@ -1063,9 +1069,7 @@ export default function AdminPage() {
                                 type="button"
                                 disabled={
                                   updatingUser !==
-                                    null ||
-                                  user.role ===
-                                    "admin"
+                                    null
                                 }
                                 onClick={() =>
                                   void changePremium(
@@ -1665,6 +1669,6 @@ export default function AdminPage() {
           </span>
         </footer>
       </div>
-    </main>
+    </div>
   );
 }

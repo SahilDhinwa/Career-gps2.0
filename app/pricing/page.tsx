@@ -13,6 +13,9 @@ import PremiumPaymentButton from "../../components/PremiumPaymentButton";
 import { PAID_PLAN_LIST } from "../../lib/payments/plans";
 import { MERCHANT_INFO } from "../../lib/legal/merchant";
 import { useAuth } from "../../context/AuthContext";
+import { useSearchParams } from "next/navigation";
+import { useEffect } from "react";
+import { trackProductEvent } from "../../lib/analytics/client";
 
 const FREE_FEATURES = [
   "Chapter 1 handwritten notes across core BAMS subjects",
@@ -23,9 +26,14 @@ const FREE_FEATURES = [
 
 export default function PricingPage() {
   const { isPremium, user } = useAuth();
+  const params = useSearchParams();
+  const selectedPlan = params.get("plan");
+  useEffect(() => {
+    trackProductEvent({ name: "pricing_view", route: "/pricing" });
+  }, []);
 
   return (
-    <main className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6">
+    <div data-page-main="" className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6">
       <div className="max-w-6xl mx-auto">
         <div className="mb-8 flex items-center justify-between gap-4">
           <Link
@@ -45,6 +53,11 @@ export default function PricingPage() {
         </div>
 
         {/* Header */}
+        {params.get("resume") === "1" && user && (
+          <div role="status" className="mx-auto mb-8 max-w-3xl rounded-xl border border-primary/30 bg-primary/10 p-4 text-center text-sm font-semibold">
+            You are signed in. Review the selected pass and continue to secure checkout.
+          </div>
+        )}
         <header className="text-center max-w-3xl mx-auto mb-12">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-primary mb-4">
             <BookOpen className="w-3.5 h-3.5" />
@@ -54,7 +67,7 @@ export default function PricingPage() {
             Simple Pricing for BAMS Scholars &amp; Clinicians
           </h1>
           <p className="mt-4 text-sm sm:text-base text-foreground/70 leading-relaxed">
-            Start free forever, or unlock complete NCISM handwritten notebooks,
+            Start free forever, or unlock complete curriculum-mapped handwritten notebooks,
             solved university papers, and clinical references with a one-time
             UPI, card, or net-banking pass. No recurring auto-debits.
           </p>
@@ -66,7 +79,7 @@ export default function PricingPage() {
             <article
               key={plan.id}
               className={`relative flex flex-col justify-between rounded-2xl border p-6 sm:p-7 transition-all ${
-                plan.highlighted
+                plan.id === selectedPlan || plan.highlighted
                   ? "border-primary bg-surface shadow-xl ring-1 ring-primary/30"
                   : "border-surfaceBorder bg-surface/80 shadow-sm"
               }`}
@@ -126,7 +139,7 @@ export default function PricingPage() {
         <section className="rounded-2xl border border-surfaceBorder bg-surface/60 p-6 sm:p-8 mb-10">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
                 Free Forever Tier · ₹0
               </p>
               <h2 className="mt-1 font-heading text-2xl font-bold text-foreground">
@@ -180,6 +193,6 @@ export default function PricingPage() {
           </p>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

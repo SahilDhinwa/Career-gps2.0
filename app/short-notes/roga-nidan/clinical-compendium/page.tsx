@@ -1,5 +1,3 @@
-"use client";
-
 import { HandwrittenCanvas, HandwrittenTitle, HandwrittenBox } from "@/components/HandwrittenCanvas";
 
 const TOPICS = [

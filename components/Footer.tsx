@@ -58,11 +58,10 @@ export default function Footer() {
               }`}
             >
               Bridging classical Samhita wisdom with modern clinical technology.
-              Equipped with interactive 3D botanical dissection studios,
-              NCISM-aligned handwritten notes, and chronobiological Dinacharya
-              engines for BAMS scholars and global learners.
+              Equipped with curriculum-mapped study notes, quizzes, and
+              educational Dinacharya tools for BAMS scholars and global learners.
             </p>
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-success/10 border border-success/20 text-success text-xs font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-success/10 border border-success/20 text-successText text-xs font-bold uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5 fill-current" /> Swasthasya
               Swasthya Rakshanam
             </div>
@@ -107,11 +106,11 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  href="/interactive-topics/sketchfab"
+                  href="/accessibility"
                   className={`flex items-center gap-2 group transition-colors ${linkStyle}`}
                 >
                   <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 -ml-5 group-hover:ml-0 transition-all" />
-                  3D Dravyaguna Studio
+                  Accessibility
                 </Link>
               </li>
               <li>
@@ -273,9 +272,18 @@ export default function Footer() {
         >
           <p className="text-center lg:text-left">
             © {currentYear} {MERCHANT_INFO.brandName} · Operated by{" "}
-            {MERCHANT_INFO.legalName}. All rights reserved.
+            {MERCHANT_INFO.legalName}. Independent educational service; not
+            affiliated with or endorsed by NCISM or any university.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <Link
+              href="/accessibility"
+              className={`transition-colors ${
+                isBatman ? "hover:text-gray-100" : "hover:text-foreground"
+              }`}
+            >
+              Accessibility
+            </Link>
             <Link
               href="/about"
               className={`transition-colors ${

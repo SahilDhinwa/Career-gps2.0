@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import {
   ArrowRight,
   Check,
@@ -11,6 +12,7 @@ import {
   LogIn,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { trackProductEvent } from "../lib/analytics/client";
 
 interface PremiumGateProps {
   title?: string;
@@ -20,7 +22,7 @@ interface PremiumGateProps {
 }
 
 const PRO_HIGHLIGHTS = [
-  "Full NCISM handwritten notebooks across subjects",
+  "Full curriculum-mapped handwritten notebooks across subjects",
   "Solved university PYQ keys & chapter-wise MCQ banks",
   "Clinical Diagnosis Hub differential reference sheets",
   "Instant UPI activation · One-time pass, no auto-debit",
@@ -34,6 +36,9 @@ export default function PremiumGate({
 }: PremiumGateProps) {
   const pathname = usePathname();
   const { user, isPremium, isLoading } = useAuth();
+  useEffect(() => {
+    if (!isLoading && !isPremium) trackProductEvent({ name: "paywall_view", route: pathname || undefined });
+  }, [isLoading, isPremium, pathname]);
 
   if (isLoading) {
     return (

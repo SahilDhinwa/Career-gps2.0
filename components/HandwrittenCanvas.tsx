@@ -15,7 +15,7 @@ type NoteTheme = {
 };
 
 const NOTE_THEMES: NoteTheme[] = [
-  { id: "vintage", name: "Classic Vintage", bgLight: "#fdfbf7", bgDark: "#1a110a", textLight: "#1e293b", textDark: "#3a2f24", borderLight: "#94a3b8", borderDark: "#475569", accentLight: "#dc2626", accentDark: "#991b1b", accentBgLight: "#fee2e2", accentBgDark: "#450a0a", bgImageDark: "url('/vintage-page.jpg')", swatchColor: "#d4c5b0" },
+  { id: "vintage", name: "Classic Vintage", bgLight: "#fdfbf7", bgDark: "#1a110a", textLight: "#1e293b", textDark: "#3a2f24", borderLight: "#94a3b8", borderDark: "#475569", accentLight: "#dc2626", accentDark: "#991b1b", accentBgLight: "#fee2e2", accentBgDark: "#450a0a", swatchColor: "#d4c5b0" },
   { id: "wabi-sabi-indigo", name: "Indigo Stone", bgLight: "#f4f6f9", bgDark: "#0f131a", textLight: "#1a2536", textDark: "#e2e8f0", borderLight: "#94a3b8", borderDark: "#475569", accentLight: "#2563eb", accentDark: "#38bdf8", accentBgLight: "#dbeafe", accentBgDark: "#172554", swatchColor: "#cbd5e1" },
   { id: "oxidized-copper", name: "Verdigris Slate", bgLight: "#f1f6f4", bgDark: "#111714", textLight: "#16221c", textDark: "#e4ede9", borderLight: "#627d70", borderDark: "#3d5248", accentLight: "#701a75", accentDark: "#f472b6", accentBgLight: "#fce7f3", accentBgDark: "#831843", swatchColor: "#cbdcd4" },
   { id: "charcoal-lavender", name: "Deep Charcoal (Lavender)", bgLight: "#f1f3f4", bgDark: "#121214", textLight: "#263238", textDark: "#eceff1", borderLight: "#cfd8dc", borderDark: "#90a4ae", accentLight: "#6200ee", accentDark: "#bb86fc", accentBgLight: "#f3e8ff", accentBgDark: "#3b0764", swatchColor: "#121214" },
@@ -34,7 +34,7 @@ const BATMAN_NOTE_THEMES = [
   {
     id: "bat-stone",
     name: "Arkham Concrete",
-    bgImage: "url('/bat-stone.jpg')", // The cracked concrete wall
+    bgImage: "linear-gradient(145deg, #18181b, #27272a)",
     text: "#e4e4e7", // Crisp light silver for contrast against dark stone
     border: "#3f3f46", 
     accent: "#ef4444", 
@@ -44,7 +44,7 @@ const BATMAN_NOTE_THEMES = [
   {
     id: "bat-steel",
     name: "Gotham Steel",
-    bgImage: "url('/bat-steel.jpg')", // The scratched metal with ink splatter
+    bgImage: "linear-gradient(145deg, #111827, #374151)",
     text: "#d4d4d8", // Softer gray for the slightly brighter metal
     border: "#27272a",
     accent: "#dc2626",

@@ -20,6 +20,7 @@ import {
   Trash2,
   XCircle,
 } from "lucide-react";
+import { requestConfirmation } from "@/lib/ui/confirm";
 
 type SubmissionStatus =
   | "draft"
@@ -225,13 +226,16 @@ export default function CMSReviewQueue({
     let reviewNote = "";
 
     if (action === "reject") {
-      const entered = window.prompt(
-        "Enter rejection reason (3–1000 characters):"
-      );
-
-      if (entered === null) return;
-
-      reviewNote = entered.trim();
+      const decision = await requestConfirmation({
+        title: "Reject submission",
+        message: "Explain why this submission cannot be approved.",
+        confirmLabel: "Reject",
+        reasonLabel: "Rejection reason (3–1000 characters)",
+        minReasonLength: 3,
+        maxReasonLength: 1000,
+      });
+      if (!decision.confirmed) return;
+      reviewNote = decision.reason;
 
       if (
         reviewNote.length < 3 ||
@@ -247,13 +251,13 @@ export default function CMSReviewQueue({
       }
     }
 
-    if (
-      action === "approve" &&
-      !window.confirm(
-        approvalMessage(item)
-      )
-    ) {
-      return;
+    if (action === "approve") {
+      const decision = await requestConfirmation({
+        title: "Approve and publish",
+        message: approvalMessage(item),
+        confirmLabel: "Approve",
+      });
+      if (!decision.confirmed) return;
     }
 
     setBusyId(item.id);

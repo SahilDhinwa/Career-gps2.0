@@ -1,6 +1,4 @@
 
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;500;600;700&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,13 +6,22 @@
 @layer base {
   /* LIGHT MODE */
   :root {
+    --font-cinzel: Georgia, "Times New Roman", serif;
+    --font-syne: ui-sans-serif, system-ui, sans-serif;
+    --font-dm-sans: ui-sans-serif, system-ui, sans-serif;
+    --font-kalam: "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+    --font-jakarta: ui-sans-serif, system-ui, sans-serif;
+    --font-playfair: Georgia, "Times New Roman", serif;
     --background: #FBFBF9; 
     --foreground: #0B1410; 
     --primary: #114232; 
+    --primary-text: #114232;
     /* This primaryHover color perfectly matches the dark green ATREYA text in your image */
     --primaryHover: #072B1E; 
     --success: #2A9D8F; 
+    --success-text: #08635B;
     --warning: #D4AF37; 
+    --warning-text: #6B4F00;
     --surface: #FFFFFF; 
     --surfaceBorder: #E2E6E3; 
   }
@@ -25,9 +32,12 @@
     --background: #0A0A0A; 
     --foreground: #FBFBF9; 
     --primary: #165c46; 
+    --primary-text: #6EE7B7;
     --primaryHover: #1d7a5d; 
     --success: #35c4b3; 
+    --success-text: #5EEAD4;
     --warning: #e6c245; 
+    --warning-text: #FDE68A;
     --surface: #121212; 
     --surfaceBorder: #262626; 
   }
@@ -41,9 +51,12 @@
     --surface: #141414; /* Deep, solid matte tactical charcoal */
     --surfaceBorder: #3A0A0A; /* Subtle dark red stroke for the edges */
     --primary: #E50914; 
+    --primary-text: #FF7B82;
     --primaryHover: #B20710; 
     --success: #00CC33; 
+    --success-text: #66FF8C;
     --warning: #FF9900; 
+    --warning-text: #FFC266;
   }
 
   /* SVG Logo Overrides for Batman Mode */
@@ -52,6 +65,22 @@
   }
   .batman svg path[fill="#F3F4F6"] {
     fill: #666666 !important; 
+  }
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--primary-text);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 

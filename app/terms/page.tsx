@@ -7,11 +7,12 @@ export const metadata: Metadata = {
   title: "Terms & Conditions | ATREYA Med",
   description:
     "Terms of service, digital access license, and clinical/educational disclaimers for ATREYA Med.",
+  alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {
   return (
-    <main className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6">
+    <div data-page-main="" className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6">
       <article className="max-w-4xl mx-auto space-y-6">
         <Link
           href="/"
@@ -65,6 +66,16 @@ export default function TermsPage() {
                 Refund &amp; Cancellation Policy
               </Link>
               .
+            </p>
+          </section>
+
+          <section className="space-y-2 text-sm text-foreground/80 leading-relaxed">
+            <h2 className="font-heading text-lg font-bold text-foreground">Age and minors</h2>
+            <p>
+              Account holders must be 18 or older. A learner under 18 may use the
+              service only with authorization and supervision from a parent or legal
+              guardian, who accepts these terms and is responsible for purchases.
+              The service is not intentionally directed to children under 13.
             </p>
           </section>
 
@@ -141,6 +152,6 @@ export default function TermsPage() {
           </section>
         </div>
       </article>
-    </main>
+    </div>
   );
 }

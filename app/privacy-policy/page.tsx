@@ -2,16 +2,18 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import { MERCHANT_INFO } from "../../lib/legal/merchant";
+import PrivacyControls from "../../components/PrivacyControls";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | ATREYA Med",
   description:
     "How ATREYA Med collects, uses, stores, and protects student and visitor data.",
+  alternates: { canonical: "/privacy-policy" },
 };
 
 export default function PrivacyPolicyPage() {
   return (
-    <main className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6">
+    <div data-page-main="" className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6">
       <article className="max-w-4xl mx-auto space-y-6">
         <Link
           href="/"
@@ -67,10 +69,10 @@ export default function PrivacyPolicyPage() {
               </li>
               <li>
                 <strong>Visitor Analytics &amp; Security Logs:</strong> Session
-                cookies, IP address (for rate limiting and abuse prevention),
-                optional visitor display name, and optional approximate GPS
-                coordinates only if you explicitly choose to share your
-                location.
+                cookies, an anonymous visitor identifier, optional display
+                name, route visits, and one-way keyed IP hashes used only for
+                abuse controls and aggregate uniqueness. Raw IP addresses and
+                GPS coordinates are not stored by the application.
               </li>
             </ul>
           </section>
@@ -111,7 +113,9 @@ export default function PrivacyPolicyPage() {
               parties. We use trusted service providers solely to operate the
               platform: <strong>Google Firebase</strong> (authentication and
               database), <strong>Vercel</strong> (application hosting), and{" "}
-              <strong>Razorpay</strong> (payment processing).
+              <strong>Razorpay</strong> (payment processing). If you choose the
+              WhatsApp support link, WhatsApp processes the message under its own
+              privacy terms; no message is sent until you open and use that service.
             </p>
           </section>
 
@@ -122,18 +126,35 @@ export default function PrivacyPolicyPage() {
             <p>
               We use HTTP-only cookies for authenticated sessions and visitor
               deduplication, along with browser local storage for theme
-              preferences (Light, Dark, Batman Mode) and offline UI continuity.
+              preferences (Light, Dark, Batman Mode), checkout continuity, and
+              guest-only learning progress. Clearing browser storage removes these
+              local preferences and unsynced guest progress.
             </p>
           </section>
 
           <section className="space-y-2 text-sm text-foreground/80 leading-relaxed">
             <h2 className="font-heading text-lg font-bold text-foreground">
-              5. Data Retention &amp; Deletion Requests
+              5. Minors
+            </h2>
+            <p>
+              Account holders must be at least 18 years old. A learner under 18
+              may use a guardian-managed account under that guardian&apos;s
+              supervision. The service is not intentionally directed to children
+              under 13. A parent or guardian may request access, correction, or
+              deletion using the contact below.
+            </p>
+          </section>
+
+          <section className="space-y-2 text-sm text-foreground/80 leading-relaxed">
+            <h2 className="font-heading text-lg font-bold text-foreground">
+              6. Data Retention &amp; Deletion Requests
             </h2>
             <p>
               Account and study data is retained while your account remains
-              active. Payment audit logs are retained as required for accounting
-              and tax compliance. You may request access to, correction of, or
+              active. Anonymous visitor records expire after 90 days; short-lived
+              session and rate-limit records expire earlier. Payment and entitlement
+              audit logs are retained for accounting, fraud, dispute, and tax
+              obligations. You may request access to, correction of, or
               deletion of your personal account data at any time by emailing{" "}
               <a
                 href={`mailto:${MERCHANT_INFO.email}`}
@@ -143,11 +164,12 @@ export default function PrivacyPolicyPage() {
               </a>
               .
             </p>
+            <PrivacyControls />
           </section>
 
           <section className="space-y-2 text-sm text-foreground/80 leading-relaxed border-t border-surfaceBorder pt-5">
             <h2 className="font-heading text-lg font-bold text-foreground">
-              6. Contact &amp; Grievance Officer
+              7. Contact &amp; Grievance Officer
             </h2>
             <p>
               <strong>{MERCHANT_INFO.legalName}</strong> —{" "}
@@ -159,6 +181,6 @@ export default function PrivacyPolicyPage() {
           </section>
         </div>
       </article>
-    </main>
+    </div>
   );
 }

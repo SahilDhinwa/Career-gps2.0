@@ -15,7 +15,7 @@ export default function Logo({
   return (
     <Link
       href="/"
-      aria-label="ATREYA Medicine and Science — Home"
+      aria-label="ATREYA MEDICINE & SCIENCE Home"
       className="
         group inline-flex max-w-full
         items-center gap-2.5

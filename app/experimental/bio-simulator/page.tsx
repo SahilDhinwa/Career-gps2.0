@@ -212,7 +212,7 @@ export default function BioSimulatorExperimentalPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#070d0a] text-[#f4f1ea] selection:bg-[#d4af37] selection:text-black pb-16">
+    <div data-page-main="" className="min-h-screen bg-[#070d0a] text-[#f4f1ea] selection:bg-[#d4af37] selection:text-black pb-16">
       {/* ========================================================= */}
       {/* TOP BAR: EXPERIMENT 020 NAVIGATION                        */}
       {/* ========================================================= */}
@@ -636,6 +636,6 @@ export default function BioSimulatorExperimentalPage() {
 
         </div>
       </div>
-    </main>
+    </div>
   );
 }

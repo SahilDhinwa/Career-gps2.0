@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   CheckCircle2,
   AlertTriangle,
@@ -10,6 +11,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { PAID_PLANS, type PaidPlanId } from "../lib/payments/plans";
+import { trackProductEvent } from "../lib/analytics/client";
 
 interface RazorpayHandlerResponse {
   razorpay_payment_id: string;
@@ -86,6 +88,22 @@ function loadRazorpayScript(): Promise<boolean> {
   });
 }
 
+function checkoutIntentKey(planId: PaidPlanId): string {
+  const storageKey = `atreya_checkout_intent_${planId}`;
+  const queryKey = new URLSearchParams(window.location.search).get("checkoutIntent");
+  if (queryKey && /^[A-Za-z0-9_-]{16,80}$/.test(queryKey)) {
+    try { localStorage.setItem(storageKey, JSON.stringify({ key: queryKey, createdAt: Date.now() })); } catch { /* optional continuity */ }
+    return queryKey;
+  }
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey) || "null");
+    if (stored && /^[A-Za-z0-9_-]{16,80}$/.test(stored.key) && Date.now() - Number(stored.createdAt) < 15 * 60_000) return stored.key;
+  } catch { /* create a fresh intent */ }
+  const key = crypto.randomUUID().replaceAll("-", "");
+  try { localStorage.setItem(storageKey, JSON.stringify({ key, createdAt: Date.now() })); } catch { /* in-memory request still works */ }
+  return key;
+}
+
 export default function PremiumPaymentButton({
   planId = "semester",
   label,
@@ -93,6 +111,7 @@ export default function PremiumPaymentButton({
   onSuccess,
 }: PremiumPaymentButtonProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const { user, refreshUserData } = useAuth();
 
   const [isProcessing, setIsProcessing] = useState(false);
@@ -102,12 +121,18 @@ export default function PremiumPaymentButton({
   } | null>(null);
 
   const plan = PAID_PLANS[planId];
+  const paymentsEnabled = process.env.NEXT_PUBLIC_PAYMENTS_ENABLED === "true";
 
   const handlePaymentClick = async () => {
     if (isProcessing) return;
+    trackProductEvent({ name: "plan_select", route: "/pricing", planId, value: plan.amountPaise });
+    const intentKey = checkoutIntentKey(planId);
 
     if (!user) {
-      router.push("/account/login?redirect=/pricing");
+      trackProductEvent({ name: "auth_start", route: "/pricing", planId });
+      const resumeParams = new URLSearchParams({ plan: planId, resume: "1", source: pathname || "/pricing", checkoutIntent: intentKey });
+      const resume = `/pricing?${resumeParams.toString()}`;
+      router.push(`/account/login?redirect=${encodeURIComponent(resume)}`);
       return;
     }
 
@@ -115,6 +140,7 @@ export default function PremiumPaymentButton({
     setStatusMessage(null);
 
     try {
+      trackProductEvent({ name: "checkout_start", route: "/pricing", planId, value: plan.amountPaise });
       const sdkLoaded = await loadRazorpayScript();
       if (!sdkLoaded || !window.Razorpay) {
         setStatusMessage({
@@ -135,7 +161,10 @@ export default function PremiumPaymentButton({
           "Content-Type": "application/json",
           Authorization: `Bearer ${idToken}`,
         },
-        body: JSON.stringify({ planId }),
+        body: JSON.stringify({
+          planId,
+          idempotencyKey: intentKey,
+        }),
       });
 
       const orderData = await orderRes.json();
@@ -182,6 +211,11 @@ export default function PremiumPaymentButton({
             }
 
             await refreshUserData();
+            trackProductEvent({ name: "checkout_success", route: "/purchase/success", planId, value: plan.amountPaise });
+            if (new URLSearchParams(window.location.search).get("intent") === "renewal") {
+              trackProductEvent({ name: "renewal_success", route: "/purchase/success", planId, value: plan.amountPaise });
+            }
+            try { localStorage.removeItem(`atreya_checkout_intent_${planId}`); } catch { /* optional continuity */ }
 
             setStatusMessage({
               type: "success",
@@ -189,7 +223,9 @@ export default function PremiumPaymentButton({
             });
 
             onSuccess?.();
+            router.push(`/purchase/success?plan=${encodeURIComponent(activationPlan(verifyData.planId, planId))}`);
           } catch (verifyError) {
+            trackProductEvent({ name: "checkout_failure", route: "/pricing", planId });
             const message =
               verifyError instanceof Error
                 ? verifyError.message
@@ -235,13 +271,18 @@ export default function PremiumPaymentButton({
       <button
         type="button"
         onClick={() => void handlePaymentClick()}
-        disabled={isProcessing}
+        disabled={isProcessing || !paymentsEnabled}
         className={
           className ||
           "w-full bg-primary text-white py-3.5 px-6 font-bold rounded-xl shadow-md hover:bg-primaryHover transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
         }
       >
-        {isProcessing ? (
+        {!paymentsEnabled ? (
+          <>
+            <AlertTriangle className="w-4 h-4" />
+            <span>Checkout temporarily paused</span>
+          </>
+        ) : isProcessing ? (
           <>
             <Loader2 className="w-4 h-4 animate-spin" />
             <span>Connecting to Razorpay...</span>
@@ -253,6 +294,12 @@ export default function PremiumPaymentButton({
           </>
         )}
       </button>
+
+      {!paymentsEnabled && (
+        <p role="status" className="text-center text-xs text-warningText">
+          Payments will open after content-rights and production recovery checks are approved.
+        </p>
+      )}
 
       {statusMessage && (
         <p
@@ -273,4 +320,8 @@ export default function PremiumPaymentButton({
       )}
     </div>
   );
+}
+
+function activationPlan(value: unknown, fallback: PaidPlanId): PaidPlanId {
+  return value === "monthly" || value === "semester" || value === "annual" ? value : fallback;
 }

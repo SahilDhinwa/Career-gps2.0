@@ -323,7 +323,7 @@ export default function AyurvedicScrollLaboratoryPage() {
   const selectedHerb = herbs[selected];
 
   return (
-    <main className="relative min-h-screen bg-[#060c09] text-[#f8f4e8] overflow-x-clip">
+    <div data-page-main="" className="relative min-h-screen bg-[#060c09] text-[#f8f4e8] overflow-x-clip">
       <style>{`
         @keyframes herbDrift { 0%,100% { translate: 0 0; } 50% { translate: 0 -18px; } }
         @keyframes lightPulse { 0%,100% { opacity:.2 } 50% { opacity:.55 } }
@@ -839,6 +839,6 @@ export default function AyurvedicScrollLaboratoryPage() {
         ATREYA Experimental Lab · Experiment 019 · Educational visualization
         only
       </footer>
-    </main>
+    </div>
   );
 }

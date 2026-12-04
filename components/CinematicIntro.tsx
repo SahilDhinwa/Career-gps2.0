@@ -28,7 +28,6 @@ export default function CinematicIntro({
   onComplete,
 }: CinematicIntroProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const completedRef = useRef(false);
   const [progress, setProgress] = useState(0);
 
@@ -39,10 +38,6 @@ export default function CinematicIntro({
     if (completedRef.current) return;
     completedRef.current = true;
 
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-    }
 
     if (onComplete) {
       onComplete();
@@ -56,6 +51,16 @@ export default function CinematicIntro({
       setProgress(0);
     }
   }, [isActive]);
+
+  // Motion-sensitive users bypass the sequence and navigate immediately.
+  useEffect(() => {
+    if (
+      isActive &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      handleFinish();
+    }
+  }, [handleFinish, isActive]);
 
   // Allow skipping with the ESC key
   useEffect(() => {
@@ -76,49 +81,21 @@ export default function CinematicIntro({
       return;
     }
 
-    let animationFrameId = 0;
-    let cancelled = false;
     const startTime = performance.now();
-
-    const updateProgress = (now: number) => {
-      if (cancelled) return;
+    const updateProgress = () => {
+      const now = performance.now();
       const elapsed = Math.max(0, now - startTime);
       const nextProgress = Math.min(100, (elapsed / INTRO_DURATION) * 100);
       setProgress(nextProgress);
-
-      if (elapsed < INTRO_DURATION) {
-        animationFrameId = window.requestAnimationFrame(updateProgress);
-      } else {
+      if (elapsed >= INTRO_DURATION) {
+        window.clearInterval(timer);
         handleFinish();
       }
     };
-
-    animationFrameId = window.requestAnimationFrame(updateProgress);
-    return () => {
-      cancelled = true;
-      window.cancelAnimationFrame(animationFrameId);
-    };
+    const timer = window.setInterval(updateProgress, 100);
+    updateProgress();
+    return () => window.clearInterval(timer);
   }, [isActive, INTRO_DURATION, handleFinish]);
-
-  // Audio Handler (Batman Boom or Standard Chime)
-  useEffect(() => {
-    if (!isActive) return;
-    const audioPath =
-      mode === "batman" ? "/sounds/batman-boom.mp3" : "/sounds/vg-chime.mp3";
-    const audio = new Audio(audioPath);
-    audio.volume = 0.7;
-    audioRef.current = audio;
-
-    void audio.play().catch((error: unknown) => {
-      console.warn("Intro audio blocked:", error);
-    });
-
-    return () => {
-      audio.pause();
-      audio.currentTime = 0;
-      audioRef.current = null;
-    };
-  }, [isActive, mode]);
 
   // Refined Embers Canvas Engine (Batman Mode)
   useEffect(() => {

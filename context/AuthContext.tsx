@@ -13,6 +13,7 @@ import { auth, db } from "../lib/firebase";
 
 import {
   onAuthStateChanged,
+  signOut,
   type User,
 } from "firebase/auth";
 
@@ -55,7 +56,9 @@ interface AuthContextType {
   premiumPlanName: string | null;
   premiumExpiresAt: Date | null;
   isLoading: boolean;
+  serverSessionReady: boolean;
   refreshUserData: () => Promise<void>;
+  retryServerSession: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -65,8 +68,24 @@ const AuthContext = createContext<AuthContextType>({
   premiumPlanName: null,
   premiumExpiresAt: null,
   isLoading: true,
+  serverSessionReady: false,
   refreshUserData: async () => {},
+  retryServerSession: async () => {},
 });
+
+interface SessionSummary {
+  authenticated: true;
+  role: "admin" | "user";
+  entitlement: {
+    active: boolean;
+    status: string;
+    planId: string | null;
+    planName: string | null;
+    expiresAt: string | null;
+    lastOrderId: string | null;
+    lastPaymentId: string | null;
+  };
+}
 
 export const useAuth = () => useContext(AuthContext);
 
@@ -102,43 +121,6 @@ function parseExpiryDate(value: unknown): Date | null {
   }
 
   return null;
-}
-
-function evaluatePremiumStatus(data: AtreyaUserData): {
-  active: boolean;
-  expiresAt: Date | null;
-  planName: string | null;
-} {
-  const expiresAt = parseExpiryDate(data.premiumExpiresAt);
-  const planName =
-    typeof data.premiumPlanName === "string" &&
-    data.premiumPlanName.trim()
-      ? data.premiumPlanName.trim()
-      : null;
-
-  if (data.role === "admin") {
-    return {
-      active: true,
-      expiresAt,
-      planName: planName || "Administrator Access",
-    };
-  }
-
-  if (data.isPremium !== true) {
-    return { active: false, expiresAt, planName };
-  }
-
-  // Manual grants from BATCOMPUTER without an expiry remain active.
-  if (!expiresAt) {
-    return {
-      active: true,
-      expiresAt: null,
-      planName: planName || "ATREYA Scholar Pro",
-    };
-  }
-
-  const active = expiresAt.getTime() > Date.now();
-  return { active, expiresAt, planName };
 }
 
 function readCachedUserData(
@@ -230,6 +212,9 @@ export const AuthProvider = ({
   const [isLoading, setIsLoading] =
     useState(true);
 
+  const [serverSessionReady, setServerSessionReady] =
+    useState(false);
+
   const requestVersionRef = useRef(0);
   const mountedRef = useRef(false);
 
@@ -247,6 +232,37 @@ export const AuthProvider = ({
 
         const snapshot = await getDoc(userRef);
 
+        let sessionResponse = await fetch("/api/auth/me", {
+          credentials: "same-origin",
+          cache: "no-store",
+        });
+
+        if (sessionResponse.status === 401) {
+          const idToken = await currentUser.getIdToken(true);
+          const createResponse = await fetch("/api/auth/session", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ idToken }),
+          });
+
+          if (!createResponse.ok) {
+            await signOut(auth);
+            return;
+          }
+
+          sessionResponse = await fetch("/api/auth/me", {
+            credentials: "same-origin",
+            cache: "no-store",
+          });
+        }
+
+        if (!sessionResponse.ok) {
+          throw new Error(`Server session check failed (${sessionResponse.status}).`);
+        }
+
+        const summary = (await sessionResponse.json()) as SessionSummary;
+
         if (
           !mountedRef.current ||
           requestVersionRef.current !==
@@ -262,6 +278,7 @@ export const AuthProvider = ({
           setIsPremium(false);
           setPremiumPlanName(null);
           setPremiumExpiresAt(null);
+          setServerSessionReady(true);
 
           clearCachedUserData(
             currentUser.uid
@@ -270,19 +287,28 @@ export const AuthProvider = ({
           return;
         }
 
-        const data =
-          snapshot.data() as AtreyaUserData;
-
-        const status = evaluatePremiumStatus(data);
+        const profileData = snapshot.data() as AtreyaUserData;
+        const expiresAt = parseExpiryDate(summary.entitlement.expiresAt);
+        const data: AtreyaUserData = {
+          ...profileData,
+          role: summary.role,
+          isPremium: summary.entitlement.active,
+          premiumPlanId: summary.entitlement.planId ?? undefined,
+          premiumPlanName: summary.entitlement.planName ?? undefined,
+          premiumExpiresAt: summary.entitlement.expiresAt,
+          lastOrderId: summary.entitlement.lastOrderId ?? undefined,
+          lastPaymentId: summary.entitlement.lastPaymentId ?? undefined,
+        };
 
         setUserData(data);
-        setIsPremium(status.active);
-        setPremiumPlanName(status.planName);
-        setPremiumExpiresAt(status.expiresAt);
+        setIsPremium(summary.entitlement.active);
+        setPremiumPlanName(summary.entitlement.planName);
+        setPremiumExpiresAt(expiresAt);
+        setServerSessionReady(true);
 
         saveCachedUserData(
           currentUser.uid,
-          data
+          profileData
         );
       } catch (error) {
         console.error(
@@ -300,6 +326,7 @@ export const AuthProvider = ({
           setIsPremium(false);
           setPremiumPlanName(null);
           setPremiumExpiresAt(null);
+          setServerSessionReady(false);
 
           setUserData((previous) => {
             if (!previous) {
@@ -312,6 +339,13 @@ export const AuthProvider = ({
               role: undefined,
             };
           });
+        }
+      } finally {
+        if (
+          mountedRef.current &&
+          requestVersionRef.current === requestVersion
+        ) {
+          setIsLoading(false);
         }
       }
     },
@@ -336,6 +370,8 @@ export const AuthProvider = ({
       );
     }, [fetchUserData]);
 
+  const retryServerSession = refreshUserData;
+
   useEffect(() => {
     mountedRef.current = true;
 
@@ -351,6 +387,7 @@ export const AuthProvider = ({
           setIsPremium(false);
           setPremiumPlanName(null);
           setPremiumExpiresAt(null);
+          setServerSessionReady(false);
           setIsLoading(false);
 
           return;
@@ -361,6 +398,8 @@ export const AuthProvider = ({
         setIsPremium(false);
         setPremiumPlanName(null);
         setPremiumExpiresAt(null);
+        setServerSessionReady(false);
+        setIsLoading(true);
 
         const cachedData =
           readCachedUserData(
@@ -374,8 +413,6 @@ export const AuthProvider = ({
             isPremium: false,
           });
         }
-
-        setIsLoading(false);
 
         void fetchUserData(
           currentUser,
@@ -401,7 +438,9 @@ export const AuthProvider = ({
         premiumPlanName,
         premiumExpiresAt,
         isLoading,
+        serverSessionReady,
         refreshUserData,
+        retryServerSession,
       }}
     >
       {children}

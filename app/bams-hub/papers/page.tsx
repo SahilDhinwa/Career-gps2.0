@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { ArrowLeft, Download, FileText, BookOpen, Calendar, HardDrive } from "lucide-react";
 
@@ -10,14 +8,14 @@ const PREVIOUS_PAPERS = [
     subject: "BAMS 2nd Prof - All Papers (Batch 2021)", 
     year: "Jan-Feb 2025", 
     size: "16.5 MB", 
-    link: "/pdfs/batch-2021-all-papers.pdf" // EXACT match to your uploaded file
+    link: "/api/pro-content/papers-2021-all"
   },
   { 
     id: 2, 
     subject: "BAMS 2nd Prof - DG PAPER-1 ANSWERS (Batch 2021)", 
     year: "Jan-Feb 2025", 
     size: "175 KB", 
-    link: "/pdfs/DG 21 batch answers.pdf" // EXACT match to your uploaded file
+    link: "/api/pro-content/papers-2021-dg-answers"
   },
   // You can add more files here later as you upload them to the public/pdfs folder!
   { 
@@ -25,56 +23,56 @@ const PREVIOUS_PAPERS = [
     subject: "BAMS 2nd Prof - All Papers (Batch 2022)", 
     year: "Dec2025-Jan2026", 
     size: "17.9 MB", 
-    link: "/pdfs/batch-2022-all-papers.pdf" 
+    link: "/api/pro-content/papers-2022-all"
   },
   { 
     id: 4, 
     subject: "BAMS 2nd Prof - DG PAPER-1 ANSWERS (Batch 2022)", 
     year: "Dec2025-Jan2026", 
     size: "208 KB", 
-    link: "/pdfs/DG 22 batch answer.pdf" // EXACT match to your uploaded file
+    link: "/api/pro-content/papers-2022-dg-answers"
   },
     { 
     id: 6, 
     subject: "BAMS 2nd Prof - DG PAPER-1 (Batch 2023)", 
     year: "Sept-Oct 2026", 
     size: "2.3 MB", 
-    link: "/pdfs/dg-1(2023).pdf" // EXACT match to your uploaded file
+    link: "/api/pro-content/papers-2023-dg-1"
   },
   { 
     id: 8, 
     subject: "BAMS 2nd Prof - DG PAPER-2 (Batch 2023)", 
     year: "Sept-Oct 2026", 
     size: "2.7 MB", 
-    link: "/pdfs/dg-2(2023).pdf" // EXACT match to your uploaded file
+    link: "/api/pro-content/papers-2023-dg-2"
   },
   { 
     id: 5, 
     subject: "BAMS 2nd Prof - Back Papers", 
     year: "July-Aug 2026", 
     size: "10.1 MB", 
-    link: "/pdfs/batch2021and2022backpapers.pdf" // EXACT match to your uploaded file
+    link: "/api/pro-content/papers-back-2021-2022"
   },
   { 
     id: 7, 
     subject: "BAMS 2nd Prof - RAS SHASHTRA PAPER-1 (Batch 2023)", 
     year: "Sept-Oct 2026", 
     size: "2.3 MB", 
-    link: "/pdfs/ras-paper-1(2023).pdf" // EXACT match to your uploaded file
+    link: "/api/pro-content/papers-2023-rasa-1"
   },
   { 
     id: 9, 
     subject: "BAMS 2nd Prof - RAS SHASHTRA PAPER-2 (Batch 2023)", 
     year: "Sept-Oct 2026", 
     size: "4.7 MB", 
-    link: "/pdfs/ras-paper-2(2023).pdf" // EXACT match to your uploaded file
+    link: "/api/pro-content/papers-2023-rasa-2"
   },
   { 
     id: 10, 
     subject: "BAMS 2nd Prof - ROG NIDAN PAPER-1 (Batch 2023)", 
     year: "Sept-Oct 2026", 
     size: "3.1 MB", 
-    link: "/pdfs/rog-nidan-1(2023).pdf" // EXACT match to your uploaded file
+    link: "/api/pro-content/papers-2023-rog-nidan-1"
   },
 ];
 
@@ -100,7 +98,7 @@ export default function PreviousPapers() {
             Previous Year <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-orange-400">Papers</span>
           </h1>
           <p className="text-lg text-foreground/70 font-medium max-w-2xl relative z-10">
-            Download or read the official NCISM university examination papers. Use these to analyze high-yield topics and master the exam pattern.
+            Download or read the unverified past examination-paper references. Use these to analyze high-yield topics and master the exam pattern.
           </p>
         </div>
 

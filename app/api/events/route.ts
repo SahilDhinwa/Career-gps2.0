@@ -1,0 +1,60 @@
+import { NextRequest, NextResponse } from "next/server";
+import { FieldValue, Timestamp } from "firebase-admin/firestore";
+import { createHash } from "node:crypto";
+import { isProductEvent } from "../../../lib/analytics/events";
+import { getAdminDb } from "../../../lib/firebase-admin";
+import { BodyLimitError, readBoundedJson } from "../../../lib/http/bounded-body";
+import { consumeRateLimit, trustedClientSignal } from "../../../lib/http/rate-limit";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const HEADERS = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
+
+export async function POST(request: NextRequest) {
+  const origin = request.headers.get("origin");
+  if (origin && origin !== request.nextUrl.origin) {
+    return NextResponse.json({ accepted: false }, { status: 403, headers: HEADERS });
+  }
+
+  let body: unknown;
+  try {
+    body = await readBoundedJson(request, 2_048);
+  } catch (error) {
+    return NextResponse.json(
+      { accepted: false },
+      { status: error instanceof BodyLimitError ? 413 : 400, headers: HEADERS },
+    );
+  }
+  if (!isProductEvent(body)) {
+    return NextResponse.json({ accepted: false }, { status: 400, headers: HEADERS });
+  }
+
+  const rate = await consumeRateLimit({
+    namespace: "product-events",
+    identifier: trustedClientSignal(request),
+    limit: 120,
+    windowSeconds: 60,
+  });
+  if (!rate.allowed) {
+    return NextResponse.json({ accepted: false }, { status: 429, headers: { ...HEADERS, "Retry-After": String(rate.retryAfterSeconds) } });
+  }
+
+  const date = new Date().toISOString().slice(0, 10);
+  const dimension = body.planId || body.contentId || body.route || "all";
+  const dimensionKey = createHash("sha256").update(dimension).digest("hex").slice(0, 20);
+  const aggregate = getAdminDb().collection("product_event_daily").doc(`${date}:${body.name}:${dimensionKey}`);
+  await aggregate.set({
+    date,
+    event: body.name,
+    route: body.route ?? null,
+    contentId: body.contentId ?? null,
+    planId: body.planId ?? null,
+    count: FieldValue.increment(1),
+    value: FieldValue.increment(body.value ?? 0),
+    updatedAt: FieldValue.serverTimestamp(),
+    expiresAt: Timestamp.fromMillis(Date.now() + 400 * 24 * 60 * 60 * 1000),
+  }, { merge: true });
+
+  return NextResponse.json({ accepted: true }, { status: 202, headers: HEADERS });
+}

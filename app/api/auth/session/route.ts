@@ -7,6 +7,8 @@ import {
 import {
   getAdminAuth,
 } from "../../../../lib/firebase-admin";
+import { BodyLimitError, readBoundedJson } from "../../../../lib/http/bounded-body";
+import { consumeRateLimit, trustedClientSignal } from "../../../../lib/http/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -50,11 +52,29 @@ export async function POST(
     );
   }
 
+  const rateLimit = await consumeRateLimit({
+    namespace: "auth-session",
+    identifier: trustedClientSignal(request),
+    limit: 12,
+    windowSeconds: 60,
+  });
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { error: "Too many sign-in attempts. Please wait and try again." },
+      {
+        status: 429,
+        headers: {
+          "Cache-Control": "no-store",
+          "Retry-After": String(rateLimit.retryAfterSeconds),
+        },
+      },
+    );
+  }
+
   let idToken: string;
 
   try {
-    const body: unknown =
-      await request.json();
+    const body: unknown = await readBoundedJson(request, 12_000);
 
     if (
       !body ||
@@ -71,7 +91,10 @@ export async function POST(
     }
 
     idToken = body.idToken;
-  } catch {
+  } catch (error) {
+    if (error instanceof BodyLimitError) {
+      return errorResponse("Authentication request is too large", 413);
+    }
     return errorResponse(
       "Invalid request body",
       400

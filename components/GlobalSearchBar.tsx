@@ -3,79 +3,20 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Search, ArrowRight, Sparkles, X } from "lucide-react";
+import { SEARCHABLE_ROUTES } from "../lib/content/routes";
+import { trackProductEvent } from "../lib/analytics/client";
 
-// ============================================================================
-// MASTER SEARCH DATABASE
-// Add all future BAMS chapters, Samhita notes, and Global modules right here!
-// ============================================================================
-export const SEARCH_INDEX = [
-  {
-    title: "Experimental UI Designs Lab (नए UI डिज़ाइन)",
-    category: "Student Beta Testing",
-    keywords: "experimental ui design test beta layout feedback",
-    href: "/experimental",
-  },
-  {
-    title: "Swasthavritta Chapter 1: Swastha & Swasthya (स्वस्थ एवं स्वास्थ्य)",
-    category: "BAMS 2nd Prof • Handwritten Notes",
-    keywords: "swasthavritta chapter 1 swastha lakshana arogya dhatusamya notes hindi",
-    href: "/short-notes/swasth-vritta/paper-1/chapter-1",
-  },
-  {
-    title: "Swasthavritta Chapter 10: Naturopathy (प्राकृतिक चिकित्सा)",
-    category: "BAMS 2nd Prof • Handwritten Notes",
-    keywords: "naturopathy prakritik chikitsa chapter 10 panchabhutaopasana",
-    href: "/short-notes/swasth-vritta/paper-1/chapter-10-naturopathy/part-1",
-  },
-  {
-    title: "Dinacharya: 24-Hour Body Clock & Daily Routine",
-    category: "Ayurveda Global • Interactive Guide",
-    keywords: "dinacharya daily routine brahma muhurta oil pulling abhyanga nasya",
-    href: "/atreya/daily-regimen",
-  },
-  {
-    title: "Prakriti & Agni Body-Type Diagnostic Quiz",
-    category: "Ayurveda Global • Pillar 02",
-    keywords: "prakriti dosha quiz vata pitta kapha agni body type",
-    href: "/atreya/diagnostics",
-  },
-  {
-    title: "Beyond the Spa: Clinical Science Vault",
-    category: "Ayurveda Global • Pillar 01",
-    keywords: "shirodhara abhyanga nasya neuroscience research paper",
-    href: "/atreya/science-vault",
-  },
-  {
-    title: "The Gut-Brain Axis & Herb Absorption Lab",
-    category: "Ayurveda Global • Pillar 03",
-    keywords: "ashwagandha brahmi turmeric triphala gut brain grahani ama",
-    href: "/atreya/gut-brain-pharmacology",
-  },
-  {
-    title: "BAMS Scholar Hub (1st, 2nd & 3rd Prof Syllabus)",
-    category: "NCISM Curriculum (India)",
-    keywords: "bams scholar hub india syllabus charaka samhita mcqs",
-    href: "/bams-scholar",
-  },
-  {
-    title: "3D Dravyaguna Botanical Dissection Studio",
-    category: "Clinical Studio",
-    keywords: "dravyaguna 3d plants herbs botanical studio aragwadha",
-    href: "/dravyaguna",
-  },
-  {
-    title: "Ayurveda Global Command Center (All 5 Pillars)",
-    category: "International Portal",
-    keywords: "atreya global command center 5 pillars ashtanga",
-    href: "/atreya",
-  },
-];
+export const SEARCH_INDEX = SEARCHABLE_ROUTES.map((route) => ({
+  title: route.title,
+  category: route.category,
+  keywords: route.keywords.join(" "),
+  href: route.path,
+}));
 
 const QUICK_SUGGESTIONS = [
-  { label: "🧪 Experimental UI", href: "/experimental" },
-  { label: "📒 Swasthavritta Ch. 1", href: "/short-notes/swasth-vritta/paper-1/chapter-1" },
-  { label: "☀️ 24-Hr Body Clock", href: "/atreya/daily-regimen" },
-  { label: "🧬 Body-Type Quiz", href: "/atreya/diagnostics" },
+  { label: "📒 Short notes", href: "/short-notes" },
+  { label: "☀️ Dinacharya guide", href: "/dinacharya" },
+  { label: "📝 MCQ practice", href: "/mcq-practice" },
 ];
 
 export default function GlobalSearchBar() {
@@ -100,7 +41,7 @@ export default function GlobalSearchBar() {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search BAMS chapters, Dinacharya, Prakriti Quiz, or Experimental UI..."
+          placeholder="Search BAMS chapters, Dinacharya, Prakriti Quiz, or clinical modules..."
           className="w-full bg-transparent text-sm sm:text-base text-foreground placeholder:text-foreground/45 focus:outline-none font-medium"
         />
         {query && (
@@ -139,6 +80,7 @@ export default function GlobalSearchBar() {
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => trackProductEvent({ name: "search", route: item.href })}
                 className="flex items-center justify-between px-5 py-3.5 hover:bg-primary/10 transition-colors"
               >
                 <div>
@@ -156,7 +98,7 @@ export default function GlobalSearchBar() {
             <div className="px-5 py-4 text-center text-xs sm:text-sm text-foreground/60">
               No matching topics found for &ldquo;{query}&rdquo;. Try searching{" "}
               <strong>Swasthavritta</strong>, <strong>Dinacharya</strong>, or{" "}
-              <strong>Experimental</strong>.
+              <strong>Dravyaguna</strong>.
             </div>
           )}
         </div>

@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { ArrowLeft, Award, ChevronRight, Lock } from "lucide-react";
 
@@ -36,7 +34,7 @@ export default function AgadaTantraUniversityPapers() {
 
         <div className="mb-10">
           <h1 className="font-heading text-3xl md:text-4xl font-bold text-foreground mb-3 flex items-center gap-3">
-            <Award className="w-8 h-8 text-amber-500" /> Official University Papers
+            <Award className="w-8 h-8 text-amber-500" /> University Paper Practice
           </h1>
           <p className="text-foreground/60 font-medium text-sm md:text-base">Agada Tantra (Toxicology & Forensic Medicine)</p>
         </div>
@@ -59,7 +57,7 @@ export default function AgadaTantraUniversityPapers() {
                 <div className={`absolute top-0 right-0 text-[9px] md:text-[10px] font-bold px-3 py-1 uppercase tracking-widest rounded-bl-sm border-b border-l ${
                   isLocked ? "bg-foreground/5 text-foreground/40 border-foreground/10" : "bg-amber-500/10 text-amber-500 border-amber-500/20"
                 }`}>
-                  {isLocked ? "Coming Soon" : "Official Exam"}
+                  {isLocked ? "Coming Soon" : "Past-Paper Practice"}
                 </div>
                 
                 {/* Main Content */}

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useEffect, useRef, useState } from "react";
+import { useSessionSummary } from "../context/SessionContext";
 import { useTheme } from "next-themes";
 import {
   User as UserIcon,
@@ -23,7 +23,9 @@ import Logo from "./Logo";
 import CinematicIntro from "./CinematicIntro";
 
 export default function Navbar() {
-  const { user, userData, isLoading } = useAuth();
+  const { session, isLoading } = useSessionSummary();
+  const user = session.profile;
+  const userData = session.profile;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
@@ -32,6 +34,7 @@ export default function Navbar() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [isSwitchingToBatman, setIsSwitchingToBatman] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const isLandingPage = pathname === "/";
 
@@ -45,6 +48,18 @@ export default function Navbar() {
   useEffect(() => {
     setIsMobileMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsMobileMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [isMobileMenuOpen]);
 
   const getLinkStyle = (path: string) => {
     const isActive = pathname === path;
@@ -94,7 +109,7 @@ export default function Navbar() {
         {/* =========================================================
             DESKTOP NAV (Hidden strictly on screens smaller than lg)
             ========================================================= */}
-        <div className="hidden lg:flex items-center gap-4 xl:gap-6 font-medium text-[13px] xl:text-sm">
+        <div className="hidden xl:flex items-center gap-5 font-medium text-sm">
           <Link href="/e-books" className={getLinkStyle("/e-books")}>
             E-Books
           </Link>
@@ -144,8 +159,8 @@ export default function Navbar() {
                 : pathname.includes("/bams-scholar") ||
                   pathname.includes("/bams-hub") ||
                   pathname.includes("/mcq-practice")
-                ? "bg-amber-500/10 text-amber-600 dark:text-amber-500 border-amber-500/20"
-                : "bg-surface text-foreground/70 border-surfaceBorder hover:text-amber-600 dark:hover:text-amber-500 hover:border-amber-500/30 shadow-sm"
+                ? "bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/20"
+                : "bg-surface text-foreground/70 border-surfaceBorder hover:text-amber-800 dark:hover:text-amber-300 hover:border-amber-500/30 shadow-sm"
             }`}
           >
             <Stethoscope className="w-3.5 h-3.5" /> BAMS Hub
@@ -198,7 +213,7 @@ export default function Navbar() {
           {mounted && theme !== "batman" && (
             <button
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="hidden lg:flex w-9 h-9 rounded-xl bg-surface border border-surfaceBorder items-center justify-center text-foreground/70 hover:text-primary hover:border-primary/40 transition-all shadow-sm shrink-0 cursor-pointer"
+              className="hidden xl:flex w-9 h-9 rounded-xl bg-surface border border-surfaceBorder items-center justify-center text-foreground/70 hover:text-primary hover:border-primary/40 transition-all shadow-sm shrink-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               aria-label="Toggle Theme"
             >
               {theme === "light" ? (
@@ -217,9 +232,9 @@ export default function Navbar() {
             <Link href="/profile" className="group hidden sm:block">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-emerald-700 p-0.5 shadow-sm transform group-hover:scale-105 transition-all">
                 <div className="w-full h-full rounded-[10px] bg-surface flex items-center justify-center border border-background overflow-hidden">
-                  {userData?.photoURL || user.photoURL ? (
+                  {userData?.photoURL ? (
                     <img
-  src={userData?.photoURL || user.photoURL || undefined}
+  src={userData.photoURL}
   alt="Profile"
   className="w-full h-full object-cover"
 />
@@ -230,7 +245,7 @@ export default function Navbar() {
               </div>
             </Link>
           ) : (
-            <div className="hidden lg:flex items-center gap-3 shrink-0">
+            <div className="hidden xl:flex items-center gap-3 shrink-0">
               <Link
                 href={`/login?redirect=${encodeURIComponent(pathname)}`}
                 className={`text-sm font-bold transition-colors px-3 py-2 rounded-lg ${
@@ -252,9 +267,12 @@ export default function Navbar() {
 
           {/* Mobile Clean Framed Menu Button (Visible < lg) */}
           <button
-            className="lg:hidden w-10 h-10 rounded-xl bg-surface border border-surfaceBorder flex items-center justify-center text-foreground/80 hover:text-primary hover:border-primary/40 transition-all shadow-sm focus:outline-none cursor-pointer"
+            ref={menuButtonRef}
+            className="xl:hidden w-11 h-11 rounded-xl bg-surface border border-surfaceBorder flex items-center justify-center text-foreground/80 hover:text-primary hover:border-primary/40 transition-all shadow-sm cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            aria-label="Toggle Mobile Menu"
+            aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-navigation"
           >
             {isMobileMenuOpen ? (
               <X className="w-5 h-5" />
@@ -268,12 +286,9 @@ export default function Navbar() {
       {/* =========================================================
           MOBILE SLIDE-DOWN DRAWER
           ========================================================= */}
-      <div
-        className={`lg:hidden absolute top-full left-0 w-full bg-surface border-b border-surfaceBorder shadow-2xl overflow-y-auto transition-all duration-300 ease-in-out ${
-          isMobileMenuOpen
-            ? "max-h-[85vh] opacity-100 border-t"
-            : "max-h-0 opacity-0 border-t-0"
-        }`}
+      {isMobileMenuOpen && <div
+        id="mobile-navigation"
+        className="xl:hidden absolute top-full left-0 w-full max-h-[85vh] bg-surface border-b border-t border-surfaceBorder shadow-2xl overflow-y-auto"
       >
         <div className="flex flex-col px-6 py-6 space-y-2 font-medium text-base">
           <Link
@@ -303,7 +318,7 @@ export default function Navbar() {
           </Link>
           <Link
             href="/bams-scholar"
-            className="flex items-center gap-2.5 py-3 font-bold text-amber-600 dark:text-amber-500"
+            className="flex items-center gap-2.5 py-3 font-bold text-amber-800 dark:text-amber-300"
           >
             <Stethoscope className="w-5 h-5" /> BAMS Scholar Hub
           </Link>
@@ -405,7 +420,7 @@ export default function Navbar() {
             </div>
           )}
         </div>
-      </div>
+      </div>}
     </nav>
   );
 }

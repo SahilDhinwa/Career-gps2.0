@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Leaf, FlaskConical, Stethoscope, ChevronRight, Lock } from "lucide-react";
 

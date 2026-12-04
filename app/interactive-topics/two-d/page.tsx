@@ -238,9 +238,9 @@ export default function BotanicalDissectionStudio() {
     },
     taproot: {
       code: "NODE 04 • PRADHANA MULA",
-      sanskritTitle: "अश्वगन्धा मूल (Official Starchy Taproot)",
-      latinPart: "Radix Withaniae • API Official Pharmacopoeial Drug",
-      prayojyaStatus: "PRIMARY PRAYOJYA ANGA (Official BAMS & API Drug Part)",
+      sanskritTitle: "अश्वगन्धा मूल (Starchy Taproot)",
+      latinPart: "Radix Withaniae • API Pharmacopoeial Drug",
+      prayojyaStatus: "PRIMARY PRAYOJYA ANGA (commonly taught drug part)",
       morphology: {
         summary:
           "Straight, unbranched, plump conical tuberous taproot (5–15 cm long, 1–2 cm thick), buff to greyish-yellow externally with a pure creamy-white starchy interior.",
@@ -567,7 +567,7 @@ export default function BotanicalDissectionStudio() {
           3. CENTER BOUNDLESS 3D ANATOMICAL SPECIMEN STAGE
           (Drag anywhere to orbit/tilt; click any leader-line pin to inspect)
           ================================================================= */}
-      <main
+      <div data-page-main=""
         onMouseDown={(e) => handlePointerDown(e.clientX, e.clientY)}
         onMouseMove={(e) => handlePointerMove(e.clientX, e.clientY)}
         onMouseUp={handlePointerUp}
@@ -876,7 +876,7 @@ export default function BotanicalDissectionStudio() {
                       boxX: 485,
                       boxY: 455,
                       title: "04. PRADHANA MULA ★",
-                      sub: "Official Nagori Drug Root",
+                      sub: "Nagori Drug Root",
                     },
                     {
                       id: "rootlets" as const,
@@ -1076,7 +1076,7 @@ export default function BotanicalDissectionStudio() {
             </div>
           )}
         </div>
-      </main>
+      </div>
 
       {/* =================================================================
           4. RIGHT FLOATING CLINICAL DISSECTION INSPECTOR DRAWER

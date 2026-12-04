@@ -5,8 +5,14 @@ import {
 } from "../../../../lib/auth/payment-user";
 import {
   activatePaidOrder,
+  fetchVerifiedProviderPayment,
+  PaymentStateError,
   verifyCheckoutSignature,
 } from "../../../../lib/payments/razorpay";
+import { createHash } from "node:crypto";
+import { BodyLimitError, readBoundedJson } from "../../../../lib/http/bounded-body";
+import { consumeRateLimit, trustedClientSignal } from "../../../../lib/http/rate-limit";
+import { logServerEvent, requestId } from "../../../../lib/observability/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,6 +30,7 @@ function jsonError(message: string, status: number) {
 }
 
 export async function POST(request: NextRequest) {
+  const correlationId = requestId(request);
   try {
     const origin = request.headers.get("origin");
     if (!origin || origin !== request.nextUrl.origin) {
@@ -32,10 +39,29 @@ export async function POST(request: NextRequest) {
 
     const user = await requireAuthenticatedUser(request);
 
+    const rateLimit = await consumeRateLimit({
+      namespace: "payment-verify",
+      identifier: `${user.uid}:${trustedClientSignal(request)}`,
+      limit: 15,
+      windowSeconds: 60,
+    });
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { success: false, error: "Too many verification attempts." },
+        {
+          status: 429,
+          headers: { ...HEADERS, "Retry-After": String(rateLimit.retryAfterSeconds) },
+        },
+      );
+    }
+
     let body: unknown;
     try {
-      body = await request.json();
-    } catch {
+      body = await readBoundedJson(request, 16_000);
+    } catch (error) {
+      if (error instanceof BodyLimitError) {
+        return jsonError("Verification payload is too large.", 413);
+      }
       return jsonError("Invalid JSON request body.", 400);
     }
 
@@ -74,12 +100,25 @@ export async function POST(request: NextRequest) {
       return jsonError("Payment signature verification failed.", 400);
     }
 
+    const providerPayment = await fetchVerifiedProviderPayment(
+      paymentId,
+      orderId
+    );
+    const verificationId = `verify_${createHash("sha256")
+      .update(`${orderId}:${paymentId}`)
+      .digest("hex")}`;
+
     const activation = await activatePaidOrder({
       orderId,
       paymentId,
       expectedUid: user.uid,
       source: "verify_api",
+      capturedAmountPaise: providerPayment.amountPaise,
+      capturedCurrency: providerPayment.currency,
+      providerEventId: verificationId,
+      eventType: "payment.client_verified",
     });
+    logServerEvent("info", "payment.checkout_verified", { correlationId, orderId, paymentId, alreadyProcessed: activation.alreadyProcessed });
 
     return NextResponse.json(
       {
@@ -95,7 +134,20 @@ export async function POST(request: NextRequest) {
       return jsonError(error.message, error.status);
     }
 
-    console.error("Razorpay payment verification failed:", error);
+    if (error instanceof PaymentStateError) {
+      const pending = error.code === "PAYMENT_NOT_CAPTURED";
+      return NextResponse.json(
+        {
+          success: false,
+          pending,
+          code: error.code,
+          error: error.message,
+        },
+        { status: pending ? 202 : 400, headers: HEADERS }
+      );
+    }
+
+    logServerEvent("error", "payment.verification_failed", { correlationId, errorType: error instanceof Error ? error.name : "unknown" });
     return jsonError(
       "Payment verification failed. If money was deducted, your access will sync automatically or contact support.",
       500

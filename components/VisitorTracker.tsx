@@ -13,17 +13,10 @@ import {
   ArrowRight,
   Sparkles,
   Pencil,
-  MapPin,
   Loader2,
 } from "lucide-react";
 
-type TrackEvent = "visit" | "profile" | "location";
-
-type Coordinates = {
-  lat: number;
-  lng: number;
-  accuracy?: number;
-};
+type TrackEvent = "visit" | "profile";
 
 const NAME_KEY = "bams_user_name";
 
@@ -132,8 +125,8 @@ function enqueueTracking<T>(
 async function sendTrackingEvent(
   event: TrackEvent,
   name: string,
-  coords?: Coordinates
 ): Promise<boolean> {
+  if (process.env.NEXT_PUBLIC_ANALYTICS_ENABLED !== "true") return true;
   try {
     const sessionId = getSessionId();
 
@@ -150,7 +143,6 @@ async function sendTrackingEvent(
           event,
           name,
           sessionId,
-          ...(coords ? { coords } : {}),
         }),
       }
     );
@@ -187,18 +179,11 @@ export function VisitorTracker() {
   const [isSubmitting, setIsSubmitting] =
     useState(false);
 
-  const [isSharingLocation, setIsSharingLocation] =
-    useState(false);
-
-  const [locationMessage, setLocationMessage] =
-    useState("");
-
   const [trackingMessage, setTrackingMessage] =
     useState("");
 
   const initializationRef = useRef(false);
   const submissionRef = useRef(false);
-  const locationRequestRef = useRef(false);
 
   const recordVisit = useCallback(
     async (visitorName: string): Promise<boolean> => {
@@ -268,7 +253,6 @@ export function VisitorTracker() {
       "Anonymous Scholar";
 
     setTrackingMessage("");
-    setLocationMessage("");
 
     try {
       localStorage.setItem(
@@ -318,8 +302,7 @@ export function VisitorTracker() {
 
   const handleEditClick = () => {
     if (
-      submissionRef.current ||
-      locationRequestRef.current
+      submissionRef.current
     ) {
       return;
     }
@@ -332,91 +315,6 @@ export function VisitorTracker() {
 
     setTrackingMessage("");
     setIsNameSet(false);
-  };
-
-  const handleShareLocation = () => {
-    if (
-      locationRequestRef.current ||
-      submissionRef.current
-    ) {
-      return;
-    }
-
-    if (!navigator.geolocation) {
-      setLocationMessage(
-        "GPS location is unavailable on this device."
-      );
-      return;
-    }
-
-    locationRequestRef.current = true;
-
-    setIsSharingLocation(true);
-    setLocationMessage("");
-
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        try {
-          const coords: Coordinates = {
-            lat: Number(
-              position.coords.latitude.toFixed(4)
-            ),
-            lng: Number(
-              position.coords.longitude.toFixed(4)
-            ),
-            accuracy: Math.round(
-              position.coords.accuracy
-            ),
-          };
-
-          const successful = await enqueueTracking(
-            async () => {
-              if (!hasRecordedVisit()) {
-                const recorded =
-                  await sendTrackingEvent(
-                    "visit",
-                    name
-                  );
-
-                if (!recorded) {
-                  return false;
-                }
-
-                markVisitRecorded();
-              }
-
-              return sendTrackingEvent(
-                "location",
-                name,
-                coords
-              );
-            }
-          );
-
-          setLocationMessage(
-            successful
-              ? "Location saved successfully."
-              : "Could not save location. Please retry."
-          );
-        } finally {
-          locationRequestRef.current = false;
-          setIsSharingLocation(false);
-        }
-      },
-      () => {
-        setLocationMessage(
-          "Location permission was denied or unavailable."
-        );
-
-        locationRequestRef.current = false;
-        setIsSharingLocation(false);
-      },
-      {
-        enableHighAccuracy: false,
-        timeout: 10000,
-        maximumAge: 300000,
-      }
-    );
   };
 
   if (isLoading) {
@@ -455,7 +353,7 @@ export function VisitorTracker() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-bold text-white shadow-md hover:bg-amber-600 disabled:opacity-50"
+            className="flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-bold text-amber-950 shadow-md hover:bg-amber-400 disabled:opacity-50"
           >
             Enter
 
@@ -472,7 +370,7 @@ export function VisitorTracker() {
 
   return (
     <div className="mx-auto mb-8 flex w-fit max-w-full flex-col items-center gap-2">
-      <div className="group flex max-w-full items-center justify-center gap-2 rounded-full border border-amber-500/20 bg-amber-500/10 px-6 py-2.5 text-amber-600 shadow-sm transition-all hover:bg-amber-500/20 dark:text-amber-500">
+      <div className="group flex max-w-full items-center justify-center gap-2 rounded-full border border-amber-500/20 bg-amber-500/10 px-6 py-2.5 text-amber-800 shadow-sm transition-all hover:bg-amber-500/20 dark:text-amber-300">
         <Sparkles className="h-4 w-4 shrink-0" />
 
         <span className="text-center text-sm font-bold tracking-wide">
@@ -482,44 +380,14 @@ export function VisitorTracker() {
         <button
           type="button"
           onClick={handleEditClick}
-          disabled={
-            isSubmitting || isSharingLocation
-          }
+          disabled={isSubmitting}
           aria-label="Edit visitor name"
           title="Edit Name"
-          className="ml-1 rounded-full p-1 text-amber-600/60 transition-all hover:text-amber-600 focus:opacity-100 disabled:opacity-40 dark:text-amber-500/60 dark:hover:text-amber-500"
+          className="ml-1 rounded-full p-1 text-amber-900 transition-all hover:text-amber-950 focus:opacity-100 disabled:opacity-40 dark:text-amber-200 dark:hover:text-amber-100"
         >
           <Pencil className="h-3.5 w-3.5" />
         </button>
       </div>
-
-      <button
-        type="button"
-        onClick={handleShareLocation}
-        disabled={
-          isSharingLocation || isSubmitting
-        }
-        className="inline-flex items-center gap-1.5 text-[11px] font-medium text-neutral-500 underline-offset-2 hover:underline disabled:opacity-50 dark:text-neutral-400"
-      >
-        {isSharingLocation ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        ) : (
-          <MapPin className="h-3.5 w-3.5" />
-        )}
-
-        {isSharingLocation
-          ? "Saving location..."
-          : "Share my location (optional)"}
-      </button>
-
-      {locationMessage && (
-        <p
-          role="status"
-          className="max-w-xs text-center text-[11px] text-neutral-500 dark:text-neutral-400"
-        >
-          {locationMessage}
-        </p>
-      )}
 
       {trackingMessage && (
         <p

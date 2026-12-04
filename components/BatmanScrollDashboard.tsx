@@ -695,10 +695,10 @@ export default function BatmanScrollDashboard() {
                   <ArrowRight size={15} />
                 </Link>
                 <Link
-                  href="/experimental/bio-simulator"
+                  href="/atreya/diagnostics"
                   className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-black/50 px-5 py-3 text-xs font-bold uppercase tracking-wider text-gray-300 hover:border-red-500/50 hover:text-white transition-colors"
                 >
-                  Test in Bio-Simulator
+                  Open Prakriti Explorer
                 </Link>
               </div>
             </div>
@@ -919,7 +919,7 @@ export default function BatmanScrollDashboard() {
                 icon: Moon,
                 title: "22:00 // Padabhyanga Reset",
                 desc: "Activate the plantar-to-ocular vagal nerve axis for deep slow-wave sleep and memory consolidation.",
-                href: "/experimental/bio-simulator",
+                href: "/dinacharya",
               },
             ].map((item, i) => (
               <Link
@@ -998,10 +998,10 @@ export default function BatmanScrollDashboard() {
                 Explore Ayurveda Global
               </Link>
               <Link
-                href="/experimental"
+                href="/interactive-topics"
                 className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-black/60 px-6 py-4 font-bold text-gray-300 hover:bg-white/10"
               >
-                Experimental UI Lab
+                Clinical Modules
               </Link>
             </div>
           </div>

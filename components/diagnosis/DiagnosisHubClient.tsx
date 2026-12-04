@@ -363,7 +363,7 @@ export default function DiagnosisHubClient({
         </p>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 sm:px-6">
+      <div data-page-main="" className="mx-auto max-w-5xl px-4 sm:px-6">
         {/* CLINICAL SAFETY */}
         <section
           role="note"
@@ -837,7 +837,7 @@ export default function DiagnosisHubClient({
             })}
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

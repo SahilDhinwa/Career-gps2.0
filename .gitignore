@@ -11,6 +11,10 @@
 
 # Testing
 /coverage
+/playwright-report
+/test-results
+/sbom.cdx.json
+/firestore-debug.log
 
 # Environment secrets
 .env
@@ -24,6 +28,10 @@
 *service-account*.json
 *serviceAccount*.json
 firebase-adminsdk*.json
+
+# Rights-review and private migration inputs (never publish to Git or hosting)
+/private-content/
+/rights-quarantine/
 
 # Vercel
 .vercel

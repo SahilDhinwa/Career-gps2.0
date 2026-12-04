@@ -22,6 +22,7 @@ import {
   getRedirectResult,
   signInWithPopup,
   signInWithRedirect,
+  signOut,
   updateProfile,
 } from "firebase/auth";
 
@@ -60,8 +61,7 @@ import {
 } from "../../../lib/auth/createServerSession";
 
 import CinematicIntro from "../../../components/CinematicIntro";
-
-const INTRO_DURATION = 10000;
+import { trackProductEvent } from "../../../lib/analytics/client";
 
 function getAuthErrorCode(error: unknown): string {
   if (
@@ -111,9 +111,16 @@ function SignupForm() {
 
   const finishingRef = useRef(false);
 
-  const timerRef = useRef<
-    ReturnType<typeof setTimeout> | null
-  >(null);
+  const finishAuthentication = useCallback(() => {
+    try {
+      localStorage.setItem("atreya_intro_seen", "1");
+    } catch {
+      // Private browsing may disable local storage.
+    }
+    setShowIntro(false);
+    setIsLoading(false);
+    router.replace(redirectUrl);
+  }, [redirectUrl, router]);
 
   const completeSignup = useCallback(
     async (
@@ -129,24 +136,23 @@ function SignupForm() {
       setIsLoading(true);
       setError("");
 
-      const started = Date.now();
-
       try {
         // Establish server authentication first.
         await createServerSession(user);
+        trackProductEvent({ name: "auth_complete", route: redirectUrl });
       } catch (sessionError) {
         console.error(
           "Server session creation failed:",
           sessionError
         );
 
+        await signOut(auth);
+
         finishingRef.current = false;
         setShowIntro(false);
         setIsLoading(false);
 
-        setError(
-          "Secure session could not be established. Please sign in again."
-        );
+        setError("Account created; sign in to continue.");
 
         return;
       }
@@ -169,23 +175,24 @@ function SignupForm() {
         setTheme("batman");
       }
 
-      // Start intro only after authentication.
-      setShowIntro(true);
-
-      const remaining = Math.max(
-        0,
-        INTRO_DURATION - (Date.now() - started)
-      );
-
-      timerRef.current = setTimeout(() => {
-        router.replace(redirectUrl);
-      }, remaining);
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let introSeen = false;
+      try {
+        introSeen = localStorage.getItem("atreya_intro_seen") === "1";
+      } catch {
+        introSeen = true;
+      }
+      if (reduceMotion || introSeen) {
+        finishAuthentication();
+      } else {
+        setShowIntro(true);
+      }
     },
     [
       isBatmanMode,
       redirectUrl,
-      router,
       setTheme,
+      finishAuthentication,
     ]
   );
 
@@ -228,15 +235,6 @@ function SignupForm() {
       active = false;
     };
   }, [completeSignup]);
-
-  // Cleanup pending redirect timer.
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-    };
-  }, []);
 
   const handleEmailSignup = async (
     event: FormEvent<HTMLFormElement>
@@ -488,6 +486,14 @@ function SignupForm() {
 
         {/* SUBMIT */}
 
+        <p className="text-xs leading-relaxed text-foreground/65">
+          By creating an account, you confirm that you are at least 18 years old.
+          A learner under 18 must use an account created and supervised by a parent
+          or legal guardian. You agree
+          to the <Link href="/terms" className="font-semibold text-primaryText underline">Terms</Link>{" "}
+          and <Link href="/privacy-policy" className="font-semibold text-primaryText underline">Privacy Policy</Link>.
+        </p>
+
         <button
           type="submit"
           disabled={isLoading}
@@ -556,6 +562,7 @@ function SignupForm() {
             ? "batman"
             : "standard"
         }
+        onComplete={finishAuthentication}
       />
     </div>
   );
@@ -563,7 +570,7 @@ function SignupForm() {
 
 export default function SignupPage() {
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background p-6 transition-colors duration-300">
+    <div data-page-main="" className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background p-6 transition-colors duration-300">
       <div className="pointer-events-none absolute right-0 top-0 h-[800px] w-[800px] -translate-y-1/2 translate-x-1/3 rounded-full bg-primary/5 blur-3xl" />
 
       <div className="pointer-events-none absolute bottom-0 left-0 h-[600px] w-[600px] -translate-x-1/3 translate-y-1/3 rounded-full bg-primary/5 blur-3xl" />
@@ -577,6 +584,6 @@ export default function SignupPage() {
       >
         <SignupForm />
       </Suspense>
-    </main>
+    </div>
   );
 }

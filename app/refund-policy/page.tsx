@@ -7,11 +7,12 @@ export const metadata: Metadata = {
   title: "Refund & Cancellation Policy | ATREYA Med",
   description:
     "Clear refund eligibility, cancellation rules, and processing timelines for ATREYA Med digital passes.",
+  alternates: { canonical: "/refund-policy" },
 };
 
 export default function RefundPolicyPage() {
   return (
-    <main className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6">
+    <div data-page-main="" className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6">
       <article className="max-w-4xl mx-auto space-y-6">
         <Link
           href="/"
@@ -49,6 +50,17 @@ export default function RefundPolicyPage() {
                 digital passes are non-refundable once activated and accessed
               </strong>
               , except under the specific conditions listed below.
+            </p>
+          </section>
+
+          <section className="space-y-2 text-sm text-foreground/80 leading-relaxed">
+            <h2 className="font-heading text-lg font-bold text-foreground">5. Access after refunds or disputes</h2>
+            <p>
+              A full refund, reversal, or payment dispute revokes the Pro entitlement
+              associated with that order when the provider event is reconciled. A
+              partial refund is recorded for support review and does not silently
+              change access. Every change is retained in the payment event and
+              entitlement audit history.
             </p>
           </section>
 
@@ -130,6 +142,6 @@ export default function RefundPolicyPage() {
           </section>
         </div>
       </article>
-    </main>
+    </div>
   );
 }

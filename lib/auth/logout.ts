@@ -26,4 +26,5 @@ export async function logout(): Promise<void> {
   }
 
   await signOut(auth);
+  window.dispatchEvent(new Event("atreya:session-changed"));
 }

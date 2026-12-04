@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { ArrowLeft, FileText, Lock, Sparkles, ChevronRight } from "lucide-react";
 import { HandwrittenCanvas } from "@/components/HandwrittenCanvas";

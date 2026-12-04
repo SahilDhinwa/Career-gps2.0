@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { ArrowLeft, Award, ChevronRight } from "lucide-react";
 
@@ -18,7 +16,7 @@ export default function Paper2UniversityPapers() {
 
         <div className="mb-10">
           <h1 className="font-heading text-3xl md:text-4xl font-bold text-foreground mb-3 flex items-center gap-3">
-            <Award className="w-8 h-8 text-amber-500" /> Official University Papers
+            <Award className="w-8 h-8 text-amber-500" /> University Paper Practice
           </h1>
           <p className="text-foreground/60 font-medium text-sm md:text-base">Dravyaguna Vigyan • Paper 2 (Plant Profiles)</p>
         </div>
@@ -26,7 +24,7 @@ export default function Paper2UniversityPapers() {
         <div className="space-y-4">
           {OFFICIAL_TESTS.map((test) => (
             <Link key={test.id} href={test.link} className="group bg-surface/40 backdrop-blur-sm border border-surfaceBorder hover:border-amber-500/50 rounded-sm p-4 md:p-6 flex items-center justify-between hover:shadow-lg transition-all duration-300 relative overflow-hidden">
-              <div className="absolute top-0 right-0 bg-amber-500/10 text-amber-500 text-[9px] md:text-[10px] font-bold px-3 py-1 uppercase tracking-widest rounded-bl-sm border-b border-l border-amber-500/20">Official Exam</div>
+              <div className="absolute top-0 right-0 bg-amber-500/10 text-amber-500 text-[9px] md:text-[10px] font-bold px-3 py-1 uppercase tracking-widest rounded-bl-sm border-b border-l border-amber-500/20">Past-Paper Practice</div>
               <div className="flex items-center gap-4 w-full pr-10">
                 <div className="w-10 h-10 md:w-12 md:h-12 bg-amber-500/10 rounded-sm flex items-center justify-center shrink-0 border border-amber-500/20 group-hover:bg-amber-500/20 transition-colors">
                   <Award className="w-5 h-5 md:w-6 md:h-6 text-amber-500" />

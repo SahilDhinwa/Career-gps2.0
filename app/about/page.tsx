@@ -15,12 +15,13 @@ import { MERCHANT_INFO } from "../../lib/legal/merchant";
 export const metadata: Metadata = {
   title: "About Us | ATREYA Med",
   description:
-    "Learn about ATREYA Med — an NCISM-aligned BAMS educational platform and evidence-aware Ayurveda knowledge hub operated by Sahil Dhinwa.",
+    "Learn about ATREYA Med — an independent BAMS educational platform and evidence-aware Ayurveda knowledge hub operated by Sahil Dhinwa.",
+  alternates: { canonical: "/about" },
 };
 
 export default function AboutAtreyaPage() {
   return (
-    <main className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6">
+    <div data-page-main="" className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6">
       <div className="max-w-4xl mx-auto space-y-8">
         <Link
           href="/"
@@ -53,7 +54,7 @@ export default function AboutAtreyaPage() {
               BAMS Scholar Vault
             </h2>
             <p className="text-xs sm:text-sm text-foreground/70 leading-relaxed">
-              NCISM-aligned handwritten study notes, chapter-wise breakdowns,
+              curriculum-mapped handwritten study notes, chapter-wise breakdowns,
               Sanskrit Shloka mnemonics, and university past-paper MCQ practice
               built for 1st, 2nd, and 3rd Professional examinations.
             </p>
@@ -95,6 +96,8 @@ export default function AboutAtreyaPage() {
             All educational materials and clinical references are published
             strictly for academic study and informational purposes and do not
             substitute for licensed medical advice, diagnosis, or treatment.
+            ATREYA Med is independent and is not affiliated with, approved by,
+            or endorsed by NCISM, any university, or any examination authority.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-surfaceBorder text-xs text-foreground/80">
@@ -138,6 +141,6 @@ export default function AboutAtreyaPage() {
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

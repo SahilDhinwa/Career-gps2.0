@@ -7,7 +7,7 @@ import {
   type ChangeEvent,
 } from "react";
 import Link from "next/link";
-import { doc, setDoc } from "firebase/firestore";
+import { ref, uploadBytes } from "firebase/storage";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
@@ -40,10 +40,11 @@ import {
   UserRound,
 } from "lucide-react";
 
-import { db } from "../../lib/firebase";
+import { storage } from "../../lib/firebase";
 import { logout } from "../../lib/auth/logout";
 import { useAuth } from "../../context/AuthContext";
 import PremiumPaymentButton from "../../components/PremiumPaymentButton";
+import AccountNotifications from "../../components/AccountNotifications";
 
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
 const MAX_IMAGE_DIMENSION = 250;
@@ -175,7 +176,11 @@ function getDaysRemaining(
   return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 }
 
-function getImageDataUrl(file: File): Promise<string> {
+function getCompressedImage(file: File): Promise<{
+  blob: Blob;
+  width: number;
+  height: number;
+}> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     const objectUrl = URL.createObjectURL(file);
@@ -220,13 +225,14 @@ function getImageDataUrl(file: File): Promise<string> {
           canvas.height
         );
 
-        const result = canvas.toDataURL(
-          "image/jpeg",
-          0.6
-        );
-
-        cleanup();
-        resolve(result);
+        canvas.toBlob((blob) => {
+          cleanup();
+          if (!blob) {
+            reject(new Error("Unable to compress image."));
+            return;
+          }
+          resolve({ blob, width: canvas.width, height: canvas.height });
+        }, "image/jpeg", 0.72);
       } catch (error) {
         cleanup();
         reject(error);
@@ -260,6 +266,7 @@ export default function UserProfile() {
     useState(false);
   const [isLoggingOut, setIsLoggingOut] =
     useState(false);
+  const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [selectedOperative, setSelectedOperative] =
     useState("apex");
 
@@ -289,7 +296,7 @@ export default function UserProfile() {
   }, [user, userData]);
 
   useEffect(() => {
-    if (!user || isLoading) {
+    if (!user?.uid || isLoading) {
       setIsVerifiedAdmin(false);
       return;
     }
@@ -352,7 +359,7 @@ export default function UserProfile() {
       router.refresh();
     } catch (error) {
       console.error("Logout failed:", error);
-      alert("Unable to sign out. Please try again.");
+      setStatusMessage({ type: "error", text: "Unable to sign out. Please try again." });
       setIsLoggingOut(false);
     }
   };
@@ -366,57 +373,45 @@ export default function UserProfile() {
     if (!file || !user || isUploading) return;
 
     if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
-      alert("Select a JPEG, PNG, or WebP image.");
+      setStatusMessage({ type: "error", text: "Select a JPEG, PNG, or WebP image." });
       return;
     }
 
     if (file.size > MAX_IMAGE_SIZE) {
-      alert("Image must be smaller than 2 MB.");
+      setStatusMessage({ type: "error", text: "Image must be smaller than 2 MB." });
       return;
     }
 
     setIsUploading(true);
 
     try {
-      const compressedBase64 =
-        await getImageDataUrl(file);
+      const compressed = await getCompressedImage(file);
 
-      if (compressedBase64.length > 700000) {
+      if (compressed.blob.size > 500_000) {
         throw new Error("Compressed image is too large.");
       }
 
-      await setDoc(
-        doc(db, "users", user.uid),
-        { photoURL: compressedBase64 },
-        { merge: true }
-      );
-
-      setProfilePic(compressedBase64);
-
-      try {
-        const cacheKey = `veblen_cache_${user.uid}`;
-        const cached = localStorage.getItem(cacheKey);
-
-        if (cached) {
-          const parsed: unknown = JSON.parse(cached);
-
-          if (
-            parsed &&
-            typeof parsed === "object" &&
-            !Array.isArray(parsed)
-          ) {
-            localStorage.setItem(
-              cacheKey,
-              JSON.stringify({
-                ...parsed,
-                photoURL: compressedBase64,
-              })
-            );
-          }
-        }
-      } catch (error) {
-        console.warn("Cache update skipped:", error);
-      }
+      const objectPath = `profile-images/${user.uid}/avatar.jpg`;
+      await uploadBytes(ref(storage, objectPath), compressed.blob, {
+        contentType: "image/jpeg",
+        cacheControl: "private,max-age=300",
+      });
+      const metadataResponse = await fetch("/api/profile", {
+        method: "PATCH",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          operation: "profile_image",
+          objectPath,
+          width: compressed.width,
+          height: compressed.height,
+          contentType: "image/jpeg",
+        }),
+      });
+      if (!metadataResponse.ok) throw new Error("Unable to save image metadata.");
+      const metadata = await metadataResponse.json() as { photoURL: string };
+      setProfilePic(metadata.photoURL);
+      setStatusMessage({ type: "success", text: "Profile picture updated." });
 
       try {
         await refreshUserData?.();
@@ -425,7 +420,7 @@ export default function UserProfile() {
       }
     } catch (error) {
       console.error("Image upload failed:", error);
-      alert("Unable to save the profile picture.");
+      setStatusMessage({ type: "error", text: "Unable to save the profile picture." });
     } finally {
       setIsUploading(false);
     }
@@ -477,17 +472,17 @@ export default function UserProfile() {
 
   if (isLoading || (!user && !isLoggingOut)) {
     return (
-      <main className="min-h-screen bg-background px-6 py-16">
+      <div data-page-main="" className="min-h-screen bg-background px-6 py-16">
         <div className="mx-auto max-w-5xl animate-pulse space-y-8">
           <div className="h-48 rounded-sm bg-surface/70" />
           <div className="h-80 rounded-sm bg-surface/70" />
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main
+    <div data-page-main=""
       className={`relative min-h-screen overflow-hidden ${
         isBatman ? "bg-transparent" : "bg-background"
       }`}
@@ -509,6 +504,12 @@ export default function UserProfile() {
       )}
 
       <div className="relative z-10 mx-auto max-w-5xl px-6 py-12 md:py-16">
+        {statusMessage && (
+          <div role={statusMessage.type === "error" ? "alert" : "status"} className={`mb-6 rounded-xl border p-4 text-sm font-semibold ${statusMessage.type === "error" ? "border-red-700/40 bg-red-950/10 text-red-600 dark:text-red-300" : "border-emerald-700/40 bg-emerald-950/10 text-successText"}`}>
+            {statusMessage.text}
+          </div>
+        )}
+        <AccountNotifications />
         {/* PROFILE HEADER */}
         <section className="mb-8 flex flex-col items-center justify-between gap-8 rounded-sm border border-surfaceBorder bg-surface/80 p-6 shadow-xl backdrop-blur-md md:flex-row md:p-10">
           <div className="flex flex-col items-center gap-6 text-center md:flex-row md:text-left">
@@ -895,7 +896,7 @@ export default function UserProfile() {
                   <div className="rounded-sm border border-surfaceBorder bg-background/60 p-4 space-y-2.5 text-xs">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-foreground/60">
-                        Active Plan
+                        Last Pass / Grant
                       </span>
                       <span className="font-bold text-right text-foreground">
                         {premiumPlanName || "ATREYA Scholar Pro"}
@@ -1052,6 +1053,6 @@ export default function UserProfile() {
           </aside>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

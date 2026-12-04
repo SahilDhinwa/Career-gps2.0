@@ -1,8 +1,7 @@
 
 import "server-only";
 
-import { cookies } from "next/headers";
-import { getAdminAuth } from "../firebase-admin";
+import { requireLivePrincipal, RoleAuthError } from "./roles";
 
 export interface VerifiedAdmin {
   uid: string;
@@ -21,56 +20,13 @@ export class AdminAuthError extends Error {
 }
 
 export async function requireAdmin(): Promise<VerifiedAdmin> {
-  const cookieStore = await cookies();
-
-  const sessionCookie =
-    cookieStore.get("atreya_session")?.value;
-
-  if (!sessionCookie) {
-    throw new AdminAuthError(
-      401,
-      "Authentication required."
-    );
-  }
-
-  const adminAuth = getAdminAuth();
-
-  let decoded;
-
   try {
-    decoded = await adminAuth.verifySessionCookie(
-      sessionCookie,
-      true
-    );
-  } catch {
-    throw new AdminAuthError(
-      401,
-      "Invalid or expired session."
-    );
+    const principal = await requireLivePrincipal(["admin"]);
+    return { uid: principal.uid, email: principal.email, admin: true };
+  } catch (error) {
+    if (error instanceof RoleAuthError) {
+      throw new AdminAuthError(error.status, error.message);
+    }
+    throw error;
   }
-
-  if (decoded.admin !== true) {
-    throw new AdminAuthError(
-      403,
-      "Administrator access required."
-    );
-  }
-
-  const user = await adminAuth.getUser(decoded.uid);
-
-  if (
-    user.disabled ||
-    user.customClaims?.admin !== true
-  ) {
-    throw new AdminAuthError(
-      403,
-      "Administrator access revoked."
-    );
-  }
-
-  return {
-    uid: user.uid,
-    email: user.email ?? null,
-    admin: true,
-  };
 }

@@ -34,14 +34,7 @@ export const ANALYTICS_CONFIG = {
 
 export type TrackEvent =
   | "visit"
-  | "profile"
-  | "location";
-
-export type Coordinates = {
-  lat: number;
-  lng: number;
-  accuracy?: number;
-};
+  | "profile";
 
 export interface AnalyticsSummary {
   schemaVersion: number;
@@ -166,35 +159,6 @@ export function normalizeVisitCount(
   return Math.min(
     Number.MAX_SAFE_INTEGER,
     Math.max(0, Math.floor(value))
-  );
-}
-
-export function isValidCoordinates(
-  value: unknown
-): value is Coordinates {
-  if (
-    !value ||
-    typeof value !== "object" ||
-    Array.isArray(value)
-  ) {
-    return false;
-  }
-
-  const coords = value as Record<string, unknown>;
-
-  return (
-    typeof coords.lat === "number" &&
-    Number.isFinite(coords.lat) &&
-    coords.lat >= -90 &&
-    coords.lat <= 90 &&
-    typeof coords.lng === "number" &&
-    Number.isFinite(coords.lng) &&
-    coords.lng >= -180 &&
-    coords.lng <= 180 &&
-    (coords.accuracy === undefined ||
-      (typeof coords.accuracy === "number" &&
-        Number.isFinite(coords.accuracy) &&
-        coords.accuracy >= 0))
   );
 }
 

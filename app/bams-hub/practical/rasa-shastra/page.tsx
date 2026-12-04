@@ -15,7 +15,7 @@ const RASA_SHASTRA_PRACTICALS = {
       ncismFormat: "Comprehensive Logbook for RS & BK Practicals",
       size: "Standard PDF",
       pages: "Full Book",
-      url: "/practical_pdfs/rs bk analytical prctical record book - Copy.pdf"
+      url: "/api/pro-content/practical-analytical-record"
     },
     {
       id: "rs-empty-2",
@@ -23,7 +23,7 @@ const RASA_SHASTRA_PRACTICALS = {
       ncismFormat: "Covers Aim, Method, Group Role & Discussion",
       size: "Standard PDF",
       pages: "Template",
-      url: "/practical_pdfs/RASASHASTRA non lac record.pdf"
+      url: "/api/pro-content/practical-non-lecture"
     },
     {
       id: "rs-empty-3",
@@ -31,7 +31,7 @@ const RASA_SHASTRA_PRACTICALS = {
       ncismFormat: "Ayurvedic Pharmacy/Manufacturing Unit Visit Log",
       size: "Standard PDF",
       pages: "Template",
-      url: "/practical_pdfs/pharmacy visit report.pdf"
+      url: "/api/pro-content/practical-pharmacy-visit"
     },
     {
       id: "rs-empty-4",
@@ -39,7 +39,7 @@ const RASA_SHASTRA_PRACTICALS = {
       ncismFormat: "Clinical IPD Patient Observation Sheet",
       size: "Standard PDF",
       pages: "Template",
-      url: "/practical_pdfs/Hospital IPD Visit Practical Format.pdf"
+      url: "/api/pro-content/practical-hospital-ipd"
     },
     {
       id: "rs-empty-5",
@@ -47,7 +47,7 @@ const RASA_SHASTRA_PRACTICALS = {
       ncismFormat: "Raw Drugs & Market Medicine Survey Format",
       size: "Standard PDF",
       pages: "Template",
-      url: "/practical_pdfs/MARKET SURVEY FORM.pdf"
+      url: "/api/pro-content/practical-market-survey"
     }
   ],
   filledFiles: [
@@ -96,7 +96,7 @@ export default function RasaShastraPracticalPage() {
             Rasa Shastra & <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-orange-400">Bhaishajya Kalpana</span>
           </h1>
           <p className="text-foreground/70 text-sm md:text-base max-w-2xl font-medium">
-            Access official NCISM-compliant practical sheets. Read online or download blank templates for printing your physical records, and browse solved examples for exam preparation.
+            Access course practical templates. Read online or download blank templates for printing your physical records, and browse solved examples for exam preparation.
           </p>
         </div>
 

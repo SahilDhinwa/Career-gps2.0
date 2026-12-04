@@ -1,5 +1,3 @@
-"use client";
-
 import { HandwrittenCanvas, HandwrittenTitle, HandwrittenBox } from "@/components/HandwrittenCanvas";
 import { NText, NAccent, NCard } from "@/components/NoteElements";
 import { ArrowDown } from "lucide-react";

@@ -3,26 +3,18 @@ import "server-only";
 
 import {
   AdminAuthError,
-  requireAdmin,
 } from "./admin";
 
-import { getAdminAuth } from "../firebase-admin";
+import { requireLivePrincipal, RoleAuthError } from "./roles";
 
 export async function requireCMSReviewer() {
-  const admin = await requireAdmin();
-
-  const user = await getAdminAuth().getUser(admin.uid);
-
-  if (
-    user.disabled ||
-    user.customClaims?.admin !== true ||
-    user.customClaims?.reviewer !== true
-  ) {
-    throw new AdminAuthError(
-  403,
-  "Reviewer access required."
-);
+  try {
+    const principal = await requireLivePrincipal(["admin", "reviewer"]);
+    return { uid: principal.uid, email: principal.email, admin: true as const };
+  } catch (error) {
+    if (error instanceof RoleAuthError) {
+      throw new AdminAuthError(error.status, error.message);
+    }
+    throw error;
   }
-
-  return admin;
 }

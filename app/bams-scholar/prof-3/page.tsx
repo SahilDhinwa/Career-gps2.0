@@ -59,7 +59,7 @@ export default function BAMSProf3Dashboard() {
               <Leaf className="w-3.5 h-3.5" /> NCISM 3rd / Final Prof Curriculum
             </span>
             <span className="inline-flex items-center gap-1.5 bg-surface border border-surfaceBorder text-foreground/70 px-3 py-1.5 rounded-sm text-xs font-mono font-bold uppercase">
-              5 Core Pillars Active
+              5 Pillars Planned · Preview Only
             </span>
           </div>
           

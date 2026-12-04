@@ -7,6 +7,7 @@ import {
 
 import {
   createHash,
+  createHmac,
   randomUUID,
 } from "node:crypto";
 
@@ -20,11 +21,9 @@ import {
   getVisitorRef,
   getAnalyticsSessionRef,
   isValidAnalyticsId,
-  isValidCoordinates,
   normalizeVisitorName,
   normalizeVisitCount,
   type TrackEvent,
-  type Coordinates,
 } from "../../../lib/analytics/server";
 
 export const runtime = "nodejs";
@@ -39,7 +38,6 @@ type TrackingPayload = {
   event: TrackEvent;
   name?: string;
   sessionId?: string;
-  coords?: Coordinates | null;
 };
 
 function errorResponse(
@@ -80,8 +78,7 @@ function isTrackingEvent(
 ): value is TrackEvent {
   return (
     value === "visit" ||
-    value === "profile" ||
-    value === "location"
+      value === "profile"
   );
 }
 
@@ -204,7 +201,6 @@ export async function POST(request: NextRequest) {
       "event",
       "name",
       "sessionId",
-      "coords",
     ];
 
     if (
@@ -238,13 +234,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (
-      data.event === "location" &&
-      !isValidCoordinates(data.coords)
-    ) {
-      return errorResponse("Invalid coordinates.", 400);
-    }
-
     const payload = data as TrackingPayload;
     const event = payload.event;
     const name = normalizeVisitorName(payload.name);
@@ -264,7 +253,10 @@ export async function POST(request: NextRequest) {
       : randomUUID();
 
     const sessionId = payload.sessionId;
-    const ip = getClientIP(request);
+    const ipSignal = getClientIP(request);
+    const identitySalt = process.env.ANALYTICS_HASH_SALT || process.env.RATE_LIMIT_SALT;
+    if (!identitySalt) return errorResponse("Analytics configuration unavailable.", 503);
+    const ipHash = createHmac("sha256", identitySalt).update(ipSignal).digest("hex");
 
     const database = getAnalyticsDb();
     const visitorRef = getVisitorRef(visitorId);
@@ -287,7 +279,7 @@ export async function POST(request: NextRequest) {
     const windowId = Math.floor(now / windowMs);
 
     const rateLimitId = createHash("sha256")
-      .update(`${ip}:${windowId}`)
+      .update(`${ipHash}:${windowId}`)
       .digest("hex");
 
     const rateLimitRef = database
@@ -379,33 +371,18 @@ export async function POST(request: NextRequest) {
         if (isNewVisitor) {
           transaction.create(visitorRef, {
             name: name || "Anonymous Scholar",
-            ip,
+            ipHash,
             visits: shouldCountVisit ? 1 : 0,
-
-            coordinates:
-              event === "location" && payload.coords
-                ? {
-                    lat: payload.coords.lat,
-                    lng: payload.coords.lng,
-                    ...(payload.coords.accuracy !==
-                    undefined
-                      ? {
-                          accuracy:
-                            payload.coords.accuracy,
-                        }
-                      : {}),
-                  }
-                : null,
 
             firstVisitedAt: timestamp,
             visitedAt: timestamp,
 
-            locationUpdatedAt:
-              event === "location" ? timestamp : null,
+            expiresAt: Timestamp.fromMillis(now + 90 * 24 * 60 * 60 * 1000),
           });
         } else {
           const updates: Record<string, unknown> = {
-            ip,
+            ipHash,
+            expiresAt: Timestamp.fromMillis(now + 90 * 24 * 60 * 60 * 1000),
           };
 
           if (name) {
@@ -426,20 +403,6 @@ export async function POST(request: NextRequest) {
             updates.visitedAt = timestamp;
           }
 
-          if (event === "location" && payload.coords) {
-            updates.coordinates = {
-              lat: payload.coords.lat,
-              lng: payload.coords.lng,
-              ...(payload.coords.accuracy !== undefined
-                ? {
-                    accuracy: payload.coords.accuracy,
-                  }
-                : {}),
-            };
-
-            updates.locationUpdatedAt = timestamp;
-          }
-
           transaction.update(visitorRef, updates);
         }
 
@@ -449,6 +412,7 @@ export async function POST(request: NextRequest) {
 
         if (sessionRef && shouldCountVisit) {
           transaction.set(sessionRef, {
+            visitorId,
             createdAt: timestamp,
             expiresAt: Timestamp.fromMillis(
               now + ANALYTICS_CONFIG.sessionRetentionMs

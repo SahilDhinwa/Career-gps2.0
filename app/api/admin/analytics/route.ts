@@ -85,8 +85,6 @@ export async function GET() {
       summary.schemaVersion ===
         ANALYTICS_CONFIG.schemaVersion;
 
-    const recentUniqueIPs = new Set<string>();
-
     const recent = recentSnap.docs.map((document) => {
       const data = document.data();
 
@@ -95,15 +93,6 @@ export async function GET() {
         1
       );
 
-      const ip =
-        typeof data.ip === "string" && data.ip.trim()
-          ? data.ip.trim()
-          : "Unknown IP";
-
-      if (ip !== "Unknown IP" && ip !== "Unknown") {
-        recentUniqueIPs.add(ip);
-      }
-
       return {
         id: document.id,
         name:
@@ -111,7 +100,7 @@ export async function GET() {
           data.name.trim()
             ? data.name.trim()
             : "Unknown Visitor",
-        ip,
+        ip: "Not retained",
         visits,
         time: toIsoTimestamp(data.visitedAt),
       };
@@ -152,7 +141,7 @@ export async function GET() {
         schemaVersion: ANALYTICS_CONFIG.schemaVersion,
         totalViews,
         uniqueVisitors,
-        uniqueIPs: recentUniqueIPs.size,
+        uniqueIPs: null,
         updatedAt: toIsoTimestamp(
           summary?.updatedAt ?? summary?.migratedAt
         ),

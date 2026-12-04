@@ -1,0 +1,110 @@
+name: Production readiness
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_PUBLIC_FIREBASE_API_KEY: test-api-key
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: atreya-ci.firebaseapp.com
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: atreya-ci
+      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: atreya-ci.appspot.com
+      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "000000000000"
+      NEXT_PUBLIC_FIREBASE_APP_ID: 1:000000000000:web:ci
+      FIREBASE_PROJECT_ID: atreya-ci
+      FIREBASE_CLIENT_EMAIL: ci@atreya-ci.iam.gserviceaccount.com
+      FIREBASE_PRIVATE_KEY: test-only-not-a-real-key
+      FIREBASE_STORAGE_BUCKET: atreya-ci.appspot.com
+      NEXT_PUBLIC_RAZORPAY_KEY_ID: rzp_test_ci
+      RAZORPAY_KEY_ID: rzp_test_ci
+      RAZORPAY_KEY_SECRET: test-only-secret
+      RAZORPAY_WEBHOOK_SECRET: test-only-webhook
+      RATE_LIMIT_SALT: test-rate-limit-salt
+      ANALYTICS_HASH_SALT: test-analytics-salt
+      PAYMENTS_ENABLED: "false"
+      NEXT_PUBLIC_PAYMENTS_ENABLED: "false"
+      NEXT_PUBLIC_ANALYTICS_ENABLED: "false"
+      NEXT_PUBLIC_SITE_URL: https://ci.example.test
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm validate:env
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm test:rules
+      - run: pnpm test:clinical
+      - run: pnpm test:contrast
+      - run: pnpm security:licenses
+      - run: pnpm build
+      - run: pnpm audit --prod --audit-level high
+      - run: pnpm run sbom
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cyclonedx-sbom
+          path: sbom.cdx.json
+      - uses: gitleaks/gitleaks-action@v2
+
+  browser:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build
+        env:
+          NEXT_PUBLIC_FIREBASE_API_KEY: test-api-key
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: atreya-ci.firebaseapp.com
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: atreya-ci
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: atreya-ci.appspot.com
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "000000000000"
+          NEXT_PUBLIC_FIREBASE_APP_ID: 1:000000000000:web:ci
+          NEXT_PUBLIC_PAYMENTS_ENABLED: "false"
+          NEXT_PUBLIC_ANALYTICS_ENABLED: "false"
+      - run: pnpm test:e2e
+      - run: pnpm test:performance-smoke
+        env:
+          NEXT_PUBLIC_FIREBASE_API_KEY: test-api-key
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: atreya-ci.firebaseapp.com
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: atreya-ci
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: atreya-ci.appspot.com
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "000000000000"
+          NEXT_PUBLIC_FIREBASE_APP_ID: 1:000000000000:web:ci
+          ANALYTICS_HASH_SALT: test-analytics-salt
+          RATE_LIMIT_SALT: test-rate-limit-salt
+          NEXT_PUBLIC_PAYMENTS_ENABLED: "false"
+          NEXT_PUBLIC_ANALYTICS_ENABLED: "false"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report

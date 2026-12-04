@@ -1,13 +1,6 @@
 
 import type { User } from "firebase/auth";
 
-import {
-  doc,
-  getDoc,
-  setDoc,
-} from "firebase/firestore";
-
-import { db } from "../firebase";
 
 export function getSafeRedirect(
   requested: string | null
@@ -60,27 +53,13 @@ export async function ensureScholarProfile(
   user: User,
   preferredName?: string
 ): Promise<void> {
-  const reference = doc(
-    db,
-    "users",
-    user.uid
-  );
-
-  const snapshot = await getDoc(reference);
-
-  if (snapshot.exists()) {
-    return;
-  }
-
-  await setDoc(reference, {
-    uid: user.uid,
-    email: user.email,
-    displayName:
-      preferredName?.trim() ||
-      user.displayName ||
-      "ATREYA Scholar",
-    createdAt: new Date().toISOString(),
-    roadmapProgress: {},
-    checklistProgress: {},
+  const response = await fetch("/api/profile", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      displayName: preferredName?.trim() || user.displayName || "ATREYA Scholar",
+    }),
   });
+  if (!response.ok) throw new Error("Profile initialization failed.");
 }

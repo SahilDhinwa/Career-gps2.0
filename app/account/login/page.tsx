@@ -19,9 +19,11 @@ import type {
 
 import {
   getRedirectResult,
+  signOut,
   signInWithEmailAndPassword,
   signInWithPopup,
   signInWithRedirect,
+  sendPasswordResetEmail,
 } from "firebase/auth";
 
 import {
@@ -58,8 +60,7 @@ import {
 } from "../../../lib/auth/createServerSession";
 
 import CinematicIntro from "../../../components/CinematicIntro";
-
-const INTRO_DURATION = 10000;
+import { trackProductEvent } from "../../../lib/analytics/client";
 
 function getAuthErrorCode(error: unknown): string {
   if (
@@ -99,6 +100,7 @@ function LoginForm() {
 
   const [error, setError] =
     useState("");
+  const [status, setStatus] = useState("");
 
   const [isLoading, setIsLoading] =
     useState(false);
@@ -108,9 +110,16 @@ function LoginForm() {
 
   const finishingRef = useRef(false);
 
-  const timerRef = useRef<
-    ReturnType<typeof setTimeout> | null
-  >(null);
+  const finishAuthentication = useCallback(() => {
+    try {
+      localStorage.setItem("atreya_intro_seen", "1");
+    } catch {
+      // Private browsing may disable local storage.
+    }
+    setShowIntro(false);
+    setIsLoading(false);
+    router.replace(redirectUrl);
+  }, [redirectUrl, router]);
 
   const completeLogin = useCallback(
     async (user: FirebaseUser) => {
@@ -123,17 +132,18 @@ function LoginForm() {
       setIsLoading(true);
       setError("");
 
-      const started = Date.now();
-
       try {
         // The secure server session must exist
         // before navigating to protected pages.
         await createServerSession(user);
+        trackProductEvent({ name: "auth_complete", route: redirectUrl });
       } catch (sessionError) {
         console.error(
           "Server session creation failed:",
           sessionError
         );
+
+        await signOut(auth);
 
         finishingRef.current = false;
         setShowIntro(false);
@@ -161,22 +171,24 @@ function LoginForm() {
         setTheme("batman");
       }
 
-      setShowIntro(true);
-
-      const remaining = Math.max(
-        0,
-        INTRO_DURATION - (Date.now() - started)
-      );
-
-      timerRef.current = setTimeout(() => {
-        router.replace(redirectUrl);
-      }, remaining);
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let introSeen = false;
+      try {
+        introSeen = localStorage.getItem("atreya_intro_seen") === "1";
+      } catch {
+        introSeen = true;
+      }
+      if (reduceMotion || introSeen) {
+        finishAuthentication();
+      } else {
+        setShowIntro(true);
+      }
     },
     [
       isBatmanMode,
       redirectUrl,
-      router,
       setTheme,
+      finishAuthentication,
     ]
   );
 
@@ -219,15 +231,6 @@ function LoginForm() {
       active = false;
     };
   }, [completeLogin]);
-
-  // Cancel pending navigation on unmount.
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-    };
-  }, []);
 
   const handleEmailLogin = async (
     event: FormEvent<HTMLFormElement>
@@ -333,6 +336,22 @@ function LoginForm() {
     }
   };
 
+  const handlePasswordReset = async () => {
+    const address = email.trim();
+    setError("");
+    setStatus("");
+    if (!address) {
+      setError("Enter your email address first.");
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, address);
+      setStatus("If an account exists for this email, a password-reset link has been sent.");
+    } catch {
+      setStatus("If an account exists for this email, a password-reset link has been sent.");
+    }
+  };
+
   const signupHref =
     `/account/signup?redirect=${encodeURIComponent(
       redirectUrl
@@ -366,6 +385,11 @@ function LoginForm() {
           {error}
         </div>
       )}
+      {status && (
+        <div role="status" className="mb-6 rounded-lg border border-emerald-700/40 bg-emerald-950/10 p-3 text-center text-sm font-medium text-successText">
+          {status}
+        </div>
+      )}
 
       {/* EMAIL LOGIN */}
 
@@ -392,6 +416,15 @@ function LoginForm() {
             className="w-full rounded-lg border border-surfaceBorder bg-background py-3 pl-11 pr-4 text-foreground placeholder:text-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50"
           />
         </div>
+
+        <button
+          type="button"
+          onClick={handlePasswordReset}
+          disabled={isLoading}
+          className="ml-auto block text-sm font-semibold text-primaryText underline-offset-4 hover:underline disabled:opacity-50"
+        >
+          Forgot password?
+        </button>
 
         <div className="relative">
           <Lock
@@ -481,6 +514,7 @@ function LoginForm() {
             ? "batman"
             : "standard"
         }
+        onComplete={finishAuthentication}
       />
     </div>
   );
@@ -488,7 +522,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background p-6 transition-colors duration-300">
+    <div data-page-main="" className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background p-6 transition-colors duration-300">
       <div className="pointer-events-none absolute right-0 top-0 h-[800px] w-[800px] -translate-y-1/2 translate-x-1/3 rounded-full bg-primary/5 blur-3xl" />
 
       <div className="pointer-events-none absolute bottom-0 left-0 h-[600px] w-[600px] -translate-x-1/3 translate-y-1/3 rounded-full bg-primary/5 blur-3xl" />
@@ -502,6 +536,6 @@ export default function LoginPage() {
       >
         <LoginForm />
       </Suspense>
-    </main>
+    </div>
   );
 }

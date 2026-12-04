@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useTheme } from "next-themes";
 import LandingReels from "../components/LandingReels";
 import GlobalSearchBar from "../components/GlobalSearchBar";
@@ -12,7 +11,6 @@ import {
   ArrowRight,
   Globe,
   ShieldCheck,
-  Heart,
   Leaf,
   Sparkles,
   CheckCircle,
@@ -40,14 +38,7 @@ const ROTATING_PHRASES = [
   "Your Ultimate BAMS Scholar Vault.",
 ];
 
-const TEMP_DEV_LINKS = [
-  {
-    title: "Experimental UI Designs Lab",
-    hindi: "नए यूज़र इंटरफ़ेस (UI) डिज़ाइन का परीक्षण करें",
-    href: "/experimental",
-    badge: "PRIMARY TEST",
-    isPrimary: true,
-  },
+const FEEDBACK_LINKS = [
   {
     title: "Differential Diagnosis",
     href: "/diagnosis-hub",
@@ -404,8 +395,8 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-[clamp(1rem,2vw,1.25rem)]">
-              {TEMP_DEV_LINKS.map((item) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-[clamp(1rem,2vw,1.25rem)]">
+              {FEEDBACK_LINKS.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
@@ -421,7 +412,7 @@ export default function LandingPage() {
                         className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full ${
                           item.isPrimary
                             ? "bg-primary text-white group-hover:bg-white group-hover:text-primary"
-                            : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                            : "bg-amber-500/15 text-amber-800 dark:text-amber-300"
                         }`}
                       >
                         {item.badge}
@@ -763,7 +754,7 @@ export default function LandingPage() {
             >
               <div>
                 <div className="w-12 h-12 bg-success/10 rounded-full flex items-center justify-center mb-6">
-                  <Activity className="w-6 h-6 text-success" />
+                  <Activity className="w-6 h-6 text-successText" />
                 </div>
                 <h3 className="font-heading text-[clamp(1.125rem,2.5vw,1.25rem)] font-bold text-foreground mb-3">
                   Evidence-Based Clinical Modules
@@ -774,7 +765,7 @@ export default function LandingPage() {
                   Panchakarma to modern neuro-physiology.
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 text-[clamp(0.7rem,1.5vw,0.75rem)] font-bold uppercase tracking-wider text-success">
+              <span className="inline-flex items-center gap-1.5 text-[clamp(0.7rem,1.5vw,0.75rem)] font-bold uppercase tracking-wider text-successText">
                 Explore Clinical Modules{" "}
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </span>
@@ -808,41 +799,6 @@ export default function LandingPage() {
       {/* 6. REELS & COMMUNITY SUPPORT */}
       <LandingReels />
 
-      <div className="bg-background border-t border-surfaceBorder py-[clamp(3rem,6vw,5rem)] px-[clamp(1rem,4vw,1.5rem)] relative z-10 transition-colors duration-300">
-        <div className="max-w-6xl mx-auto">
-          <div className="bg-surface backdrop-blur-md border border-surfaceBorder rounded-2xl shadow-sm p-[clamp(1.5rem,4vw,3rem)] flex flex-col md:flex-row items-center gap-[clamp(2rem,4vw,3rem)] relative overflow-hidden">
-            <div className="flex-1 text-center md:text-left z-10">
-              <div className="inline-flex items-center gap-1.5 md:gap-2 px-3 md:px-4 py-1.5 md:py-2 rounded-full bg-primary/10 text-[clamp(0.7rem,1.5vw,0.875rem)] font-bold text-primary mb-4 md:mb-6 border border-primary/20">
-                <Heart className="w-3.5 h-3.5 md:w-4 md:h-4 fill-current text-primary" />{" "}
-                Support ATREYA Med
-              </div>
-              <h2 className="font-heading text-[clamp(1.5rem,4vw,2.25rem)] font-bold text-foreground mb-3 md:mb-4">
-                Help Us Take Authentic Ayurveda to the World
-              </h2>
-              <p className="text-foreground/70 text-[clamp(0.875rem,2vw,1.125rem)] mb-5 md:mb-6 leading-relaxed">
-                We are on a mission to digitize classical Samhitas, provide free
-                high-yield exam tools for BAMS scholars across India, and
-                establish Ayurveda globally as a respected clinical science.
-              </p>
-            </div>
-            <div className="shrink-0 flex flex-col items-center z-10">
-              <div className="bg-white p-3 md:p-4 rounded-xl shadow-md border border-gray-200 mb-3 md:mb-4">
-                <Image
-                  src="/QR_1780487966.png"
-                  alt="Support ATREYA Med via UPI"
-                  width={160}
-                  height={160}
-                  className="object-contain w-40 h-40 md:w-48 md:h-48"
-                />
-              </div>
-              <p className="text-[clamp(0.6rem,1.5vw,0.75rem)] font-bold text-foreground/60 uppercase tracking-widest flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-success" /> Secure UPI
-                Contribution
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

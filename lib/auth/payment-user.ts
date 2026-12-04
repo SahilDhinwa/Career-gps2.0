@@ -8,6 +8,7 @@ export interface VerifiedPaymentUser {
   uid: string;
   email: string | null;
   name: string | null;
+  isAdmin: boolean;
 }
 
 export class PaymentAuthError extends Error {
@@ -23,7 +24,6 @@ export class PaymentAuthError extends Error {
 export async function requireAuthenticatedUser(
   request: NextRequest
 ): Promise<VerifiedPaymentUser> {
-  const adminAuth = getAdminAuth();
   const authHeader = request.headers.get("authorization");
 
   if (authHeader?.startsWith("Bearer ")) {
@@ -31,14 +31,20 @@ export async function requireAuthenticatedUser(
 
     if (idToken) {
       try {
+        const adminAuth = getAdminAuth();
         const decoded = await adminAuth.verifyIdToken(idToken, true);
+        const account = await adminAuth.getUser(decoded.uid);
+        if (account.disabled) {
+          throw new PaymentAuthError(403, "This account has been disabled.");
+        }
         return {
           uid: decoded.uid,
-          email: decoded.email ?? null,
-          name:
-            typeof decoded.name === "string" ? decoded.name : null,
+          email: account.email ?? decoded.email ?? null,
+          name: account.displayName ?? (typeof decoded.name === "string" ? decoded.name : null),
+          isAdmin: account.customClaims?.admin === true,
         };
-      } catch {
+      } catch (error) {
+        if (error instanceof PaymentAuthError) throw error;
         throw new PaymentAuthError(
           401,
           "Your sign-in session expired. Please sign in again to continue."
@@ -58,17 +64,23 @@ export async function requireAuthenticatedUser(
   }
 
   try {
+    const adminAuth = getAdminAuth();
     const decoded = await adminAuth.verifySessionCookie(
       sessionCookie,
       true
     );
+    const account = await adminAuth.getUser(decoded.uid);
+    if (account.disabled) {
+      throw new PaymentAuthError(403, "This account has been disabled.");
+    }
     return {
       uid: decoded.uid,
-      email: decoded.email ?? null,
-      name:
-        typeof decoded.name === "string" ? decoded.name : null,
+      email: account.email ?? decoded.email ?? null,
+      name: account.displayName ?? (typeof decoded.name === "string" ? decoded.name : null),
+      isAdmin: account.customClaims?.admin === true,
     };
-  } catch {
+  } catch (error) {
+    if (error instanceof PaymentAuthError) throw error;
     throw new PaymentAuthError(
       401,
       "Invalid or expired session. Please sign in again."

@@ -21,6 +21,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { requestConfirmation } from "@/lib/ui/confirm";
 
 type Kind = "video" | "document";
 type Prof = "prof-1" | "prof-2" | "prof-3";
@@ -291,13 +292,12 @@ export default function CMSContentLibrary({
   async function deleteItem(item: CMSItem) {
     if (busy) return;
 
-    const confirmed = window.confirm(
-      `Request removal of "${item.title}"?\n\n` +
-        "This will submit a deletion request for independent review.\n\n" +
-        "The published content will remain available until an authorized reviewer approves the request."
-    );
-
-    if (!confirmed) return;
+    const decision = await requestConfirmation({
+      title: "Request content removal",
+      message: `Request removal of "${item.title}"?\n\nThis submits a deletion request for independent review. Published content remains available until approval.`,
+      confirmLabel: "Request removal",
+    });
+    if (!decision.confirmed) return;
 
     setBusy(true);
     setNotice(null);

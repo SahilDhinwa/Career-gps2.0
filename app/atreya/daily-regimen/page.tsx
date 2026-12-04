@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import {
   ArrowLeft,
   ArrowRight,
@@ -22,19 +21,6 @@ import {
   Clock,
   RotateCcw,
 } from "lucide-react";
-
-// Load engaging, high-readability editorial fonts specifically for Global Learners
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-playfair",
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-jakarta",
-});
 
 type SubTab = "habit" | "science" | "safety";
 type PrakritiType = "vata" | "pitta" | "kapha";
@@ -527,7 +513,7 @@ export default function EngagingGlobalDinacharyaPage() {
 
   return (
     <div
-      className={`${jakarta.variable} ${playfair.variable} min-h-screen bg-background text-foreground pb-24 transition-colors duration-300`}
+      className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300"
       style={{ fontFamily: "var(--font-jakarta), sans-serif" }}
     >
       {/* ========================================================= */}
@@ -586,7 +572,7 @@ export default function EngagingGlobalDinacharyaPage() {
       {/* ========================================================= */}
       {/* 2. FOCUSED SINGLE-STEP INTERACTIVE STORY CARD              */}
       {/* ========================================================= */}
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-8">
+      <div data-page-main="" className="max-w-3xl mx-auto px-4 sm:px-6 pt-8">
         
         {/* Intro Context Pill */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -865,7 +851,7 @@ export default function EngagingGlobalDinacharyaPage() {
           </div>
 
         </div>
-      </main>
+      </div>
     </div>
   );
 }

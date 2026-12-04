@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { ArrowLeft, Flame, Droplets, ThermometerSun, AlertTriangle, Eye, Heart, CheckCircle2, XCircle, Activity, Wind } from "lucide-react";
 import { HandwrittenCanvas, HandwrittenTitle, HandwrittenBox } from "@/components/HandwrittenCanvas";

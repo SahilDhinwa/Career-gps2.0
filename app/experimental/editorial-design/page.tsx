@@ -67,7 +67,7 @@ export default function EditorialDesignPage() {
       </header>
 
       {/* Multi-Column Editorial Spread */}
-      <main className={`max-w-6xl mx-auto border-t-2 pt-10 grid grid-cols-1 lg:grid-cols-12 gap-10 ${
+      <div data-page-main="" className={`max-w-6xl mx-auto border-t-2 pt-10 grid grid-cols-1 lg:grid-cols-12 gap-10 ${
         isPaper ? "border-[#161514]" : "border-[#D4AF37]"
       }`}>
         
@@ -174,7 +174,7 @@ export default function EditorialDesignPage() {
           </div>
         </aside>
 
-      </main>
+      </div>
     </div>
   );
 }

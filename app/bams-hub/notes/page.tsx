@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { ArrowLeft, FileText, BookOpen, Download, Bookmark, Sparkles } from "lucide-react";
 
@@ -10,42 +8,35 @@ const HIGH_YIELD_NOTES = [
     subject: "Dravyaguna Vigyan", 
     topic: "Pharmacology", 
     type: "Quick Revision",
-    link: "/notepdfs/pharmacologyrevision.pdf" // Replace with actual PDF link like "/pdfs/dg-notes.pdf"
+    link: "/api/pro-content/notes-pharmacology-revision"
   },
    { 
     id: 2, 
     subject: "Dravyaguna Vigyan", 
     topic: "Pharmacology Notes", 
     type: "CHAPTER COVERED",
-    link: "/notepdfs/Pharmacology notes.pdf" // Replace with actual PDF link like "/pdfs/dg-notes.pdf"
+    link: "/api/pro-content/notes-pharmacology"
   },
   { 
     id: 3, 
     subject: "Rasa Shastra", 
     topic: "Maharasa Classification", 
     type: "Cheat Sheet",
-    link: "/notepdfs/maharasa.pdf" 
+    link: "/api/pro-content/notes-maharasa"
   },
   { 
     id: 4, 
     subject: "Rasa Shastra", 
     topic: "Uparasa Classification", 
     type: "Cheat Sheet",
-    link: "/notepdfs/uparasa.pdf" 
+    link: "/api/pro-content/notes-uparasa"
   },
     { 
     id: 5, 
     subject: "Rasa Shastra", 
     topic: "Sadharanarasa Classification", 
     type: "Cheat Sheet",
-    link: "/notepdfs/sadharanarasa.pdf" 
-  },
-  { 
-    id: 6, 
-    subject: "Charak Samhita II", 
-    topic: "FULL II PROF", 
-    type: "Quick Revision",
-    link: "/notepdfs/charaksamhita2nd.pdf" 
+    link: "/api/pro-content/notes-sadharanarasa"
   },
 ];
 

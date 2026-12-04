@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { ArrowLeft, Leaf, FileText, ChevronRight, Award, Beaker, BookOpen, FolderArchive, Zap } from "lucide-react";
 
@@ -8,10 +6,10 @@ import { ArrowLeft, Leaf, FileText, ChevronRight, Award, Beaker, BookOpen, Folde
 // ==========================================
 
 const PAPER_1_FOLDERS = [
-  { 
-    id: "p1-official", 
-    title: "Official University Papers", 
-    subtitle: "Previous year main & supplementary exams", 
+  {
+    id: "p1-official",
+    title: "University Paper Practice",
+    subtitle: "Previous year main & supplementary exams",
     icon: Award,
     link: "/mcq-practice/dravyaguna/paper-1/university-papers",
     accent: "text-amber-500",
@@ -19,10 +17,10 @@ const PAPER_1_FOLDERS = [
     border: "border-amber-500/20",
     hoverBorder: "hover:border-amber-500/50"
   },
-  { 
-    id: "p1-chapter", 
-    title: "Chapter-wise Practice", 
-    subtitle: "Targeted MCQs for every syllabus topic", 
+  {
+    id: "p1-chapter",
+    title: "Chapter-wise Practice",
+    subtitle: "Targeted MCQs for every syllabus topic",
     icon: Beaker,
     link: "/mcq-practice/dravyaguna/paper-1/chapter-wise",
     accent: "text-emerald-500",
@@ -30,10 +28,10 @@ const PAPER_1_FOLDERS = [
     border: "border-emerald-500/20",
     hoverBorder: "hover:border-emerald-500/50"
   },
-  { 
-    id: "p1-full", 
-    title: "Full Syllabus Practice", 
-    subtitle: "Comprehensive 100-mark mock tests", 
+  {
+    id: "p1-full",
+    title: "Full Syllabus Practice",
+    subtitle: "Comprehensive 100-mark mock tests",
     icon: BookOpen,
     link: "/mcq-practice/dravyaguna/paper-1/full-syllabus",
     accent: "text-blue-500",
@@ -44,10 +42,10 @@ const PAPER_1_FOLDERS = [
 ];
 
 const PAPER_2_FOLDERS = [
-  { 
-    id: "p2-official", 
-    title: "Official University Papers", 
-    subtitle: "Previous year main & supplementary exams", 
+  {
+    id: "p2-official",
+    title: "University Paper Practice",
+    subtitle: "Previous year main & supplementary exams",
     icon: Award,
     link: "/mcq-practice/dravyaguna/paper-2/university-papers",
     accent: "text-amber-500",
@@ -55,10 +53,10 @@ const PAPER_2_FOLDERS = [
     border: "border-amber-500/20",
     hoverBorder: "hover:border-amber-500/50"
   },
-  { 
-    id: "p2-chapter", 
-    title: "Active Recall & Flashcards", 
-    subtitle: "More interactive sets coming soon", 
+  {
+    id: "p2-chapter",
+    title: "Active Recall & Flashcards",
+    subtitle: "More interactive sets coming soon",
     icon: FolderArchive,
     link: "/mcq-practice/dravyaguna/paper-2/chapter-wise",
     accent: "text-emerald-500",
@@ -66,10 +64,10 @@ const PAPER_2_FOLDERS = [
     border: "border-emerald-500/20",
     hoverBorder: "hover:border-emerald-500/50"
   },
-  { 
-    id: "p2-full", 
-    title: "Full Syllabus Practice", 
-    subtitle: "Comprehensive 100-mark mock tests", 
+  {
+    id: "p2-full",
+    title: "Full Syllabus Practice",
+    subtitle: "Comprehensive 100-mark mock tests",
     icon: BookOpen,
     link: "/mcq-practice/dravyaguna/paper-2/full-syllabus",
     accent: "text-blue-500",
@@ -82,14 +80,14 @@ const PAPER_2_FOLDERS = [
 export default function DravyagunaHub() {
   return (
     <div className="min-h-screen bg-background relative overflow-hidden transition-colors duration-300 pt-8 md:pt-12 pb-24 px-4 md:px-6">
-      
+
       {/* Ambient Background Glow */}
       <div className="absolute inset-0 z-0 pointer-events-none">
         <div className="absolute top-0 right-0 w-[300px] md:w-[500px] h-[300px] md:h-[500px] bg-amber-500/10 rounded-full blur-[120px]"></div>
       </div>
 
       <div className="max-w-5xl mx-auto relative z-10">
-        
+
         {/* Navigation */}
         <Link href="/mcq-practice" className="inline-flex items-center gap-2 text-foreground/60 hover:text-amber-500 transition-colors mb-6 md:mb-10 font-bold text-xs md:text-sm bg-surface/50 px-3 py-2 md:px-4 md:py-2 rounded-sm border border-surfaceBorder backdrop-blur-sm shadow-sm">
           <ArrowLeft className="w-4 h-4" /> Back to Test Series
@@ -120,7 +118,7 @@ export default function DravyagunaHub() {
               Paper 1 <span className="text-foreground/50 text-xl font-normal hidden sm:inline">(Fundamentals)</span>
             </h2>
           </div>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {PAPER_1_FOLDERS.map((folder) => {
               const Icon = folder.icon;
@@ -159,7 +157,7 @@ export default function DravyagunaHub() {
             <div className="absolute -right-10 -bottom-10 opacity-5 pointer-events-none">
               <Zap className="w-48 h-48 text-emerald-500" />
             </div>
-            
+
             <div className="flex items-center gap-4 md:gap-6 w-full pr-10 relative z-10">
               <div className="w-12 h-12 md:w-16 md:h-16 bg-emerald-500/20 rounded-sm flex items-center justify-center shrink-0 border border-emerald-500/30 group-hover:scale-110 transition-transform shadow-[0_0_15px_rgba(16,185,129,0.2)]">
                 <Zap className="w-6 h-6 md:w-8 md:h-8 text-emerald-500 drop-shadow-md" />
@@ -169,12 +167,12 @@ export default function DravyagunaHub() {
                 <p className="text-foreground/70 font-medium text-xs md:text-sm truncate">Bilingual Active Recall Flashcards • 98 Core Drugs</p>
               </div>
             </div>
-            
+
             <div className="w-8 h-8 md:w-10 md:h-10 shrink-0 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-500 group-hover:bg-emerald-500 group-hover:text-white transition-colors absolute right-4 md:right-8 z-10">
               <ChevronRight className="w-4 h-4 md:w-5 md:h-5" />
             </div>
           </Link>
-          
+
           {/* REGULAR DIRECTORY FOLDERS */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {PAPER_2_FOLDERS.map((folder) => {
