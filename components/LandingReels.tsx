@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Instagram, Play, Eye, ArrowRight, Sparkles } from "lucide-react";
+import { Instagram, Play, Eye, Sparkles } from "lucide-react";
 
 // ============================================================================
 // 📁 REELS REPOSITORY: ATREYA MED & VEBLEN GOOD CLINICAL SHORTS
@@ -69,7 +69,7 @@ export default function LandingReels() {
             target="_blank" 
             className="hidden md:flex items-center gap-2 text-sm font-bold text-foreground/60 hover:text-primary transition-colors"
           >
-            Follow for Daily Clinical Pearls <ArrowRight className="w-4 h-4" />
+            Follow for Daily Clinical Pearls
           </Link>
         </div>
 
@@ -121,7 +121,7 @@ export default function LandingReels() {
             target="_blank" 
             className="flex items-center justify-center gap-2 w-full py-4 rounded-sm bg-surfaceBorder/30 text-foreground font-bold text-sm hover:bg-surfaceBorder/50 transition-colors"
           >
-            Follow for Daily Clinical Pearls <ArrowRight className="w-4 h-4" />
+            Follow for Daily Clinical Pearls
           </Link>
         </div>
 

@@ -5,7 +5,6 @@ import {
   Mail,
   MapPin,
   Sparkles,
-  ArrowRight,
   MessageCircle,
   Clock,
 } from "lucide-react";
@@ -36,7 +35,7 @@ export default function Footer() {
 
   return (
     <footer className="bg-surface/80 backdrop-blur-md border-t border-surfaceBorder transition-colors duration-300 relative z-20">
-      <div className="max-w-6xl mx-auto px-6 py-12 md:py-16">
+      <div className="site-container py-[clamp(3.5rem,7vw,5.5rem)]">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-6 lg:gap-10 mb-12">
           {/* BRAND COLUMN */}
           <div className="md:col-span-5 lg:col-span-4">
@@ -82,7 +81,6 @@ export default function Footer() {
                   href="/short-notes"
                   className={`flex items-center gap-2 group transition-colors ${linkStyle}`}
                 >
-                  <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 -ml-5 group-hover:ml-0 transition-all" />
                   BAMS Handwritten Notes
                 </Link>
               </li>
@@ -91,7 +89,6 @@ export default function Footer() {
                   href="/short-notes/swasth-vritta"
                   className={`flex items-center gap-2 group transition-colors ${linkStyle}`}
                 >
-                  <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 -ml-5 group-hover:ml-0 transition-all" />
                   Swasthavritta &amp; Yoga Hub
                 </Link>
               </li>
@@ -100,7 +97,6 @@ export default function Footer() {
                   href="/dinacharya"
                   className={`flex items-center gap-2 group transition-colors ${linkStyle}`}
                 >
-                  <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 -ml-5 group-hover:ml-0 transition-all" />
                   Dinacharya &amp; Agni Analyzer
                 </Link>
               </li>
@@ -109,7 +105,6 @@ export default function Footer() {
                   href="/accessibility"
                   className={`flex items-center gap-2 group transition-colors ${linkStyle}`}
                 >
-                  <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 -ml-5 group-hover:ml-0 transition-all" />
                   Accessibility
                 </Link>
               </li>
@@ -118,7 +113,6 @@ export default function Footer() {
                   href="/pricing"
                   className={`flex items-center gap-2 group transition-colors ${linkStyle}`}
                 >
-                  <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 -ml-5 group-hover:ml-0 transition-all" />
                   Plans &amp; Pricing
                 </Link>
               </li>
@@ -158,7 +152,6 @@ export default function Footer() {
                     }`}
                   >
                     {MERCHANT_INFO.phoneDisplay}
-                    <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                   </a>
                 </div>
               </li>

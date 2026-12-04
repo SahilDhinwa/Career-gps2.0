@@ -22,7 +22,7 @@ module.exports = {
       },
       fontFamily: {
         heading: ["var(--font-syne)", "sans-serif"],
-        body: ["var(--font-dm-sans)", "sans-serif"],
+        body: ["var(--font-dm-sans)", "var(--font-devanagari)", "sans-serif"],
       },
     },
   },

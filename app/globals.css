@@ -9,6 +9,7 @@
     --font-cinzel: Georgia, "Times New Roman", serif;
     --font-syne: ui-sans-serif, system-ui, sans-serif;
     --font-dm-sans: ui-sans-serif, system-ui, sans-serif;
+    --font-devanagari: "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
     --font-kalam: "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
     --font-jakarta: ui-sans-serif, system-ui, sans-serif;
     --font-playfair: Georgia, "Times New Roman", serif;
@@ -18,12 +19,17 @@
     --primary-text: #114232;
     /* This primaryHover color perfectly matches the dark green ATREYA text in your image */
     --primaryHover: #072B1E; 
-    --success: #2A9D8F; 
+    --success: #08756B;
     --success-text: #08635B;
     --warning: #D4AF37; 
     --warning-text: #6B4F00;
     --surface: #FFFFFF; 
     --surfaceBorder: #E2E6E3; 
+    --page-gutter: clamp(1rem, 3vw, 2rem);
+    --section-space: clamp(4rem, 8vw, 7rem);
+    --content-width: 72rem;
+    --content-wide: 80rem;
+    --card-radius: clamp(1rem, 1.8vw, 1.5rem);
   }
 
 
@@ -69,6 +75,40 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-width: 320px;
+    background: var(--background);
+    color: var(--foreground);
+    font-size: 1rem;
+    line-height: 1.6;
+    letter-spacing: -0.006em;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p, li {
+    text-wrap: pretty;
+  }
+
+  button, input, textarea, select {
+    font: inherit;
+  }
+
+  img, svg {
+    max-width: 100%;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 25%, transparent);
+  }
+
   :focus-visible {
     outline: 3px solid var(--primary-text);
     outline-offset: 3px;
@@ -81,6 +121,37 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+@layer components {
+  .site-container {
+    width: min(100% - (2 * var(--page-gutter)), var(--content-width));
+    margin-inline: auto;
+  }
+
+  .site-container-wide {
+    width: min(100% - (2 * var(--page-gutter)), var(--content-wide));
+    margin-inline: auto;
+  }
+
+  .site-section {
+    padding-block: var(--section-space);
+  }
+
+  .site-panel {
+    border: 1px solid var(--surfaceBorder);
+    border-radius: var(--card-radius);
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgb(11 20 16 / 0.04), 0 18px 55px rgb(11 20 16 / 0.06);
+  }
+
+  .site-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
+    text-transform: uppercase;
   }
 }
 

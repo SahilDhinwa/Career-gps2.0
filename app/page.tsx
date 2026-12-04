@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import LandingReels from "../components/LandingReels";
@@ -28,7 +29,7 @@ import {
   Flower2,
   Moon,
   BookOpen,
-  ChevronRight,
+  Heart,
 } from "lucide-react";
 
 const ROTATING_PHRASES = [
@@ -284,14 +285,14 @@ export default function LandingPage() {
       `}</style>
 
       {/* 1. HERO SECTION */}
-      <div className="relative flex-grow flex flex-col items-center justify-center px-[clamp(1rem,4vw,3rem)] pt-[clamp(1.5rem,4vw,2.5rem)] pb-[clamp(3.5rem,8vw,6rem)] overflow-hidden bg-background z-40 min-h-[90svh]">
+      <div className="relative z-40 flex min-h-[calc(100svh-4.5rem)] flex-grow flex-col items-center justify-center overflow-hidden bg-background px-[var(--page-gutter)] pb-[clamp(4rem,8vw,6.5rem)] pt-[clamp(2rem,5vw,4rem)]">
         <div className="perspective-container">
           <div className="glowing-core" />
           <div className="perspective-grid" />
         </div>
 
-        <div className="max-w-3xl w-full mx-auto mb-[clamp(2rem,4vw,2.5rem)] relative z-20">
-          <div className="bg-surface/90 backdrop-blur-md border-2 border-amber-500/40 rounded-2xl p-[clamp(1rem,2vw,1.5rem)] shadow-md flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+        <div className="relative z-20 mx-auto mb-[clamp(2rem,5vw,3.5rem)] w-full max-w-4xl">
+          <div className="site-panel flex flex-col items-center justify-between gap-4 border-amber-500/35 bg-surface/90 p-[clamp(1rem,2.5vw,1.35rem)] text-center backdrop-blur-md sm:flex-row sm:text-left">
             <div className="flex flex-col sm:flex-row items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center shrink-0 text-amber-600 dark:text-amber-400">
                 <AlertTriangle className="w-5 h-5" />
@@ -309,26 +310,25 @@ export default function LandingPage() {
               href="#student-testing-zone"
               className="shrink-0 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider transition-all shadow-xs"
             >
-              Give Feedback ↓
+              Give Feedback
             </a>
           </div>
         </div>
 
-        <div className="max-w-5xl w-full mx-auto text-center relative z-10 flex flex-col items-center">
+        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center text-center">
           <Link
             href="/bams-scholar"
             className="inline-flex items-center gap-2 px-[clamp(0.75rem,2vw,1rem)] py-[clamp(0.375rem,1vw,0.5rem)] rounded-full bg-surface/80 backdrop-blur-sm border border-surfaceBorder hover:border-primary text-[clamp(0.6rem,1.5vw,0.75rem)] font-bold text-primary mb-[clamp(1.5rem,3vw,2rem)] shadow-sm transition-colors uppercase tracking-widest"
           >
             <span className="flex h-2 w-2 rounded-full bg-success animate-pulse" />
             <span>NCISM BAMS Prof I–III &amp; Ayurveda Global Live</span>
-            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
 
-          <h1 className="font-sans text-[clamp(2rem,5vw+0.5rem,4.5rem)] font-extrabold text-foreground tracking-tight mb-[clamp(2rem,4vw,2.5rem)] leading-[1.15] drop-shadow-sm flex flex-col items-center w-full">
+          <h1 className="mb-[clamp(2.25rem,5vw,3.25rem)] flex w-full max-w-5xl flex-col items-center font-body text-[clamp(2rem,5vw,4.7rem)] font-extrabold leading-[1.04] tracking-[-0.04em] text-foreground drop-shadow-sm">
             <span className="block text-foreground/90">
               Experience Ayurveda As
             </span>
-            <div className="relative h-[1.3em] w-full flex justify-center items-center mt-1 sm:mt-2">
+            <div className="relative mt-2 flex h-[3.15em] w-full items-center justify-center sm:mt-3 sm:h-[2.2em] lg:h-[1.18em]">
               {ROTATING_PHRASES.map((phrase, index) => (
                 <span
                   key={phrase}
@@ -344,7 +344,7 @@ export default function LandingPage() {
             </div>
           </h1>
 
-          <div className="w-full max-w-2xl mx-auto mb-[clamp(2rem,4vw,2.5rem)]">
+          <div className="mx-auto mb-[clamp(2rem,4vw,2.75rem)] w-full max-w-3xl">
             <GlobalSearchBar />
           </div>
 
@@ -357,7 +357,6 @@ export default function LandingPage() {
               <span className="text-[clamp(0.875rem,2vw,1rem)]">
                 BAMS Scholar Hub (India)
               </span>
-              <ArrowRight className="w-4 h-4" />
             </Link>
             <a
               href="#global-discovery-box"
@@ -376,9 +375,9 @@ export default function LandingPage() {
       {/* 2. STUDENT TESTING & FEEDBACK HUB */}
       <section
         id="student-testing-zone"
-        className="bg-surface/60 border-t border-b border-surfaceBorder py-[clamp(3rem,6vw,4rem)] px-[clamp(1rem,4vw,2rem)] relative z-20 scroll-mt-16"
+        className="site-section relative z-20 scroll-mt-16 border-y border-surfaceBorder bg-surface/60"
       >
-        <div className="max-w-5xl mx-auto">
+        <div className="site-container">
           <div className="bg-background border-2 border-primary/30 rounded-[clamp(1rem,3vw,1.5rem)] p-[clamp(1.5rem,4vw,2.5rem)] shadow-lg space-y-[clamp(1.5rem,4vw,2rem)]">
             <div className="border-b border-surfaceBorder pb-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
@@ -434,7 +433,6 @@ export default function LandingPage() {
                   </div>
                   <div className="mt-4 pt-3 border-t border-current/10 flex items-center justify-between text-[clamp(0.7rem,1.5vw,0.75rem)] font-extrabold">
                     <span>Open Page to Test</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </Link>
               ))}
@@ -496,9 +494,9 @@ export default function LandingPage() {
       <section
         id="global-discovery-box"
         aria-labelledby="global-discovery-heading"
-        className="relative z-20 scroll-mt-16 bg-background px-[clamp(1rem,4vw,1.5rem)] py-[clamp(2.5rem,6vw,4rem)]"
+        className="site-section relative z-20 scroll-mt-16 bg-background"
       >
-        <div className="mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-gradient-to-br from-amber-400 via-emerald-400 to-sky-500 p-[2px] shadow-2xl">
+        <div className="site-container overflow-hidden rounded-[28px] bg-gradient-to-br from-amber-400 via-emerald-400 to-sky-500 p-[2px] shadow-2xl">
           <div className="relative isolate overflow-hidden rounded-[26px] bg-[#07141a] px-[clamp(1.25rem,4vw,2.75rem)] py-[clamp(2rem,6vw,3rem)] text-white">
             <div
               aria-hidden="true"
@@ -589,7 +587,6 @@ export default function LandingPage() {
                           {isSelected
                             ? "Currently exploring"
                             : "Reveal the connection"}
-                          <ChevronRight className="h-4 w-4" />
                         </span>
                       </div>
                     </button>
@@ -636,7 +633,6 @@ export default function LandingPage() {
                   className={`mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-[clamp(0.875rem,2vw,0.875rem)] font-extrabold transition-colors sm:w-auto ${selected.button}`}
                 >
                   {selected.cta}
-                  <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
 
@@ -660,7 +656,6 @@ export default function LandingPage() {
                   className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 py-3.5 text-center text-[clamp(0.75rem,1.5vw,0.75rem)] font-extrabold uppercase tracking-wide text-slate-950 transition-colors hover:bg-amber-300 md:w-auto"
                 >
                   Enter Full Ayurveda Global Hub
-                  <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
             </div>
@@ -669,8 +664,8 @@ export default function LandingPage() {
       </section>
 
       {/* 4. BAMS SCHOLAR & 2ND PROF VAULT */}
-      <div className="bg-background py-[clamp(1.5rem,4vw,2.5rem)] px-[clamp(1rem,4vw,1.5rem)] relative z-10">
-        <div className="max-w-6xl mx-auto">
+      <div className="relative z-10 bg-background py-[clamp(2rem,5vw,4rem)]">
+        <div className="site-container">
           <div className="bg-gradient-to-r from-amber-950/40 to-background border border-amber-900/30 rounded-2xl p-[clamp(1.5rem,4vw,3rem)] shadow-lg flex flex-col md:flex-row items-center justify-between gap-[clamp(1.5rem,4vw,2rem)] relative overflow-hidden group hover:border-amber-700/50 transition-colors duration-500 w-full">
             <div className="flex flex-col md:flex-row items-center md:items-start gap-[clamp(1rem,3vw,1.5rem)] relative z-10 w-full md:w-auto text-center md:text-left">
               <div className="w-12 h-12 md:w-16 md:h-16 bg-amber-500/10 rounded-full flex items-center justify-center shrink-0 border border-amber-500/30 shadow-inner">
@@ -696,7 +691,7 @@ export default function LandingPage() {
                 href="/bams-scholar"
                 className="w-full md:w-auto bg-amber-500 hover:bg-amber-400 text-black font-bold py-3.5 px-6 md:px-8 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 shadow-md"
               >
-                Open BAMS Scholar Hub <ArrowRight className="w-5 h-5" />
+                Open BAMS Scholar Hub
               </Link>
               <Link
                 href="/bams-hub"
@@ -711,8 +706,8 @@ export default function LandingPage() {
       </div>
 
       {/* 5. CORE PILLARS GRID */}
-      <div className="bg-surface backdrop-blur-md border-t border-surfaceBorder py-[clamp(3rem,8vw,5rem)] px-[clamp(1rem,4vw,1.5rem)] relative z-10 transition-colors duration-300">
-        <div className="max-w-6xl mx-auto">
+      <div className="site-section relative z-10 border-t border-surfaceBorder bg-surface backdrop-blur-md transition-colors duration-300">
+        <div className="site-container">
           <div className="text-center mb-[clamp(2.5rem,6vw,4rem)]">
             <p className="text-[clamp(0.65rem,1.5vw,0.75rem)] uppercase tracking-widest text-primary font-bold mb-2">
               ATREYA Med • Clinical &amp; Academic Ecosystem
@@ -744,8 +739,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 text-[clamp(0.7rem,1.5vw,0.75rem)] font-bold uppercase tracking-wider text-primary">
-                Open BAMS Scholar Hub{" "}
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                Open BAMS Scholar Hub
               </span>
             </Link>
             <Link
@@ -766,8 +760,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 text-[clamp(0.7rem,1.5vw,0.75rem)] font-bold uppercase tracking-wider text-successText">
-                Explore Clinical Modules{" "}
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                Explore Clinical Modules
               </span>
             </Link>
             <Link
@@ -788,8 +781,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 text-[clamp(0.7rem,1.5vw,0.75rem)] font-bold uppercase tracking-wider text-amber-800 dark:text-warning">
-                Open 3D E-Book Library{" "}
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                Open 3D E-Book Library
               </span>
             </Link>
           </div>
@@ -798,6 +790,53 @@ export default function LandingPage() {
 
       {/* 6. REELS & COMMUNITY SUPPORT */}
       <LandingReels />
+
+      <section
+        className="site-section relative z-10 border-t border-surfaceBorder bg-background"
+        aria-labelledby="support-atreya-heading"
+      >
+        <div className="site-container">
+          <div className="site-panel relative isolate grid overflow-hidden lg:grid-cols-[1fr_auto]">
+            <div className="absolute -left-24 -top-24 -z-10 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
+            <div className="flex flex-col justify-center p-[clamp(1.5rem,5vw,4rem)] text-center lg:text-left">
+              <div className="mb-5 inline-flex w-fit items-center gap-2 self-center rounded-full border border-primary/20 bg-primary/10 px-3 py-2 text-primary lg:self-start">
+                <Heart className="h-4 w-4 fill-current" aria-hidden="true" />
+                <span className="site-eyebrow">Support ATREYA Med</span>
+              </div>
+              <h2
+                id="support-atreya-heading"
+                className="mb-4 font-heading text-[clamp(1.75rem,4vw,3rem)] font-bold leading-tight tracking-[-0.025em] text-foreground"
+              >
+                Help us keep high-quality Ayurveda learning accessible
+              </h2>
+              <p className="max-w-2xl text-base leading-relaxed text-foreground/70 md:text-lg">
+                Your voluntary contribution supports curriculum-mapped notes,
+                interactive study tools, and careful educational content review
+                for BAMS scholars.
+              </p>
+              <p className="mt-5 text-sm font-medium text-foreground/55">
+                Scan with any UPI app. Contributions are optional and do not
+                unlock paid access.
+              </p>
+            </div>
+            <div className="flex min-w-[min(100%,22rem)] flex-col items-center justify-center border-t border-surfaceBorder bg-surface/70 p-[clamp(1.5rem,5vw,3rem)] lg:border-l lg:border-t-0">
+              <div className="rounded-[1.35rem] border border-slate-200 bg-white p-3 shadow-xl shadow-black/10 md:p-4">
+                <Image
+                  src="/QR_1780487966.png"
+                  alt="UPI QR code for a voluntary contribution to ATREYA Med"
+                  width={600}
+                  height={600}
+                  className="h-auto w-[min(68vw,15rem)] rounded-xl"
+                />
+              </div>
+              <div className="mt-4 flex items-center gap-2 text-sm font-bold text-foreground/65">
+                <ShieldCheck className="h-4 w-4 text-successText" aria-hidden="true" />
+                Secure UPI contribution
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
     </div>
   );

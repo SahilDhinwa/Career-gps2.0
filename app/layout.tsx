@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Cinzel, DM_Sans, Noto_Sans_Devanagari, Syne } from "next/font/google";
 import "./globals.css";
 
 import AnalyticsTracker from "../components/AnalyticsTracker";
@@ -10,6 +11,31 @@ import BatcaveBackground from "../components/BatcaveBackground";
 import RenewalNotice from "../components/RenewalNotice";
 
 const siteUrl = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://atreya-med.vercel.app");
+
+const brandFont = Cinzel({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-cinzel",
+  display: "swap",
+});
+
+const headingFont = Syne({
+  subsets: ["latin"],
+  variable: "--font-syne",
+  display: "swap",
+});
+
+const bodyFont = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-dm-sans",
+  display: "swap",
+});
+
+const devanagariFont = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  variable: "--font-devanagari",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
@@ -71,9 +97,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body
-        className="font-body antialiased"
-      >
+      <body className={`${brandFont.variable} ${headingFont.variable} ${bodyFont.variable} ${devanagariFont.variable} font-body antialiased`}>
         <a
           href="#main-content"
           className="sr-only fixed left-4 top-4 z-[100] rounded-lg bg-background px-4 py-3 font-bold text-foreground shadow-xl focus:not-sr-only focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"

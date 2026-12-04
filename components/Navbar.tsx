@@ -99,17 +99,17 @@ export default function Navbar() {
     <nav
       className={`sticky top-0 left-0 w-full z-50 transition-all duration-300 ${
         isLandingPage && !isScrolled && !isMobileMenuOpen
-          ? "bg-transparent border-b-transparent py-4"
-          : "bg-surface/95 backdrop-blur-md border-b border-surfaceBorder shadow-sm py-2 sm:py-2.5"
+          ? "bg-transparent border-b-transparent py-3"
+          : "bg-surface/95 backdrop-blur-xl border-b border-surfaceBorder shadow-sm py-2"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 md:px-6 min-h-[3.5rem] sm:min-h-[4rem] flex items-center justify-between gap-4">
+      <div className="site-container-wide flex min-h-[3.75rem] items-center justify-between gap-4">
         <Logo />
 
         {/* =========================================================
             DESKTOP NAV (Hidden strictly on screens smaller than lg)
             ========================================================= */}
-        <div className="hidden xl:flex items-center gap-5 font-medium text-sm">
+        <div className="hidden min-[1100px]:flex items-center gap-3 font-medium text-sm xl:gap-5">
           <Link href="/e-books" className={getLinkStyle("/e-books")}>
             E-Books
           </Link>
@@ -213,7 +213,7 @@ export default function Navbar() {
           {mounted && theme !== "batman" && (
             <button
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="hidden xl:flex w-9 h-9 rounded-xl bg-surface border border-surfaceBorder items-center justify-center text-foreground/70 hover:text-primary hover:border-primary/40 transition-all shadow-sm shrink-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="hidden min-[1100px]:flex w-10 h-10 rounded-xl bg-surface border border-surfaceBorder items-center justify-center text-foreground/70 hover:text-primary hover:border-primary/40 transition-all shadow-sm shrink-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               aria-label="Toggle Theme"
             >
               {theme === "light" ? (
@@ -245,7 +245,7 @@ export default function Navbar() {
               </div>
             </Link>
           ) : (
-            <div className="hidden xl:flex items-center gap-3 shrink-0">
+            <div className="hidden min-[1100px]:flex items-center gap-2 shrink-0">
               <Link
                 href={`/login?redirect=${encodeURIComponent(pathname)}`}
                 className={`text-sm font-bold transition-colors px-3 py-2 rounded-lg ${
@@ -268,7 +268,7 @@ export default function Navbar() {
           {/* Mobile Clean Framed Menu Button (Visible < lg) */}
           <button
             ref={menuButtonRef}
-            className="xl:hidden w-11 h-11 rounded-xl bg-surface border border-surfaceBorder flex items-center justify-center text-foreground/80 hover:text-primary hover:border-primary/40 transition-all shadow-sm cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="min-[1100px]:hidden w-11 h-11 rounded-xl bg-surface border border-surfaceBorder flex items-center justify-center text-foreground/80 hover:text-primary hover:border-primary/40 transition-all shadow-sm cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={isMobileMenuOpen}
@@ -288,7 +288,7 @@ export default function Navbar() {
           ========================================================= */}
       {isMobileMenuOpen && <div
         id="mobile-navigation"
-        className="xl:hidden absolute top-full left-0 w-full max-h-[85vh] bg-surface border-b border-t border-surfaceBorder shadow-2xl overflow-y-auto"
+        className="min-[1100px]:hidden absolute top-full left-0 w-full max-h-[85vh] bg-surface border-b border-t border-surfaceBorder shadow-2xl overflow-y-auto"
       >
         <div className="flex flex-col px-6 py-6 space-y-2 font-medium text-base">
           <Link
@@ -393,6 +393,12 @@ export default function Navbar() {
               <p className="text-[10px] font-bold uppercase tracking-widest text-foreground/50 mb-1">
                 Account
               </p>
+              <Link
+                href="/pricing"
+                className="w-full py-3.5 rounded-xl border border-amber-500/35 bg-amber-500/10 text-center font-bold text-sm text-amber-900 dark:text-amber-200 hover:bg-amber-500/15 flex items-center justify-center gap-2"
+              >
+                <Sparkles className="w-4 h-4" /> Upgrade to Pro
+              </Link>
               <Link
                 href={`/login?redirect=${encodeURIComponent(pathname)}`}
                 className="w-full py-3.5 rounded-xl border border-surfaceBorder bg-surface text-center font-bold text-sm hover:bg-surfaceBorder/30 flex items-center justify-center gap-2 shadow-sm"
