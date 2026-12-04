@@ -18,7 +18,6 @@ import {
   Stethoscope,
   LogIn,
   UserPlus,
-  Crown,
 } from "lucide-react";
 import Logo from "./Logo";
 import CinematicIntro from "./CinematicIntro";
@@ -95,7 +94,7 @@ export default function Navbar() {
         {/* =========================================================
             DESKTOP NAV (Hidden strictly on screens smaller than lg)
             ========================================================= */}
-        <div className="hidden lg:flex items-center gap-4 xl:gap-5 font-medium text-[13px] xl:text-sm">
+        <div className="hidden lg:flex items-center gap-4 xl:gap-6 font-medium text-[13px] xl:text-sm">
           <Link href="/e-books" className={getLinkStyle("/e-books")}>
             E-Books
           </Link>
@@ -150,15 +149,6 @@ export default function Navbar() {
             }`}
           >
             <Stethoscope className="w-3.5 h-3.5" /> BAMS Hub
-          </Link>
-
-          <Link
-            href="/pricing"
-            className={`inline-flex items-center gap-1.5 font-bold ${getLinkStyle(
-              "/pricing"
-            )}`}
-          >
-            <Crown className="w-3.5 h-3.5 text-amber-500" /> Pricing
           </Link>
 
           {mounted && (
@@ -229,10 +219,10 @@ export default function Navbar() {
                 <div className="w-full h-full rounded-[10px] bg-surface flex items-center justify-center border border-background overflow-hidden">
                   {userData?.photoURL || user.photoURL ? (
                     <img
-                      src={userData?.photoURL || user.photoURL || undefined}
-                      alt="Profile"
-                      className="w-full h-full object-cover"
-                    />
+  src={userData?.photoURL || user.photoURL || undefined}
+  alt="Profile"
+  className="w-full h-full object-cover"
+/>
                   ) : (
                     <UserIcon className="w-4 h-4 text-foreground/70" />
                   )}
@@ -322,12 +312,6 @@ export default function Navbar() {
             className="flex items-center gap-2.5 py-3 font-bold text-amber-700 dark:text-amber-400"
           >
             <Sparkles className="w-5 h-5" /> BAMS 2nd Prof Command Center
-          </Link>
-          <Link
-            href="/pricing"
-            className="flex items-center gap-2.5 py-3 font-bold text-amber-600 dark:text-amber-400"
-          >
-            <Crown className="w-5 h-5" /> Plans &amp; Pricing (Scholar Pro)
           </Link>
 
           {/* Mobile Preferences Section */}
