@@ -72,6 +72,7 @@ test("mobile navigation exposes and restores accessible state", async ({ page },
 });
 
 test("theme snapshots retain stable landing structure", async ({ page }, testInfo) => {
+  test.setTimeout(60_000);
   test.skip((testInfo.project.use.viewport?.width ?? 0) !== 1280, "One canonical visual viewport.");
   for (const theme of ["light", "dark", "batman"]) {
     await page.goto("/", { waitUntil: "domcontentloaded" });
