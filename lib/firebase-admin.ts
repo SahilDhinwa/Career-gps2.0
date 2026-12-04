@@ -60,6 +60,8 @@ export function getAdminDb(): Firestore {
 }
 
 export function getAdminBucket() {
-  const bucketName = requireServerEnv("FIREBASE_STORAGE_BUCKET");
+  const bucketName =
+    process.env.FIREBASE_STORAGE_BUCKET?.trim() ||
+    requireServerEnv("NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET");
   return getStorage(getAdminApp()).bucket(bucketName);
 }
