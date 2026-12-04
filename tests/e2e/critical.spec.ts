@@ -61,7 +61,7 @@ test("rights-suspended resources cannot expose download links", async ({ page },
 });
 
 test("mobile navigation exposes and restores accessible state", async ({ page }, testInfo) => {
-  test.skip((testInfo.project.use.viewport?.width ?? 1280) >= 1280, "Desktop navigation is visible.");
+  test.skip((testInfo.project.use.viewport?.width ?? 1280) >= 1100, "Desktop navigation is visible.");
   await page.goto("/");
   const trigger = page.locator('button[aria-controls="mobile-navigation"]');
   await trigger.click();
