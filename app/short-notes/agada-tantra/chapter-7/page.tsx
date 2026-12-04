@@ -96,7 +96,7 @@ export default function AgadaTantraChapter7() {
             <NText bold className="italic block mb-1 opacity-80 text-sm md:text-base">(Semecarpus anacardium)</NText>
             <ul className="list-disc list-inside space-y-2 mt-2">
               <li>इसके फल के रस (Tarry oil) के त्वचा पर लगने से भयंकर छाले (Blisters), सूजन और असहनीय जलन होती है।</li>
-              <li><NText bold>चिकित्सा (Treatment):</NText> विष को शांत करने के लिए त्वचा पर नारियल का तेल (Coconut oil), तिल का तेल (Sesame oil), या इमली के पत्तों का रस लगाना चाहिए।</li>
+              <li><NText bold>शास्त्रीय/घरेलू वर्णन:</NText> तेल या इमली-पत्ती जैसे उपायों के बजाय आधुनिक first aid में दूषित कपड़े हटाकर त्वचा को साबुन और बहते पानी से अच्छी तरह धोएं; आंख, बड़े क्षेत्र, छाले या systemic symptoms होने पर तत्काल चिकित्सा लें।</li>
             </ul>
           </NCard>
           
@@ -188,11 +188,11 @@ export default function AgadaTantraChapter7() {
           </div>
           <div className="p-3 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5">
             <NAccent bold className="block mb-1">Topical Therapy:</NAccent>
-            <p>Apply Topical Corticosteroids (e.g., Hydrocortisone cream or Betamethasone) to reduce inflammation, redness, and swelling.</p>
+            <p>A clinician may recommend an appropriate-potency topical corticosteroid based on the body site, severity, age and diagnosis; potent steroids should not be self-applied to the face, skin folds or children.</p>
           </div>
           <div className="p-3 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5">
             <NAccent bold className="block mb-1">Systemic Therapy:</NAccent>
-            <p>Oral Antihistamines (e.g., Cetirizine or Levocetirizine) are prescribed to control severe itching (Pruritus).</p>
+            <p>Oral antihistamines may help itch or sleep in selected patients but do not treat the underlying delayed contact-allergy mechanism. Use them according to clinician/pharmacist advice.</p>
           </div>
           <div className="p-3 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5">
             <NAccent bold className="block mb-1">Soothing Agents:</NAccent>
@@ -224,7 +224,7 @@ export default function AgadaTantraChapter7() {
               
               <li><NText bold>वस्त्र (Clothes) / पादुका (Footwear) / आभरण (Jewelry) विष:</NText> कपड़ों, जूतों या गहनों पर विष का लेप लगा देना। <br/><NText bold>लक्षण:</NText> शरीर के जिस हिस्से पर वे पहने जाते हैं, वहां की त्वचा जल जाती है (Contact Dermatitis), सूजन आती है और घाव (Ulcers) बन जाते हैं।</li>
               
-              <li><NText bold>चिकित्सा (Management):</NText> तुरंत उन कपड़ों या गहनों को उतार कर फेंक दें। त्वचा को शीतल औषधियों (पंचवल्कल) के काढ़े से धोएं और चंदन या दशांग लेप लगाएं।</li>
+              <li><NText bold>आधुनिक safety correction:</NText> दूषित कपड़े/गहने सावधानी से हटाएं, उन्हें अलग bag में रखें और त्वचा को साबुन व बहते पानी से धोएं। अज्ञात लेप न लगाएं; blistering, आंख/चेहरे का exposure, सांस की समस्या या फैलते rash में emergency care लें।</li>
             </ul>
           </div>
 

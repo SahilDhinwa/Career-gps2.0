@@ -195,6 +195,7 @@ export default function AgadaTantraChapter3() {
         <NText className="pl-3 md:pl-10 mb-4 block text-lg md:text-xl font-bold">
           विरुद्ध आहार से उत्पन्न रोगों को ठीक करने के लिए आयुर्वेद में तीन मुख्य चिकित्सा सूत्र बताए गए हैं:
         </NText>
+        <NText className="pl-3 md:pl-10 mb-4 block text-sm md:text-base">यह शास्त्रीय पाठ्यक्रम-वर्णन है, poisoning first aid नहीं। घर पर वमन/विरेचन न कराएं और acute illness या suspected poisoning में clinician/poison-centre से सलाह लें।</NText>
 
         <div className="space-y-6 pl-3 md:pl-10 text-base md:text-xl text-[var(--theme-text)]">
           <div className="p-4 border-l-4 border-[var(--theme-border)] bg-[var(--theme-border)]/5">

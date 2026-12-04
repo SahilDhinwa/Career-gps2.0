@@ -88,13 +88,13 @@ export default function AgadaTantraChapter16() {
               <NText className="block mt-2">The primary and supreme duty of the doctor is to provide immediate medical care and <NAccent bold>save the patient&apos;s life</NAccent>.</NText>
             </NCard>
             <NCard title="2. Register as MLC">
-              <NText className="block mt-2">The doctor must immediately register the case as a Medico-Legal Case (MLC).</NText>
+              <NText className="block mt-2">Document and register a medico-legal case when poisoning is suspected to be intentional, criminal, occupational, unexplained or otherwise reportable under current law and local protocol; life-saving care must not wait.</NText>
             </NCard>
             <NCard title="3. Inform the Police">
-              <NText className="block mt-2">Under <NAccent bold>Section 39 of the CrPC</NAccent>, it is legally mandatory for the doctor to inform the nearest police station immediately, whether it is a homicidal or suicidal case.</NText>
+              <NText className="block mt-2">The CrPC has been replaced by the <NAccent bold>BNSS, in force from 1 July 2024</NAccent>. Notify police or the appropriate authority for suspected offences and other legally reportable cases under current law, state rules and institutional protocol; do not delay emergency treatment.</NText>
             </NCard>
             <NCard title="4. Preservation of Evidence">
-              <NText className="block mt-2">The doctor must preserve the stomach washings (gastric lavage), vomitus, blood, urine, and contaminated clothes in sealed glass jars and send them to the <NAccent bold>Forensic Science Laboratory (FSL)</NAccent>.</NText>
+              <NText className="block mt-2">When medico-legally indicated, collect relevant clinical specimens and contaminated articles using agent-appropriate containers, labels, seals, documentation and chain of custody. Do not perform gastric lavage solely to obtain evidence.</NText>
             </NCard>
           </div>
         </div>
@@ -137,7 +137,7 @@ export default function AgadaTantraChapter16() {
               <NText className="block mt-2 text-sm md:text-base">When a patient voluntarily visits a doctor&apos;s clinic and sits for a routine physical examination. (निहित सहमति)</NText>
             </NCard>
             <NCard title="Expressed Consent">
-              <NText className="block mt-2 text-sm md:text-base">Can be oral or written. <NAccent bold>Written consent</NAccent> is legally mandatory before any surgery or anesthesia. (व्यक्त सहमति)</NText>
+              <NText className="block mt-2 text-sm md:text-base">Can be oral or written. Documented, procedure-specific informed consent is the standard for surgery, anaesthesia and other material-risk interventions, subject to emergency and other lawful exceptions. (व्यक्त सहमति)</NText>
             </NCard>
             <NCard title="Informed Consent">
               <NText className="block mt-2 text-sm md:text-base">Obtaining consent only after fully explaining the nature of the disease, surgical risks, benefits, and alternative options. (सूचित सहमति)</NText>

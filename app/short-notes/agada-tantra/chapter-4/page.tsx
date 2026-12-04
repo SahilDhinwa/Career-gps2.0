@@ -105,6 +105,7 @@ export default function AgadaTantraChapter4() {
           </HandwrittenBox>
         </div>
         <NText className="pl-3 md:pl-10 mb-4 block" bold>परीक्षा में गरविष की परिभाषा और चिकित्सा विशेष रूप से पूछी जाती है।</NText>
+        <NText className="pl-3 md:pl-10 mb-4 block text-sm md:text-base">नीचे दिए उपाय शास्त्रीय/ऐतिहासिक पाठ्यक्रम का वर्णन हैं, आधुनिक poisoning first aid नहीं। घर पर उल्टी न करवाएं और copper powder, भस्म या अन्य पदार्थ न खिलाएं; poison-centre/emergency advice लें।</NText>
         
         <div className="space-y-4 pl-3 md:pl-10 text-base md:text-xl">
           <div className="p-4 border-l-4 border-[var(--theme-border)] bg-[var(--theme-border)]/5">
@@ -150,6 +151,7 @@ export default function AgadaTantraChapter4() {
           <HandwrittenBox>1. परिभाषा एवं व्युत्पत्ति</HandwrittenBox>
         </div>
         <div className="space-y-4 pl-3 md:pl-10 text-base md:text-xl text-[var(--theme-text)]">
+          <NText className="block text-sm md:text-base">यह शास्त्रीय पाठ्यक्रम-वर्णन है। वमन, विरेचन या स्वेदन को suspected poisoning की self-treatment के रूप में न करें; आधुनिक toxicology advice लें।</NText>
           <p><NAccent bold>दूषीविष:</NAccent> जो विष शरीर की धातुओं को धीरे-धीरे दूषित करता रहे, उसे दूषीविष कहते हैं। <br/><span className="italic opacity-80 text-sm md:text-base">(श्लोक: &quot;दूषितं देश काल अन्न दिवास्वप्नैरभीक्ष्णशः। यस्माद् दूषयते धातून् तस्माद् दूषीविषं स्मृतम्॥&quot;)</span></p>
           <div className="p-4 border-2 border-[var(--theme-border)] rounded-sm bg-white/20 dark:bg-black/10">
             <NAccent bold className="block mb-1">Ayurvedic Concept:</NAccent>

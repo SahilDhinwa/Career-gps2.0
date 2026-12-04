@@ -153,15 +153,14 @@ export default function AgadaTantraChapter20() {
         {/* Learning Hack - Drowning */}
         <div className="p-3 mb-4 border border-dashed border-[var(--theme-accent)] text-sm md:text-base bg-[var(--theme-accent)]/10 text-center rounded-sm">
           <NText bold className="text-lg">💡 Learning Hack: Freshwater vs Saltwater</NText><br/>
-          <NText bold>Freshwater (Hypotonic):</NText> Absorbed into blood → Hemodilution → Hyperkalemia → <NAccent bold>Ventricular Fibrillation</NAccent> (Death in 4-5 mins). Lungs are ballooned (Emphysema Aquosum).<br/><br/>
-          <NText bold>Saltwater (Hypertonic):</NText> Draws fluid into lungs → Hemoconcentration → <NAccent bold>Massive Pulmonary Edema</NAccent> (Death in 8-12 mins). Lungs are heavy/purplish (Edema Aquosum).
+          <NText bold>Historical theory:</NText> Older texts contrasted freshwater haemodilution with saltwater haemoconcentration. In real drowning, hypoxaemia is the central problem and this distinction does not guide resuscitation; fixed &quot;time to death&quot; claims are unreliable.
         </div>
 
         <div className="p-4 border-2 border-[var(--theme-border)] rounded-sm bg-white/20 dark:bg-black/10">
           <NAccent bold className="block mb-3 text-xl">Post-Mortem Findings:</NAccent>
           <ul className="list-[circle] list-inside space-y-2 mb-4 text-sm md:text-base">
-            <li><NText bold>Froth:</NText> Copious, fine, white, leathery froth at mouth/nose. <NAccent bold>Classic antemortem sign</NAccent>.</li>
-            <li><NText bold>Cadaveric Spasm:</NText> Firmly grasping weeds/mud in hands (definitive sign victim was alive &amp; struggling).</li>
+            <li><NText bold>Froth:</NText> Fine persistent froth at the mouth/nose may support drowning but is neither constant nor specific.</li>
+            <li><NText bold>Material grasped in the hands:</NText> Weeds or mud may support activity in the water when interpreted with the scene, but it is not definitive proof by itself.</li>
             <li><NText bold>Skin Changes:</NText> <span className="italic">Cutis Anserina</span> (Goosebumps) and <span className="italic">Washerwoman&apos;s hands/feet</span> (sodden, wrinkled).</li>
             <li><NText bold>Paltauf&apos;s Hemorrhages:</NText> Pale, bluish-red subpleural petechial hemorrhages (from tearing of alveolar walls).</li>
           </ul>
@@ -169,8 +168,8 @@ export default function AgadaTantraChapter20() {
 
         <NCard title="Key Medicolegal Tests for Drowning">
           <ul className="list-disc list-inside mt-2 space-y-2 text-sm md:text-base">
-            <li><NText bold>Diatom Test:</NText> Diatoms are microscopic silica-walled algae. Finding identical diatoms in deep tissues (especially <NAccent bold>intact bone marrow</NAccent>) and the water sample is primary confirmatory proof of antemortem drowning.</li>
-            <li><NText bold>Gettler&apos;s Test:</NText> Measures chloride difference between right/left heart chambers. (FW = Lower in left; SW = Higher in left).</li>
+            <li><NText bold>Diatom analysis:</NText> Matching diatoms in appropriately collected internal tissue and the suspected water can be supportive, but contamination and environmental/background diatoms limit specificity. It must not be treated as a stand-alone confirmatory test.</li>
+            <li><NText bold>Gettler&apos;s test:</NText> The historical right-versus-left heart chloride test is unreliable and is not recommended as a definitive modern diagnostic test.</li>
           </ul>
         </NCard>
 

@@ -68,7 +68,7 @@ export default function AgadaTantraChapter10() {
         <div className="space-y-4 pl-3 md:pl-10 text-base md:text-xl text-[var(--theme-text)]">
           <ul className="list-disc list-inside space-y-2">
             <li><NText bold>Active Forms:</NText> Elemental (liquid metal), Inorganic salts (Mercuric chloride - highly corrosive), and Organic (Methylmercury - highly neurotoxic).</li>
-            <li><NText bold>Fatal Dose &amp; Period:</NText> Mercuric Chloride (1-2 grams). Fatal in 3-5 days.</li>
+            <li><NText bold>Toxicity:</NText> Risk depends strongly on the mercury species, route, dose and duration. There is no dependable single fatal dose or period; suspected significant exposure requires specialist assessment.</li>
           </ul>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
@@ -96,8 +96,9 @@ export default function AgadaTantraChapter10() {
             <div className="p-4 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5">
               <NAccent bold className="block mb-1 text-lg">Management &amp; Antidote:</NAccent>
               <ul className="space-y-2 list-disc list-inside">
-                <li><NText bold>Specific Antidote:</NText> <NAccent bold>BAL (British Anti-Lewisite / Dimercaprol)</NAccent> for acute. D-Penicillamine orally for chronic.</li>
-                <li><NText bold>Gastric Lavage:</NText> Wash the stomach with egg white (Albumen) or Activated Charcoal. <span className="italic opacity-80">(The protein in egg white binds with mercury to form insoluble mercury albuminate).</span></li>
+                <li><NText bold>Immediate care:</NText> Remove the exposure and obtain emergency/poison-centre advice. Airway, circulation, renal function and the corrosive injury from inorganic salts require urgent hospital assessment.</li>
+                <li><NText bold>Chelation:</NText> The agent depends on whether exposure is elemental, inorganic or organic mercury and on symptoms and measured levels. Succimer, DMPS or dimercaprol may be considered by a medical toxicologist; dimercaprol can worsen distribution of organic mercury and is not a universal mercury antidote.</li>
+                <li><NText bold>Decontamination:</NText> Do not induce vomiting or give egg white as an antidote. Activated charcoal and gastric procedures are not routine and require agent-specific specialist advice with airway protection.</li>
               </ul>
             </div>
 
@@ -159,7 +160,7 @@ export default function AgadaTantraChapter10() {
         <div className="space-y-4 pl-3 md:pl-10 text-base md:text-xl text-[var(--theme-text)]">
           <ul className="list-disc list-inside space-y-2">
             <li><NText bold>Chemical Forms:</NText> Arsenous oxide (As2O3) is the most common form, known as White Arsenic. It is tasteless, odorless, and highly toxic.</li>
-            <li><NText bold>Fatal Dose &amp; Period:</NText> 100 to 200 mg (0.1 - 0.2 grams) of Arsenous oxide. Fatal period is 12 to 48 hours.</li>
+            <li><NText bold>Toxicity:</NText> Severity depends on arsenic species, route, dose and timing. No fixed amount or period reliably predicts death; suspected acute exposure is a medical emergency.</li>
             <li><NText bold>Mechanism:</NText> Inhibits vital cellular enzymes by binding to their sulfhydryl (-SH) groups, halting cellular respiration.</li>
           </ul>
 
@@ -186,9 +187,9 @@ export default function AgadaTantraChapter10() {
             <div className="p-4 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5">
               <NAccent bold className="block mb-1 text-lg">Management &amp; Antidote:</NAccent>
               <ul className="space-y-2 list-disc list-inside">
-                <li><NText bold>Specific Antidote:</NText> <NAccent bold>BAL (Dimercaprol)</NAccent> given intramuscularly. Another effective oral antidote is DMSA (Succimer) or Unithiol.</li>
-                <li><NText bold>Chemical Antidote:</NText> Freshly prepared Hydrated Ferric Oxide is given orally to convert soluble arsenic into insoluble ferric arsenate.</li>
-                <li><NText bold>Symptomatic:</NText> Vigorous Intravenous (IV) fluid replacement to correct severe dehydration and shock.</li>
+                <li><NText bold>Immediate care:</NText> Acute arsenic poisoning requires urgent supportive care, careful fluid/electrolyte replacement, cardiac monitoring and management of organ failure in a hospital.</li>
+                <li><NText bold>Chelation:</NText> Dimercaprol, succimer or DMPS may be used depending on the exposure and clinical state, but the decision and dosing must be made by an experienced medical toxicologist or poison centre.</li>
+                <li><NText bold>Not current first aid:</NText> Do not induce vomiting or give hydrated ferric oxide as a home &quot;chemical antidote.&quot;</li>
               </ul>
             </div>
             <div className="p-4 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5">
@@ -236,7 +237,7 @@ export default function AgadaTantraChapter10() {
             <HandwrittenBox>Part B: Modern Perspective</HandwrittenBox>
           </div>
           <div className="space-y-4 pl-3 md:pl-6 text-base md:text-xl text-[var(--theme-text)]">
-            <NText className="block mb-2"><NText bold>Overview:</NText> Acute lead poisoning is rare. Chronic lead poisoning (known as <NAccent bold>Plumbism or Saturnism</NAccent>) is a very common occupational and environmental hazard. Fatal Dose: 20g Lead acetate.</NText>
+            <NText className="block mb-2"><NText bold>Overview:</NText> Lead toxicity (plumbism) is usually caused by repeated environmental or occupational exposure, although severe acute poisoning can occur. No blood lead level is considered safe in children, and a fixed oral &quot;fatal dose&quot; is not clinically reliable.</NText>
             
             <NCard title="Clinical Features of Plumbism">
               <ul className="space-y-2 list-[circle] list-inside mt-2 text-sm md:text-base">
@@ -250,7 +251,7 @@ export default function AgadaTantraChapter10() {
             
             <div className="p-4 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5">
               <NAccent bold className="block mb-1">Modern Management:</NAccent>
-              <NText><NText bold>Specific Antidote:</NText> <NAccent bold>Ca-EDTA</NAccent> (Calcium Disodium Edetate) given via slow IV infusion is the drug of choice. D-Penicillamine can be used as an oral chelating agent.</NText>
+              <NText><NText bold>Evidence-based management:</NText> Confirm exposure with a venous blood lead level and remove the source. Chelation is reserved for severe symptoms or markedly elevated levels and must be directed by a medical toxicologist; options include succimer or calcium disodium EDTA, with dimercaprol plus EDTA for selected severe encephalopathy. There is no single universal &quot;drug of choice.&quot;</NText>
             </div>
           </div>
         </div>
@@ -293,7 +294,7 @@ export default function AgadaTantraChapter10() {
             <HandwrittenBox>Part B: Modern Perspective</HandwrittenBox>
           </div>
           <div className="space-y-4 pl-3 md:pl-6 text-base md:text-xl text-[var(--theme-text)]">
-            <NText className="block mb-2">Copper Sulphate (Blue vitriol / नीला थोथा) is the most common toxic form. Fatal Dose: 15 to 30 grams.</NText>
+            <NText className="block mb-2">Copper sulphate (blue vitriol / नीला थोथा) can cause corrosive gastrointestinal injury, haemolysis, liver injury and kidney failure. Toxicity varies with formulation and exposure, so a fixed fatal dose is not clinically reliable.</NText>
             
             <NCard title="Clinical Features">
               <ul className="space-y-2 list-[circle] list-inside mt-2">
@@ -305,7 +306,7 @@ export default function AgadaTantraChapter10() {
             
             <div className="p-4 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5">
               <NAccent bold className="block mb-1">Management &amp; Antidote:</NAccent>
-              <NText><NText bold>Specific Antidote:</NText> D-Penicillamine (Oral). Wash the stomach with Potassium Ferrocyanide (acts as a chemical antidote).</NText>
+              <NText><NText bold>Evidence-based management:</NText> Acute copper-salt ingestion needs urgent supportive hospital care. Specialist-directed chelation with penicillamine or dimercaprol may be used when significant toxicity is present; renal replacement therapy may be considered in severe cases. Do not induce vomiting or use potassium-ferrocyanide stomach wash as home/first-aid treatment.</NText>
             </div>
           </div>
         </div>

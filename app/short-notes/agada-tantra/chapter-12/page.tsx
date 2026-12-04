@@ -138,7 +138,7 @@ export default function AgadaTantraChapter12() {
         </div>
         
         <div className="space-y-6 pl-3 md:pl-10 text-base md:text-xl text-[var(--theme-text)]">
-          <p className="font-bold italic">This is the most critical part for the exam.</p>
+          <p className="font-bold italic">This is critical emergency-safety content as well as an exam topic.</p>
 
           <div className="p-4 border-2 border-dashed border-[var(--theme-accent)] bg-[var(--theme-accent)]/5 rounded-sm">
             <NAccent bold className="block mb-3 text-2xl text-center">STRICTLY CONTRAINDICATED (क्या बिल्कुल नहीं करना है):</NAccent>
@@ -149,18 +149,17 @@ export default function AgadaTantraChapter12() {
               </li>
               <li>
                 <NText bold className="block text-lg">2. NO Gastric Lavage (Stomach Wash):</NText> 
-                पेट की सफाई (ट्यूब डालना) सख्त मना है। The walls of the esophagus and stomach become extremely thin and necrotic (सड़ जाना). Inserting a Ryle&apos;s tube can instantly <NAccent bold>puncture/perforate</NAccent> (छेद करना) the stomach, causing immediate death.
+                Routine stomach wash and blind tube insertion are contraindicated because they can worsen injury or cause perforation and aspiration.
               </li>
             </ul>
           </div>
 
           <div className="p-4 border-l-4 border-[var(--theme-border)] bg-[var(--theme-border)]/5">
-            <NText bold className="block mb-2 text-xl">Treatment Protocol:</NText>
+            <NText bold className="block mb-2 text-xl">Immediate Management:</NText>
             <ul className="space-y-2 list-disc list-inside">
-              <li><NText bold>Dilution:</NText> Give plenty of water or cold milk to dilute the poison.</li>
-              <li><NText bold>Demulcents (शांतिदायक पदार्थ):</NText> Give egg white (Albumen), olive oil, or melted butter to soothe and protect the stomach lining.</li>
-              <li><NText bold>Analgesics:</NText> Administer strong painkillers like Morphine IV to manage excruciating pain and prevent neurogenic shock.</li>
-              <li><NText bold>IV Fluids:</NText> Administer normal saline to manage shock and dehydration.</li>
+              <li><NText bold>Emergency referral:</NText> Rinse the mouth, remove contaminated clothing and contact emergency services/poison information immediately. Do not neutralize the chemical.</li>
+              <li><NText bold>Nothing by mouth without advice:</NText> Do not force large volumes of water, milk, egg white, oil or butter. Oral dilution depends on the exact agent, amount, symptoms and poison-centre guidance.</li>
+              <li><NText bold>Hospital care:</NText> Clinicians assess and protect the airway, treat shock and pain, and obtain urgent toxicology/gastroenterology input. Endoscopy timing is individualized.</li>
             </ul>
           </div>
         </div>
@@ -192,7 +191,7 @@ export default function AgadaTantraChapter12() {
               <ul className="space-y-2 mt-2 text-sm md:text-base">
                 <li>Has a local anesthetic effect, so the patient feels surprisingly less pain initially.</li>
                 <li>Turns the urine dark green or black <NAccent bold>(Carboluria)</NAccent>.</li>
-                <li><NText bold className="italic">Note:</NText> Gastric lavage CAN be done cautiously here, as it doesn&apos;t severely perforate the stomach like mineral acids.</li>
+                <li><NText bold className="italic">Safety:</NText> Phenol can cause rapid systemic toxicity. Do not induce vomiting or attempt gastric lavage outside a specialist toxicology setting; remove external contamination with appropriate PPE and seek emergency care.</li>
               </ul>
             </NCard>
           </div>
@@ -202,7 +201,7 @@ export default function AgadaTantraChapter12() {
             <NAccent bold className="block mb-2 text-xl">Vitriolage (विट्रियोलेज़ / Acid Attack) - Important for Exam:</NAccent>
             <ul className="space-y-2 list-disc list-inside">
               <li><NText bold>Definition:</NText> किसी व्यक्ति पर बदले या नफरत की भावना से जानबूझकर तेज़ाब (मुख्य रूप से Sulphuric acid / Oil of Vitriol) फेंकना &apos;विट्रियोलेज़&apos; कहलाता है।</li>
-              <li><NText bold>Medico-Legal:</NText> यह एक गंभीर अपराध है जो IPC की धारा 326A और 326B के अंतर्गत आता है।</li>
+              <li><NText bold>Medico-Legal:</NText> भारत में 1 July 2024 से acid attack और attempt मुख्यतः Bharatiya Nyaya Sanhita, 2023 की धारा 124(1) और 124(2) के अंतर्गत हैं; पुराने IPC में इनके समकक्ष 326A और 326B थे।</li>
             </ul>
           </div>
         </div>

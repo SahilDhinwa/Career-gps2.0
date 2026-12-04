@@ -25,6 +25,7 @@ export default function AgadaTantraChapter2() {
         <NText className="pl-3 md:pl-10 mb-4 md:mb-6 leading-relaxed border-b-2 border-dashed border-[var(--theme-border)] pb-3 md:pb-4 block" bold>
           आयुर्वेद में विष चिकित्सा का मुख्य उद्देश्य विष को फैलने से रोकना, बाहर निकालना और प्रभाव नष्ट करना है। <br/>
           <NAccent className="italic text-sm md:text-lg block mt-1">* 10-marks के प्रश्न के लिए ये 24 उपक्रम (Treatment Modalities) सबसे महत्वपूर्ण हैं:</NAccent>
+          <span className="mt-2 block text-sm font-normal">इन उपायों का वर्णन शास्त्रीय/ऐतिहासिक पाठ्यक्रम के रूप में है। Tourniquet, incision, suction, cauterization और induced vomiting आधुनिक प्राथमिक उपचार नहीं हैं और इन्हें प्रयोग नहीं करना चाहिए।</span>
         </NText>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2 md:gap-x-6 md:gap-y-3 pl-3 md:pl-10 text-base md:text-xl text-[var(--theme-text)]">
@@ -64,29 +65,29 @@ export default function AgadaTantraChapter2() {
         </div>
         
         <NText className="pl-3 md:pl-10 mb-4 md:mb-6 block" bold>
-          Structure the modern clinical management into these five fundamental steps:
+          Poisoning is a medical emergency. Contact emergency services or a poison information centre and use an agent-specific protocol; the following is an overview for trained clinical care:
         </NText>
 
         <div className="space-y-4 md:space-y-6 pl-1 md:pl-8 text-base md:text-xl">
           
           <NCard title="Step 1: Immediate Resuscitation (ABCD)">
             <ul className="space-y-1 md:space-y-2 mt-2 md:mt-3 text-[var(--theme-text)]">
-              <li><NText bold>Airway:</NText> Ensure airway is clear of secretions/vomit.</li>
-              <li><NText bold>Breathing:</NText> Provide artificial ventilation or oxygen.</li>
-              <li><NText bold>Circulation:</NText> Maintain BP/pulse via IV fluids (NS or RL).</li>
-              <li><NText bold>Depression of CNS:</NText> Treat convulsions/coma immediately.</li>
+              <li><NText bold>Airway and Breathing:</NText> Assess and protect the airway; give oxygen or assisted ventilation when clinically indicated.</li>
+              <li><NText bold>Circulation:</NText> Monitor pulse, blood pressure and ECG; use IV fluids or vasopressors only according to the patient&apos;s condition.</li>
+              <li><NText bold>Disability:</NText> Check glucose and consciousness; treat seizures promptly with an evidence-based protocol.</li>
+              <li><NText bold>Exposure:</NText> Identify the substance, dose, route and time without delaying resuscitation; protect rescuers from secondary contamination.</li>
             </ul>
           </NCard>
 
           <NCard title="Step 2: Removal of Unabsorbed Poison (Decontamination)">
             <ul className="space-y-2 md:space-y-3 mt-2 md:mt-3 text-[var(--theme-text)]">
-              <li><NText bold className="underline decoration-[var(--theme-border)] opacity-80">Inhaled:</NText> Remove patient to fresh air immediately.</li>
-              <li><NText bold className="underline decoration-[var(--theme-border)] opacity-80">Contact:</NText> Wash skin/eyes with running water for 15-20 mins.</li>
+              <li><NText bold className="underline decoration-[var(--theme-border)] opacity-80">Inhaled:</NText> Move to fresh air only when the scene is safe; rescuers should not enter a contaminated area without suitable protection.</li>
+              <li><NText bold className="underline decoration-[var(--theme-border)] opacity-80">Skin/Eyes:</NText> Remove contaminated clothing and irrigate exposed skin or eyes with plenty of water; obtain agent-specific advice.</li>
               <li>
                 <NText bold className="underline decoration-[var(--theme-border)] opacity-80 block mb-1">Ingested:</NText>
                 <ul className="pl-4 md:pl-6 list-disc marker:text-[var(--theme-accent)] space-y-1">
-                  <li><span className="font-bold">Emesis:</span> Induce vomiting (Mustard powder). <NAccent className="italic">Contraindicated in:</NAccent> Corrosives (acids), petroleum, comatose patients.</li>
-                  <li><span className="font-bold">Gastric Lavage:</span> Stomach wash via Ryle&apos;s tube (most effective within 2-3 hrs of ingestion).</li>
+                  <li><span className="font-bold">Do not induce vomiting:</span> Mustard, salt water and other home emetics are unsafe and are not recommended.</li>
+                  <li><span className="font-bold">Gastric lavage:</span> Not routine. It is rarely considered for a potentially life-threatening ingestion, usually within about one hour, by experienced clinicians with airway protection.</li>
                 </ul>
               </li>
             </ul>
@@ -94,14 +95,14 @@ export default function AgadaTantraChapter2() {
 
           <NCard title="Step 3: Administration of Antidotes">
             <ul className="space-y-2 md:space-y-3 mt-2 md:mt-3 text-[var(--theme-text)]">
-              <li><NText bold className="underline decoration-[var(--theme-border)] opacity-80">Mechanical/Physical:</NText> Universal antidote <NAccent>Activated Charcoal</NAccent> (50-100g) lines stomach & binds toxins.</li>
-              <li><NText bold className="underline decoration-[var(--theme-border)] opacity-80">Chemical:</NText> Neutralizes poison (e.g., KMnO4 wash for alkaloids).</li>
+              <li><NText bold className="underline decoration-[var(--theme-border)] opacity-80">Activated charcoal:</NText> It is not a universal antidote. A clinician may use it for selected recent ingestions when the toxin binds charcoal and the airway is protected; it is unsuitable for corrosives, high-aspiration-risk hydrocarbons and several substances such as alcohols, lithium and iron.</li>
+              <li><NText bold className="underline decoration-[var(--theme-border)] opacity-80">Specific antidotes:</NText> Use only when the suspected toxin and clinical findings support them; chemical neutralization and potassium-permanganate stomach wash are not routine modern care.</li>
               <li>
                 <NText bold className="underline decoration-[var(--theme-border)] opacity-80 block mb-1">Pharmacological:</NText> Produces opposite clinical effects.
                 <ul className="pl-4 md:pl-6 list-disc marker:text-[var(--theme-accent)] space-y-1">
                   <li><NText bold>Atropine</NText> → Organophosphates</li>
                   <li><NText bold>Naloxone</NText> → Opioids</li>
-                  <li><NText bold>Neostigmine</NText> → Dhatura</li>
+                  <li><NText bold>Hydroxocobalamin</NText> → Selected cyanide poisoning</li>
                 </ul>
               </li>
             </ul>
@@ -109,14 +110,14 @@ export default function AgadaTantraChapter2() {
 
           <NCard title="Step 4: Removal of Absorbed Poison (Elimination)">
             <ul className="space-y-1 md:space-y-2 mt-2 md:mt-3 text-[var(--theme-text)]">
-              <li><NText bold>Forced Diuresis:</NText> IV fluids + diuretics (Furosemide) to flush via urine.</li>
-              <li><NText bold>Hemodialysis:</NText> Artificial kidney filters blood (highly effective for Heavy Metals like Arsenic/Lead and Barbiturates).</li>
+              <li><NText bold>Enhanced elimination:</NText> Forced diuresis is not routine because it can cause fluid and electrolyte harm. Multiple-dose charcoal or urinary alkalinization is reserved for specific toxins.</li>
+              <li><NText bold>Hemodialysis:</NText> Useful only for selected dialysable toxins (for example severe lithium, methanol, ethylene-glycol or salicylate poisoning) after specialist assessment; chelation, not dialysis alone, is central to many heavy-metal poisonings.</li>
             </ul>
           </NCard>
 
           <NCard title="Step 5: Symptomatic & Supportive Treatment">
             <p className="mt-1 md:mt-2 text-[var(--theme-text)] leading-relaxed">
-              Treating specific symptoms to keep the patient stable. Includes pain relievers, maintaining body temperature, antibiotics, and providing psychiatric counseling in cases of attempted suicide.
+              Treat hypoglycaemia, temperature abnormalities, arrhythmias, seizures, aspiration and organ failure as indicated. Antibiotics are not given routinely without evidence of infection. After deliberate self-poisoning, provide a compassionate mental-health and safety assessment once medically stable.
             </p>
           </NCard>
 

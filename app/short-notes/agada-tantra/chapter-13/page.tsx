@@ -81,7 +81,8 @@ export default function AgadaTantraChapter13() {
           </ul>
 
           <div className="p-4 border-2 border-[var(--theme-border)] rounded-sm bg-white/20 dark:bg-black/10 mt-4">
-            <NAccent bold className="block mb-2 text-lg">मदात्यय की आयुर्वेदिक चिकित्सा (Management):</NAccent>
+            <NAccent bold className="block mb-2 text-lg">मदात्यय का शास्त्रीय चिकित्सा-वर्णन (Historical curriculum):</NAccent>
+            <NText className="block mb-2 text-sm md:text-base">इसे self-treatment न मानें। Alcohol को दवा की तरह न दें और उल्टी/विरेचन न कराएं। निर्भर व्यक्ति में अचानक withdrawal दौरे या delirium पैदा कर सकता है, इसलिए cessation clinician-supervised होना चाहिए।</NText>
             <ul className="list-disc list-inside space-y-2">
               <li><NText bold>मद्य से ही मद्य की चिकित्सा:</NText> आयुर्वेद का यह विशेष सिद्धांत है कि शराब की लत को एकदम से नहीं छुड़वाना चाहिए, बल्कि औषधि से सिद्ध की हुई थोड़ी मात्रा में शराब ही उपचार के रूप में देनी चाहिए।</li>
               <li><NText bold>शोधन चिकित्सा:</NText> उल्टी (वमन) और दस्त (विरेचन) करवाकर शरीर से दूषित दोषों को बाहर निकालें।</li>
@@ -127,9 +128,9 @@ export default function AgadaTantraChapter13() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <NCard title="Acute Alcohol Intoxication">
               <ul className="space-y-2 list-[circle] list-inside mt-2 text-sm md:text-base">
-                <li><NText bold>Fatal Dose:</NText> 150 to 250 ml of absolute alcohol for an adult.</li>
+                <li><NText bold>Toxicity:</NText> There is no reliable fixed fatal dose; risk varies greatly with concentration, speed of drinking, tolerance, body size, co-ingestants and airway/respiratory depression.</li>
                 <li><NText bold>Symptoms (3 Stages):</NText> Stage of Excitement (Euphoria, loss of judgment), Stage of Incoordination (Staggering gait, slurred speech), and Stage of Narcosis (Deep coma, pinpoint pupils, respiratory depression).</li>
-                <li><NText bold>Management:</NText> Gastric lavage with warm water. Intravenous (IV) fluids with <NAccent bold>Thiamine (Vitamin B1)</NAccent> to prevent brain damage.</li>
+                <li><NText bold>Management:</NText> Support airway and breathing, check glucose and temperature, monitor for trauma/co-ingestion and treat complications. Gastric lavage is not routine. Give thiamine to patients at risk of deficiency under a clinical protocol; IV fluids do not speed ethanol clearance unless needed for dehydration or shock.</li>
               </ul>
             </NCard>
 

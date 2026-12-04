@@ -149,7 +149,7 @@ const QUESTIONS = [
       { key: "D", text: "D. लांगली (Laangali)" }
     ],
     answerKey: "B",
-    explanation: "टंकण भस्म (Purified Borax) वत्सनाभ (Aconite) विषाक्तता के गंभीर कार्डियक डिप्रेसेंट (Cardiac depressant) प्रभावों को बेअसर करने में अत्यधिक प्रभावी है, जो इसे आयुर्वेद का प्रमुख प्रतिविष (Antidote) बनाता है।"
+    explanation: "पारंपरिक Agada Tantra पाठ्यक्रम में टंकण को वत्सनाभ का प्रतिविष बताया गया है, इसलिए exam key B है। यह modern evidence-based antidote नहीं है; aconite poisoning में कोई specific antidote सिद्ध नहीं है और तत्काल monitored emergency care आवश्यक है।"
   },
   {
     id: 8,
@@ -162,7 +162,7 @@ const QUESTIONS = [
       { key: "D", text: "D. 30-80 मि.ग्रा. (30-80 Mg)" }
     ],
     answerKey: "A",
-    explanation: "फॉरेंसिक टॉक्सिकोलॉजी (Forensic Toxicology) में, एक औसत वयस्क के लिए आर्सेनिक ट्राईऑक्साइड (Arsenic Trioxide) की मानक घातक मात्रा (Fatal dose) 120 से 200 मिलीग्राम (Mg) मानी जाती है।"
+    explanation: "पुराने forensic-textbook/exam convention में 120–200 mg को key माना जाता है, इसलिए उत्तर A है। यह clinical safety threshold नहीं है: arsenic की toxicity species, route, dose और treatment delay पर निर्भर करती है और कोई fixed dose निश्चित रूप से मृत्यु की भविष्यवाणी नहीं करती।"
   },
   {
     id: 9,

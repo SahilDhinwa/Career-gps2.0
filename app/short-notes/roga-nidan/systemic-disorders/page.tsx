@@ -21,8 +21,8 @@ const SYSTEMIC_TOPICS = [
     intro: "The abnormal buildup of fluid in the peritoneal cavity (abdomen). This extra fluid makes the belly swell significantly and can cause pain, tightness, or difficulty breathing.",
     cause: "Most commonly caused by severe, chronic liver disease (cirrhosis) leading to portal hypertension. Other causes include severe heart failure, kidney failure, or abdominal cancers.",
     types: [
-      { name: "Transudative", desc: "Fluid leaks out due to high hydrostatic pressure in blood vessels (usually from liver cirrhosis or right-sided heart failure)." },
-      { name: "Exudative", desc: "Fluid leaks out due to active inflammation, infection (TB, peritonitis), or malignancy." }
+      { name: "High-SAAG ascites", desc: "SAAG ≥1.1 g/dL usually indicates portal hypertension, commonly from cirrhosis or cardiac disease." },
+      { name: "Low-SAAG ascites", desc: "SAAG <1.1 g/dL suggests a non-portal-hypertensive cause such as peritoneal malignancy, tuberculosis or pancreatic disease." }
     ],
     tests: "Abdominal Ultrasound (to visually confirm/quantify fluid buildup), and Diagnostic Paracentesis (tapping the belly to test the fluid's SAAG gradient and cell count)."
   },
@@ -35,9 +35,9 @@ const SYSTEMIC_TOPICS = [
     types: [
       { name: "Type 1", desc: "An autoimmune condition where the body mistakenly destroys the beta cells of the pancreas (absolute insulin deficiency)." },
       { name: "Type 2", desc: "The body becomes resistant to insulin (most common, strongly linked to lifestyle, diet, genetics, and obesity)." },
-      { name: "Gestational", desc: "High blood sugar that develops strictly during pregnancy." }
+      { name: "Gestational", desc: "Diabetes first diagnosed during pregnancy that is not clearly overt diabetes existing before pregnancy." }
     ],
-    tests: "Fasting Blood Sugar Test (FBS > 126 mg/dL) and the HbA1c Test (measures average blood sugar over 3 months; > 6.5% is diagnostic)."
+    tests: "Diagnostic thresholds in nonpregnant adults include fasting plasma glucose ≥126 mg/dL or laboratory HbA1c ≥6.5% (plus other accepted criteria). Unless classic hyperglycaemic symptoms/crisis are present, diagnosis requires confirmation with a second abnormal result. Pregnancy uses different testing criteria."
   },
   {
     num: "4",
@@ -46,22 +46,22 @@ const SYSTEMIC_TOPICS = [
     intro: "Severe inflammation of the pancreas, causing intense upper abdominal pain that classically radiates straight to the back, accompanied by nausea and vomiting.",
     cause: "Most commonly caused by gallstones blocking the ampulla of Vater (biliary pancreatitis) or chronic heavy alcohol consumption.",
     types: [
-      { name: "Acute", desc: "Sudden, severe inflammation that lasts for a short time and usually resolves with aggressive IV hydration and fasting." },
+      { name: "Acute", desc: "Sudden inflammation managed with assessment of severity, goal-directed fluids when needed, analgesia and early oral/enteral feeding as tolerated; routine prolonged fasting is not recommended." },
       { name: "Chronic", desc: "Long-lasting, smoldering inflammation that permanently fibroses and destroys the pancreas over time." }
     ],
-    tests: "Blood tests checking for extremely high levels of pancreatic enzymes (Serum Amylase and Lipase > 3x normal), and an Abdominal CT/Ultrasound."
+    tests: "Acute pancreatitis is generally diagnosed when at least 2 of 3 are present: characteristic pain, lipase/amylase ≥3× the upper limit of normal, or characteristic imaging. Ultrasound assesses gallstones; CT is reserved for diagnostic uncertainty or complications rather than being automatic."
   },
   {
     num: "5",
     title: "Myocardial Infarction",
     subtitle: "Heart Attack",
-    intro: "A life-threatening medical emergency where blood flow to a segment of the heart muscle is abruptly and completely blocked. Without oxygen, the myocardium undergoes necrosis (tissue death).",
-    cause: "A buildup of atherosclerotic plaque inside coronary arteries. If this plaque ruptures, a rapid thrombus (blood clot) forms and occludes the vessel.",
+    intro: "A life-threatening emergency in which myocardial injury/necrosis results from acute ischemia. Coronary blood flow may be severely reduced or completely blocked, and some infarctions occur from oxygen supply-demand mismatch rather than plaque rupture.",
+    cause: "The common type 1 MI follows atherosclerotic plaque disruption and coronary thrombosis. Other MIs result from an oxygen supply-demand imbalance, coronary spasm/embolism, spontaneous dissection or complications of a cardiac procedure.",
     types: [
-      { name: "STEMI", desc: "ST-Elevation MI: A total, transmural blockage of a major coronary artery (requires immediate Cath Lab intervention)." },
-      { name: "NSTEMI", desc: "Non-ST Elevation MI: A severe but partial/transient blockage causing subendocardial damage." }
+      { name: "STEMI", desc: "MI with persistent ST-segment elevation or an accepted equivalent, usually from acute coronary occlusion and requiring an immediate reperfusion pathway." },
+      { name: "NSTEMI", desc: "MI without persistent ST elevation, diagnosed from acute troponin change plus evidence of ischemia; anatomy and degree of obstruction vary." }
     ],
-    tests: "Immediate 12-lead ECG (to look for ST-segment elevation/changes) and Cardiac Biomarker Blood Tests (Troponin I or T, which leak from dying heart cells)."
+    tests: "Obtain and interpret a 12-lead ECG promptly and measure serial high-sensitivity cardiac troponin. Troponin elevation indicates myocardial injury; MI additionally requires evidence of acute ischemia from symptoms, ECG, imaging or coronary findings."
   },
   {
     num: "6",

@@ -4,27 +4,27 @@ const SKIN_TOPICS = [
   {
     num: "1",
     title: "Eczema",
-    subtitle: "Allergic Dermatitis",
-    intro: "An allergic disorder that makes the skin red, itchy, dry, and inflamed. Often flares up periodically.",
-    cause: "A combination of immune system overactivation, genetics, environmental triggers (harsh soaps, dry weather), and stress.",
+    subtitle: "Inflammatory Dermatitis",
+    intro: "A group of inflammatory skin disorders causing itch, dryness and inflammation; not every form is caused by allergy.",
+    cause: "Cause depends on subtype. Atopic dermatitis involves skin-barrier dysfunction, immune dysregulation, genetics and environmental triggers; contact dermatitis may be irritant or allergic.",
     types: [
       { name: "Atopic dermatitis", desc: "Most common; linked to allergies and asthma." },
       { name: "Contact dermatitis", desc: "Caused by direct contact with an irritant/allergen." },
       { name: "Dyshidrotic eczema", desc: "Causes small, itchy blisters on hands and feet." }
     ],
-    tests: "Usually diagnosed visually. Allergy skin patch test used to identify specific triggers."
+    tests: "Usually diagnosed from history and examination. Patch testing is used when allergic contact dermatitis is suspected; it is not a general test for all eczema, and skin-prick/IgE tests are not routine eczema tests."
   },
   {
     num: "2",
     title: "Urticaria",
     subtitle: "Hives",
-    intro: "An allergic skin disorder characterized by the sudden appearance of itchy, raised, red or skin-colored welts on the surface of the skin.",
-    cause: "Allergic reaction to food, medication, or bug bites, triggering a massive release of histamine in the skin.",
+    intro: "A mast-cell-driven disorder with transient itchy wheals, angioedema, or both. Individual wheals usually fade within 24 hours, although new ones may appear.",
+    cause: "Acute urticaria may follow infection, medicines, foods or stings; chronic spontaneous urticaria is often autoimmune or has no identifiable external allergen.",
     types: [
       { name: "Acute", desc: "Lasts less than six weeks (usually food/drug allergy)." },
       { name: "Chronic", desc: "Lasts longer than six weeks (often idiopathic or autoimmune)." }
     ],
-    tests: "Allergy testing (skin prick or IgE blood tests) to find the specific trigger."
+    tests: "Diagnosis is usually clinical. Chronic urticaria generally needs only a limited, history-directed work-up; routine broad allergy panels are not recommended without a specific suspected trigger."
   },
   {
     num: "3",
@@ -50,7 +50,7 @@ const SKIN_TOPICS = [
       { name: "Oral", desc: "Inside the mouth (lacy white patches)." },
       { name: "Genital", desc: "Affects mucosal areas." }
     ],
-    tests: "Skin biopsy. Blood tests are mandatory to check for underlying Hepatitis C."
+    tests: "Often clinical; biopsy can confirm uncertain cases. Hepatitis C testing is based on local prevalence, risk factors, clinical context and professional guidance rather than being mandatory for every patient."
   },
   {
     num: "5",
@@ -80,7 +80,7 @@ const SKIN_TOPICS = [
     num: "7",
     title: "Mycotic Skin Diseases",
     subtitle: "Fungal Infections",
-    intro: "Superficial fungal infections of the skin, hair, or nails. Highly contagious and thrive in warm, moist environments.",
+    intro: "Superficial fungal infections of the skin, hair, or nails. Some spread through direct contact, shared objects or animals; transmission risk varies by organism and site, and warm moist conditions encourage growth.",
     cause: "Infection by dermatophytes (fungi that require keratin for growth) or yeasts (like Candida).",
     types: [
       { name: "Tinea corporis", desc: "Ringworm (circular red patches)." },
@@ -97,9 +97,9 @@ const SKIN_TOPICS = [
     cause: "Infection by the slow-growing bacterium 'Mycobacterium leprae'.",
     types: [
       { name: "Tuberculoid", desc: "Milder form, high immunity, localized skin patches, less contagious." },
-      { name: "Lepromatous", desc: "Severe form, low immunity, widespread nodules, highly contagious." }
+      { name: "Lepromatous", desc: "Multibacillary form with widespread lesions and greater untreated transmission risk, but leprosy is not highly contagious and does not spread through casual contact." }
     ],
-    tests: "Slit-skin smear test (for Acid Fast Bacilli) or a nerve/skin biopsy."
+    tests: "Primarily clinical: definite sensory loss in a pale/reddish patch, a thickened peripheral nerve with sensory/motor loss, or acid-fast bacilli on slit-skin smear. Smear or biopsy supports difficult cases."
   },
   {
     num: "9",

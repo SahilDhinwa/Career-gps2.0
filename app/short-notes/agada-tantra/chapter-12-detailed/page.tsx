@@ -138,7 +138,7 @@ export default function AgadaTantraChapter12Detailed() {
           
           <div className="p-4 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5">
             <NAccent bold className="block mb-1 text-lg">Cyanide (सायनाइड):</NAccent>
-            <NText>One of the most rapidly fatal poisons. Has a <NAccent bold>bitter almond odor</NAccent>. Acts by inhibiting cytochrome oxidase (cellular respiration), leading to <NText bold>histotoxic hypoxia</NText> (blood has oxygen, but cells cannot use it). <NText bold>Classic sign:</NText> Bright red venous blood and sudden collapse.</NText>
+            <NText>One of the most rapidly fatal poisons. It inhibits cytochrome oxidase, causing <NText bold>histotoxic hypoxia</NText> (oxygen is present but cells cannot use it). A bitter-almond odor may be absent and many people cannot detect it; bright-red venous blood is neither sensitive nor specific. Diagnose from exposure context, sudden toxicity and urgent clinical/laboratory assessment.</NText>
           </div>
         </div>
       </div>
@@ -181,7 +181,7 @@ export default function AgadaTantraChapter12Detailed() {
             <ul className="list-disc list-inside mt-2 space-y-2 text-sm md:text-base">
               <li>Inhibit the acetylcholinesterase enzyme, causing a massive buildup of acetylcholine.</li>
               <li><NText bold>Symptoms (SLUDGE / DUMBELS):</NText> Salivation, Lacrimation, Urination, Diarrhea, Gastrointestinal distress, Emesis, <NAccent bold>pinpoint pupils (miosis)</NAccent>, and bradycardia.</li>
-              <li><NText bold>Antidotes:</NText> Atropine and Pralidoxime (PAM).</li>
+              <li><NText bold>Treatment:</NText> Protect staff from secondary contamination, decontaminate safely, support airway/ventilation and use atropine titrated to clinical secretions/bronchospasm. Pralidoxime is considered early for clinically significant organophosphate poisoning under a current toxicology protocol; it is not routinely required for isolated carbamate poisoning.</li>
             </ul>
           </NCard>
 
@@ -216,7 +216,7 @@ export default function AgadaTantraChapter12Detailed() {
 
           <div className="p-4 border-2 border-dashed border-[var(--theme-accent)] bg-[var(--theme-accent)]/5 rounded-sm mt-6">
             <NAccent bold className="block mb-2 text-xl">💡 Diagnostic Tip for Exams:</NAccent>
-            <NText className="text-sm md:text-base">When studying these poisons, cross-reference how they affect specific clinical parameters. For example, <NAccent bold>H<sub>2</sub>SO<sub>4</sub></NAccent> causes severe burning in the GIT and alters the appearance of teeth to a chalky or blackened state. <NAccent bold>Phenol</NAccent> causes green/black urine. <NAccent bold>Cyanide</NAccent> presents with a bitter almond odor.</NText>
+            <NText className="text-sm md:text-base">When studying these poisons, treat traditional clues as suggestive, not diagnostic. Sulphuric acid can cause severe corrosive injury; phenol exposure may produce dark or green urine; and cyanide may have a bitter-almond odor, but that odor is frequently absent or imperceptible. Management must not wait for a classic sign.</NText>
           </div>
         </div>
       </div>

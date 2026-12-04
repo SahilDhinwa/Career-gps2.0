@@ -4,26 +4,26 @@ const TOPICS = [
   {
     num: "1",
     title: "Osteoarthritis",
-    subtitle: "Wear and Tear Arthritis",
-    intro: "It happens when the protective cartilage that cushions the ends of your bones gradually wears down over time, causing pain and stiffness.",
-    cause: "Aging, joint injuries, obesity (extra weight on knees/hips), and repetitive stress on a joint.",
+    subtitle: "Whole-Joint Degenerative Disease",
+    intro: "A whole-joint disorder involving cartilage loss, bone remodeling, synovial inflammation and changes in surrounding tissues, commonly causing activity-related pain and stiffness.",
+    cause: "Risk reflects age, prior joint injury, biomechanics, genetics and metabolic factors; obesity is an important modifiable risk factor, especially for knee osteoarthritis.",
     types: [
-      { name: "Primary", desc: "Caused by natural aging and wear." },
-      { name: "Secondary", desc: "Caused by a specific injury, obesity, or another disease." }
+      { name: "Primary", desc: "Develops without one identifiable initiating disease, through interacting age, genetic, biomechanical and metabolic risks." },
+      { name: "Secondary", desc: "Associated with a known factor such as prior injury, abnormal joint anatomy or another joint disease." }
     ],
-    tests: "X-ray (to see if the space between bones has narrowed or if bone spurs have formed)."
+    tests: "Usually diagnosed clinically. X-ray may show joint-space narrowing or osteophytes when imaging is needed, but radiographic severity does not always match symptoms."
   },
   {
     num: "2",
     title: "Rheumatoid Arthritis (RA)",
     subtitle: "Autoimmune Joint Disease",
     intro: "An autoimmune disease where your body's immune system mistakenly attacks the lining of your joints, causing painful swelling that can result in bone erosion and joint deformity.",
-    cause: "Exact cause unknown; combination of genetics and environmental triggers (smoking, infections) confusing the immune system.",
+    cause: "The exact cause is unknown; genetic susceptibility interacts with environmental factors, with cigarette smoking a well-established risk factor.",
     types: [
       { name: "Seropositive RA", desc: "Blood tests show specific antibodies." },
       { name: "Seronegative RA", desc: "Blood tests show no antibodies, but classic symptoms exist." }
     ],
-    tests: "Blood tests for Rheumatoid Factor (RF) and Anti-CCP antibodies."
+    tests: "Diagnosis combines the pattern of inflammatory synovitis, examination, inflammatory markers, RF/anti-CCP antibodies and imaging when appropriate; no single blood test confirms or excludes RA."
   },
   {
     num: "3",
@@ -36,29 +36,29 @@ const TOPICS = [
       { name: "IBS-D", desc: "Predominantly diarrhea." },
       { name: "IBS-M", desc: "Mixed pattern (both diarrhea and constipation)." }
     ],
-    tests: "Clinical diagnosis of exclusion. Stool/blood tests to rule out infections, IBD, or celiac disease."
+    tests: "A positive clinical diagnosis can be made from accepted symptom criteria when red flags are absent. Limited targeted tests (for example CBC, inflammatory markers and coeliac serology) exclude realistic alternatives; extensive testing is not routinely required."
   },
   {
     num: "4",
     title: "Typhoid Fever",
     subtitle: "Enteric Bacterial Infection",
-    intro: "A serious systemic bacterial infection causing sustained step-ladder high fever, severe weakness, abdominal pain, and rose spots.",
+    intro: "A systemic bacterial infection with non-specific features such as prolonged fever, headache, malaise and abdominal symptoms; a step-ladder fever pattern or rose spots may occur but are not reliable diagnostic signs.",
     cause: "Salmonella Typhi bacterium; spread via contaminated food, milk, or drinking water (feco-oral route).",
     types: [
       { name: "Typhoid fever", desc: "Classic severe presentation." },
-      { name: "Paratyphoid fever", desc: "Milder illness caused by S. Paratyphi A, B, or C." }
+      { name: "Paratyphoid fever", desc: "Enteric fever caused by S. Paratyphi A, B, or C; it is not always clinically milder." }
     ],
-    tests: "Blood/Stool Culture (definitive in 1st week), Widal Test (antibodies, useful after day 7-10)."
+    tests: "Obtain blood culture before antibiotics when possible and perform antimicrobial-susceptibility testing; validated molecular methods may support diagnosis. Widal serology has poor and variable accuracy and is not recommended as a stand-alone routine diagnostic test."
   },
   {
     num: "5",
     title: "Malaria",
     subtitle: "Protozoal RBC Infection",
-    intro: "A parasitic infection attacking red blood cells, characterized by periodic paroxysms of high fever with rigors, chills, and profuse sweating.",
+    intro: "A parasitic infection that includes a red-blood-cell stage and commonly causes fever, chills, headache and malaise; fever periodicity may be absent, especially early or in severe disease.",
     cause: "Bite of infected female Anopheles mosquito transmitting the Plasmodium parasite.",
     types: [
       { name: "P. falciparum", desc: "Most malignant/severe (Cerebral malaria risk)." },
-      { name: "P. vivax", desc: "Most common; relapsing fever (hypnozoites in liver)." }
+      { name: "P. vivax", desc: "Can relapse because of dormant liver hypnozoites; geographic predominance varies, while P. falciparum causes most global malaria deaths." }
     ],
     tests: "Peripheral Blood Smear (thick & thin film microscopy) and Rapid Diagnostic Test (RDT antigen)."
   },
@@ -80,10 +80,10 @@ const TOPICS = [
     intro: "An acute viral infection causing sudden high fever, retro-orbital headache, severe bone/joint pain, and petechial rash.",
     cause: "Dengue virus (DENV 1-4), transmitted primarily by female Aedes aegypti mosquitoes.",
     types: [
-      { name: "Classic Dengue", desc: "Standard self-limiting febrile syndrome." },
-      { name: "DHF / DSS", desc: "Dengue Hemorrhagic Fever / Shock Syndrome with severe plasma leak and shock." }
+      { name: "Dengue without/with warning signs", desc: "Warning signs include persistent vomiting, abdominal pain, mucosal bleeding, fluid accumulation, lethargy/restlessness or rising haematocrit." },
+      { name: "Severe dengue", desc: "Severe plasma leakage with shock/respiratory distress, severe bleeding, or severe organ involvement." }
     ],
-    tests: "NS1 Antigen ELISA (days 1–5), IgM/IgG antibodies (day 5+), CBC (monitoring Platelet drop & Hematocrit rise)."
+    tests: "During the acute phase, use NAAT or NS1 antigen testing according to illness day and local availability; IgM serology becomes more useful later. Interpret results with timing and cross-reactivity in mind, and monitor clinical warning signs, haematocrit and platelets rather than diagnosing from platelet count alone."
   },
   {
     num: "8",
@@ -107,7 +107,7 @@ const TOPICS = [
     types: [
       { name: "Unilateral LMN", desc: "Classic lower motor neuron lesion affecting both upper and lower facial halves." }
     ],
-    tests: "Clinical diagnosis (loss of forehead wrinkling + incomplete eye closure). MRI/CT only to rule out central stroke or tumor."
+    tests: "Usually diagnosed clinically after excluding other causes. Routine CT/MRI is not needed for a typical first episode; imaging/referral is appropriate for atypical, recurrent or progressive weakness, other neurological findings, or failure to recover as expected."
   },
   {
     num: "10",

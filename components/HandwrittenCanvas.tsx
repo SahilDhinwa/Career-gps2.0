@@ -187,6 +187,15 @@ export function HandwrittenCanvas({ children }: { children: ReactNode }) {
         className="max-w-[850px] w-full z-10 relative overflow-hidden text-[var(--theme-text)] shadow-2xl rounded-[4px]" 
         style={{ fontFamily: "var(--font-kalam), 'Patrick Hand', cursive, sans-serif" }}
       >
+        <aside
+          role="note"
+          aria-label="Educational safety note"
+          className="mb-6 border-2 border-dashed border-[var(--theme-accent)] bg-[var(--theme-accent-bg)] p-4 text-sm leading-relaxed text-[var(--theme-text)] md:text-base"
+          style={handDrawnBorder}
+        >
+          <strong className="block text-[var(--theme-accent)]">Educational safety note</strong>
+          Classical procedures are presented for syllabus and historical study, not as instructions for self-treatment. For poisoning, snakebite, severe symptoms, pregnancy, or any emergency, seek qualified medical care immediately. Do not induce vomiting or cut, suck, burn, or tightly bandage a bite unless a trained clinician following a current protocol directs it.
+        </aside>
         {children}
       </div>
     </div>

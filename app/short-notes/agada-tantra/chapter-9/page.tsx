@@ -56,8 +56,8 @@ export default function AgadaTantraChapter9() {
           </div>
 
           <div className="p-4 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5">
-            <NAccent bold className="block mb-1">चिकित्सा (Management):</NAccent>
-            <NText>दौरे शांत करने के लिए रोगी को गाय का घी (Go-ghrita) पिलाना चाहिए और पूरे शरीर पर गर्म तेल की मालिश (Abhyanga) और स्वेदन करना चाहिए。</NText>
+            <NAccent bold className="block mb-1">शास्त्रीय चिकित्सा-वर्णन (Historical syllabus content):</NAccent>
+            <NText>ग्रन्थों में गोघृत, अभ्यंग और स्वेदन का वर्णन मिलता है। इसे आधुनिक emergency treatment न समझें; strychnine poisoning में मुंह से घी/तरल न दें और तत्काल emergency care लें。</NText>
           </div>
         </div>
       </div>
@@ -70,7 +70,7 @@ export default function AgadaTantraChapter9() {
         <div className="space-y-4 pl-3 md:pl-10 text-base md:text-xl text-[var(--theme-text)]">
           <ul className="list-disc list-inside space-y-2">
             <li><NText bold>Chemical Constituents:</NText> Highly toxic alkaloids, primarily <NAccent bold>Strychnine</NAccent> and Brucine.</li>
-            <li><NText bold>Fatal Dose &amp; Period:</NText> 1 to 2 crushed seeds, or 15 to 30 mg of Strychnine. Fatal period is 1 to 2 hours.</li>
+            <li><NText bold>Toxicity:</NText> There is no reliable fixed fatal dose or period. Even a small exposure can cause rapid, life-threatening spasms and respiratory failure; treat any suspected ingestion as an emergency.</li>
             <li><NText bold>Mechanism of Action:</NText> Powerful Spinal Cord Stimulant. Blocks the inhibitory neurotransmitter glycine, causing severe muscle contractions.</li>
           </ul>
 
@@ -109,9 +109,9 @@ export default function AgadaTantraChapter9() {
           <div className="p-4 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5">
             <NAccent bold className="block mb-2 text-lg">Modern Management:</NAccent>
             <ul className="space-y-2 list-disc list-inside">
-              <li><NText bold>Isolation:</NText> Keep in a completely dark and quiet room (noise/light triggers convulsions).</li>
-              <li><NText bold>Control Convulsions:</NText> Short-acting Barbiturates (Diazepam or Phenobarbitone) IV immediately.</li>
-              <li><NText bold>Caution:</NText> <NAccent bold>Emetics and Gastric Lavage are strictly contraindicated</NAccent> initially as inserting the tube triggers fatal spasms. Do it only after controlling convulsions using Activated Charcoal or KMnO4.</li>
+              <li><NText bold>Low-stimulation care:</NText> Minimize noise, light and handling because stimuli can trigger painful spasms.</li>
+              <li><NText bold>Control spasms and support breathing:</NText> Clinicians use IV benzodiazepines; refractory toxicity may require phenobarbital, anaesthesia, neuromuscular paralysis, intubation and ventilation.</li>
+              <li><NText bold>Decontamination:</NText> There is no specific antidote. Do not induce vomiting. Activated charcoal is considered only after the airway is secured and muscle spasms are controlled; gastric lavage is rarely justified and potassium permanganate is not routine care.</li>
             </ul>
           </div>
         </div>
@@ -158,7 +158,7 @@ export default function AgadaTantraChapter9() {
         <div className="space-y-4 pl-3 md:pl-10 text-base md:text-xl text-[var(--theme-text)]">
           <ul className="list-disc list-inside space-y-2">
             <li><NText bold>Constituents:</NText> Deliriant alkaloids: Hyoscine (Scopolamine), Hyoscyamine, traces of Atropine.</li>
-            <li><NText bold>Fatal Dose &amp; Period:</NText> 100 to 125 seeds. Fatal period is around 24 hours.</li>
+            <li><NText bold>Toxicity:</NText> Alkaloid content varies widely between plants and seeds, so no seed count is a safe or reliable fatal threshold. Suspected ingestion needs urgent poison-centre or emergency assessment.</li>
           </ul>
 
           <NCard title="Clinical Features: The Classic 9 D's of Datura">
@@ -181,9 +181,9 @@ export default function AgadaTantraChapter9() {
           <div className="p-4 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-accent)]/5">
             <NAccent bold className="block mb-2 text-lg">Modern Management &amp; Antidote:</NAccent>
             <ul className="space-y-2 list-disc list-inside">
-              <li><NText bold>Specific Antidote:</NText> <NAccent bold>Physostigmine</NAccent> (1-2 mg IV). Neostigmine/Pilocarpine also used.</li>
-              <li><NText bold>Gastric Lavage:</NText> Wash with KMnO4 or Tannic acid.</li>
-              <li><NText bold>Symptomatic:</NText> Cold sponging/ice packs for hyperthermia.</li>
+              <li><NText bold>Supportive care:</NText> Airway support, IV fluids when indicated, benzodiazepines for severe agitation/seizures, ECG monitoring and active cooling for dangerous hyperthermia.</li>
+              <li><NText bold>Physostigmine:</NText> Not a routine home or first-line antidote. A toxicology specialist may use it for carefully selected severe central antimuscarinic toxicity with continuous cardiac monitoring and resuscitation capability.</li>
+              <li><NText bold>Decontamination:</NText> Do not induce vomiting. Activated charcoal may be considered early by clinicians when the airway is protected; KMnO4/tannic-acid lavage and neostigmine or pilocarpine are not standard antidotal treatment.</li>
             </ul>
           </div>
         </div>
@@ -214,7 +214,8 @@ export default function AgadaTantraChapter9() {
           </ul>
 
           <div className="p-4 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5">
-            <NAccent bold className="block mb-1">चिकित्सा (Management):</NAccent>
+            <NAccent bold className="block mb-1">शास्त्रीय चिकित्सा-वर्णन (Historical curriculum):</NAccent>
+            <NText className="block mb-2 text-sm md:text-base">यह आधुनिक प्राथमिक उपचार नहीं है। वत्सनाभ/aconite poisoning में मुंह से घी, borax या काढ़ा न दें; तुरंत emergency care लें।</NText>
             <ul className="list-disc list-inside space-y-1">
               <li><NText bold>टंकण भस्म (Borax):</NText> यह वत्सनाभ का श्रेष्ठ प्रतिविष (Antidote) है। इसे गाय के घी के साथ चटाएं।</li>
               <li>अर्जुन की छाल का काढ़ा हृदय को बल देने के लिए पिलाएं।</li>
@@ -230,14 +231,14 @@ export default function AgadaTantraChapter9() {
         <div className="space-y-4 pl-3 md:pl-10 text-base md:text-xl text-[var(--theme-text)]">
           <ul className="list-disc list-inside space-y-2">
             <li><NText bold>Constituents:</NText> Potent cardiac/neurotoxic alkaloid <NAccent bold>Aconitine</NAccent>.</li>
-            <li><NText bold>Fatal Dose &amp; Period:</NText> 1g root or 2-5mg pure Aconitine. Fatal in 1-6 hrs.</li>
+            <li><NText bold>Toxicity:</NText> Aconitine content and absorption vary, and there is no dependable fixed fatal dose or period. Small exposures can produce rapidly fatal arrhythmias.</li>
             <li><NText bold>Action:</NText> Myocardium &amp; CNS. Initially stimulates, then paralyzes nerves.</li>
           </ul>
 
           <div className="p-4 border-2 border-[var(--theme-border)] rounded-sm bg-white/20 dark:bg-black/10">
             <NAccent bold className="block mb-2 text-lg">Clinical Features (Symptoms):</NAccent>
             <ul className="space-y-2 list-disc list-inside">
-              <li><NText bold>Tingling &amp; Numbness:</NText> &quot;Pins and needles&quot; sensation starting from lips, tongue, and mouth, spreading to the whole body <span className="italic opacity-80">(Pathognomonic sign - सबसे प्रमुख लक्षण)</span>.</li>
+              <li><NText bold>Tingling &amp; Numbness:</NText> &quot;Pins and needles&quot; sensation may start around the lips, tongue and mouth and spread; it is a useful clue but is not diagnostic by itself.</li>
               <li><NText bold>Cardiac Signs:</NText> Severe arrhythmias, bradycardia, severe hypotension.</li>
               <li><NText bold>Hippus:</NText> Pupils alternately dilate and contract (आंखों की पुतलियों का सिकुड़ना और फैलना).</li>
             </ul>
@@ -246,9 +247,9 @@ export default function AgadaTantraChapter9() {
           <div className="p-4 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5">
             <NAccent bold className="block mb-2 text-lg">Modern Management:</NAccent>
             <ul className="space-y-2 list-disc list-inside">
-              <li><NText bold>Gastric Lavage:</NText> With Activated Charcoal or Tannic acid (which precipitates the alkaloids).</li>
-              <li><NText bold>Caution:</NText> <NAccent bold>Vomiting (Emesis) is contraindicated</NAccent> as the effort can cause immediate cardiac arrest (heart failure) due to a weakened heart.</li>
-              <li><NText bold>Cardiac Support:</NText> Atropine (1mg IV) for bradycardia, Amiodarone for arrhythmias (to stabilize the heart rate).</li>
+              <li><NText bold>Immediate care:</NText> Aconite poisoning can cause rapidly fatal arrhythmias and has no specific antidote. Seek emergency care and contact a poison centre; do not induce vomiting.</li>
+              <li><NText bold>Decontamination:</NText> A clinician may consider early activated charcoal if the airway is protected. Routine gastric lavage and tannic-acid wash are not recommended.</li>
+              <li><NText bold>Cardiac support:</NText> Continuous ECG and intensive supportive care are essential. Bradycardia, hypotension and ventricular arrhythmias require individualized specialist treatment rather than a fixed drug recipe.</li>
             </ul>
           </div>
         </div>

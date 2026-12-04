@@ -11,7 +11,7 @@ const NEURO_TOPICS = [
       { name: "Idiopathic", desc: "The most common form, meaning the primary cause is unknown." },
       { name: "Secondary (Parkinsonism)", desc: "Caused by specific triggers like antipsychotic medications, toxins, or repeated head trauma." }
     ],
-    tests: "Primarily a clinical diagnosis. A 'Levodopa trial' is often used; marked improvement in symptoms strongly confirms the diagnosis."
+    tests: "Diagnosis is clinical and should be made/reviewed by a specialist using accepted diagnostic criteria. A clear levodopa response can support the diagnosis but does not by itself confirm Parkinson's disease; atypical features require reconsideration."
   },
   {
     num: "2",
@@ -35,7 +35,7 @@ const NEURO_TOPICS = [
     types: [
       { name: "Unilateral LMN Lesion", desc: "Standard presentation; affects both the upper (forehead) and lower face on one side." }
     ],
-    tests: "Clinical diagnosis (inability to wrinkle forehead or close eye). MRI/CT is only used to rule out central causes like stroke or tumors."
+    tests: "Usually a clinical diagnosis after excluding other causes of acute facial weakness. Routine CT/MRI is not recommended for a typical first episode; image or refer when features are atypical, recurrent/progressive, involve other nerves, or recovery does not begin as expected."
   },
   {
     num: "4",
@@ -83,7 +83,7 @@ const NEURO_TOPICS = [
       { name: "Acute", desc: "Lasting a few days to weeks; usually self-limiting with conservative care." },
       { name: "Chronic", desc: "Persistent radiating pain lasting longer than 3 months, often requiring intervention." }
     ],
-    tests: "Clinical diagnosis (Positive Straight Leg Raise test). MRI of the Lumbosacral spine is the gold standard to pinpoint the exact level of nerve compression."
+    tests: "Usually diagnosed clinically; a Straight Leg Raise may support lumbosacral radiculopathy. Do not routinely image uncomplicated sciatica. MRI is considered for red flags, progressive neurological deficit, suspected serious pathology, or when a specialist expects the result to change management."
   },
   {
     num: "8",
@@ -100,7 +100,7 @@ const NEURO_TOPICS = [
     num: "9",
     title: "Cervical Spondylosis",
     subtitle: "Cervical Osteoarthritis",
-    intro: "A general term for chronic, age-related degeneration and wear-and-tear affecting the spinal disks, joints, and bones in the neck.",
+    intro: "A general term for age-related degenerative changes affecting the spinal discs, joints and bones in the neck; imaging changes are common and do not always cause symptoms.",
     cause: "Aging causes intervertebral disks to dehydrate and shrink, leading to facet joint osteoarthritis and the formation of bony projections (osteophytes) that stiffen the neck.",
     types: [
       { name: "Progressive Degeneration", desc: "A continuous aging process; can lead to myelopathy (cord compression) or radiculopathy (nerve compression) if severe." }
@@ -111,7 +111,7 @@ const NEURO_TOPICS = [
     num: "10",
     title: "Lumbar Spondylosis",
     subtitle: "Lumbar Degenerative Joint Disease",
-    intro: "Age-related wear-and-tear specifically affecting the lower back (lumbar spine). It is a leading cause of chronic mechanical lower back pain and stiffness.",
+    intro: "Age-related degenerative changes affecting the lumbar discs, joints and bones. These changes may contribute to mechanical pain or stiffness, but imaging abnormalities are also common in people without symptoms.",
     cause: "Chronic degeneration of the lumbar intervertebral discs, loss of facet joint cartilage, and reactive osteophyte (bone spur) formation due to aging and mechanical stress.",
     types: [
       { name: "Degenerative Cascade", desc: "Progresses from simple disc dehydration to severe spinal canal stenosis based on the degree of wear." }

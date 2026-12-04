@@ -34,9 +34,9 @@ export default function TuberculosisNotes() {
           <HandwrittenBox>2. Causative organism</HandwrittenBox>
         </div>
         <ul className="space-y-3 pl-6 md:pl-10 text-xl text-[var(--theme-text)]">
-          <li className="flex gap-3"><NAccent font-bold>→</NAccent> <span><NText bold className="italic">Mycobacterium tuberculosis</NText></span></li>
-          <li className="flex gap-3"><NAccent font-bold>→</NAccent> <span>इसे Koch&apos;s bacillus भी कहते हैं।</span></li>
-          <li className="flex gap-3"><NAccent font-bold>→</NAccent> <span>यह <NAccent bold>acid-fast bacillus (AFB)</NAccent> है।</span></li>
+          <li className="flex gap-3"><NAccent bold>→</NAccent> <span><NText bold className="italic">Mycobacterium tuberculosis</NText></span></li>
+          <li className="flex gap-3"><NAccent bold>→</NAccent> <span>इसे Koch&apos;s bacillus भी कहते हैं।</span></li>
+          <li className="flex gap-3"><NAccent bold>→</NAccent> <span>यह <NAccent bold>acid-fast bacillus (AFB)</NAccent> है।</span></li>
         </ul>
       </div>
 
@@ -164,9 +164,9 @@ export default function TuberculosisNotes() {
           <HandwrittenBox>1. Definition & Causative Agent (1 Mark)</HandwrittenBox>
         </div>
         <ul className="space-y-4 pl-6 md:pl-10 text-xl text-[var(--theme-text)]">
-          <li className="flex gap-3 leading-relaxed"><NAccent font-bold>→</NAccent> <span><NText bold className="underline decoration-[var(--theme-border)]">What it is:</NText> A chronic, infectious bacterial disease that primarily damages the lungs, though it can affect other body parts (bones, brain, kidneys).</span></li>
-          <li className="flex gap-3 leading-relaxed"><NAccent font-bold>→</NAccent> <span><NText bold className="underline decoration-[var(--theme-border)]">Pathogen:</NText> Caused by the bacterium <NAccent bold className="italic">Mycobacterium tuberculosis</NAccent>.</span></li>
-          <li className="flex gap-3 leading-relaxed"><NAccent font-bold>→</NAccent> <span><NText bold className="underline decoration-[var(--theme-border)]">Key characteristic:</NText> It is a rod-shaped, acid-fast bacterium with a thick, waxy outer wall.</span></li>
+          <li className="flex gap-3 leading-relaxed"><NAccent bold>→</NAccent> <span><NText bold className="underline decoration-[var(--theme-border)]">What it is:</NText> A chronic, infectious bacterial disease that primarily damages the lungs, though it can affect other body parts (bones, brain, kidneys).</span></li>
+          <li className="flex gap-3 leading-relaxed"><NAccent bold>→</NAccent> <span><NText bold className="underline decoration-[var(--theme-border)]">Pathogen:</NText> Caused by the bacterium <NAccent bold className="italic">Mycobacterium tuberculosis</NAccent>.</span></li>
+          <li className="flex gap-3 leading-relaxed"><NAccent bold>→</NAccent> <span><NText bold className="underline decoration-[var(--theme-border)]">Key characteristic:</NText> It is a rod-shaped, acid-fast bacterium with a thick, waxy outer wall.</span></li>
         </ul>
       </div>
 
@@ -188,16 +188,16 @@ export default function TuberculosisNotes() {
           <HandwrittenBox>3. How the Disease Develops (Pathology) (2 Marks)</HandwrittenBox>
         </div>
         <ul className="space-y-4 pl-6 md:pl-10 text-xl text-[var(--theme-text)]">
-          <li className="flex gap-3"><NAccent font-bold>→</NAccent> <span><NText bold>Entry:</NText> Bacteria enter the lungs and reach the tiny air sacs (alveoli).</span></li>
-          <li className="flex gap-3"><NAccent font-bold>→</NAccent> <span><NText bold>Immune response:</NText> White blood cells (macrophages) eat the bacteria, but cannot easily kill them due to their waxy wall.</span></li>
-          <li className="flex gap-3"><NAccent font-bold>→</NAccent> <span><NText bold>Wall formation (Granuloma):</NText> The body traps the bacteria inside small, round clusters of cells to stop them from spreading.</span></li>
+          <li className="flex gap-3"><NAccent bold>→</NAccent> <span><NText bold>Entry:</NText> Bacteria enter the lungs and reach the tiny air sacs (alveoli).</span></li>
+          <li className="flex gap-3"><NAccent bold>→</NAccent> <span><NText bold>Immune response:</NText> White blood cells (macrophages) ingest the bacteria, which can survive and replicate inside them.</span></li>
+          <li className="flex gap-3"><NAccent bold>→</NAccent> <span><NText bold>Granuloma formation:</NText> The immune system organizes infected cells into granulomas that may contain—but do not necessarily eradicate—the infection.</span></li>
         </ul>
         
         <div className="mt-6 ml-6 md:ml-10 p-4 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5">
           <NText bold className="text-xl mb-2 block">Two stages:</NText>
           <ul className="space-y-3 text-xl text-[var(--theme-text)] list-disc list-inside marker:text-[var(--theme-accent)]">
-            <li><NText bold>Latent TB:</NText> The bacteria are sleeping inside the wall. The person has no symptoms, feels fine, and is not contagious.</li>
-            <li><NText bold>Active TB:</NText> If the immune system weakens, the wall breaks down. The bacteria multiply, destroy lung tissue, cause symptoms, and become contagious.</li>
+            <li><NText bold>TB infection (inactive/latent):</NText> The immune response contains the infection; the person has no TB-disease symptoms and is not infectious, but retains a risk of future progression.</li>
+            <li><NText bold>TB disease:</NText> Bacteria multiply and cause clinical/radiological disease. Untreated pulmonary or laryngeal TB can transmit through the air; many extrapulmonary forms are not infectious.</li>
           </ul>
         </div>
       </div>
@@ -236,10 +236,10 @@ export default function TuberculosisNotes() {
           <HandwrittenBox>5. Diagnosis (1.5 Marks)</HandwrittenBox>
         </div>
         <ul className="space-y-3 pl-6 md:pl-10 text-xl text-[var(--theme-text)]">
-          <li className="flex gap-3"><NText bold>①</NText> <span><NAccent bold>Sputum test:</NAccent> Examining mucus under a microscope to spot the acid-fast bacteria.</span></li>
-          <li className="flex gap-3"><NText bold>②</NText> <span><NAccent bold>GeneXpert test:</NAccent> A fast DNA test that confirms TB and checks for drug resistance.</span></li>
+          <li className="flex gap-3"><NText bold>①</NText> <span><NAccent bold>WHO-recommended rapid molecular test:</NAccent> Preferred initial test on an appropriate specimen when available; it detects M. tuberculosis and selected resistance markers.</span></li>
+          <li className="flex gap-3"><NText bold>②</NText> <span><NAccent bold>Smear and culture:</NAccent> Smear microscopy can detect acid-fast bacilli but is less sensitive; culture and drug-susceptibility testing remain important where indicated.</span></li>
           <li className="flex gap-3"><NText bold>③</NText> <span><NAccent bold>Chest X-ray:</NAccent> Shows damage or cavities in the lungs.</span></li>
-          <li className="flex gap-3"><NText bold>④</NText> <span><NAccent bold>Skin test (Mantoux):</NAccent> A small injection under the skin to see if the body has been exposed to TB germs.</span></li>
+          <li className="flex gap-3"><NText bold>④</NText> <span><NAccent bold>TB infection tests:</NAccent> Mantoux/TST or IGRA can identify immune sensitization but cannot alone distinguish active TB disease from TB infection.</span></li>
         </ul>
       </div>
 
@@ -250,7 +250,7 @@ export default function TuberculosisNotes() {
         </div>
         
         <NText className="text-xl pl-6 md:pl-10 mb-6 block">
-          <NText bold>Curable:</NText> Treated with a combination of antibiotics taken daily for 6 months.
+          <NText bold>Curable:</NText> Treated with multiple antibiotics chosen from current national/WHO guidance and drug-susceptibility results. Many standard regimens last 4 or 6 months; resistant or complicated TB needs a different plan.
         </NText>
 
         {/* Highlighted RIPE Box */}
@@ -265,11 +265,11 @@ export default function TuberculosisNotes() {
         </div>
 
         <ul className="space-y-3 pl-6 md:pl-10 text-xl text-[var(--theme-text)]">
-          <li className="flex gap-2"><NAccent font-bold>→</NAccent> <span><NText bold>Next 4 months:</NText> Rifampicin and Isoniazid only.</span></li>
-          <li className="flex gap-2"><NAccent font-bold>→</NAccent> <span><NText bold>DOTS:</NText> (Directly Observed Treatment, Short-course) A healthcare worker watches the patient swallow the pills to ensure they don&apos;t miss doses.</span></li>
+          <li className="flex gap-2"><NAccent>→</NAccent> <span><NText bold>Continuation phase:</NText> A common 6-month drug-susceptible regimen continues rifampicin and isoniazid for 4 months, but regimen selection must follow current programme guidance.</span></li>
+          <li className="flex gap-2"><NAccent>→</NAccent> <span><NText bold>Adherence support:</NText> Modern TB programmes use person-centred support, which may include directly observed treatment, digital tools, counselling and help with adverse effects.</span></li>
         </ul>
         <NAccent className="font-bold italic text-xl pl-6 md:pl-10 mt-4 block">
-          *Note: Stopping pills early causes Drug-Resistant TB, which is much harder to cure.
+          *Note: Missed or incomplete treatment can cause failure, relapse, ongoing transmission and selection of drug resistance. Treatment changes must be made only by the TB care team.
         </NAccent>
       </div>
 

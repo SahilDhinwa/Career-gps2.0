@@ -63,7 +63,8 @@ export default function AgadaTantraChapter11() {
           </NCard>
 
           <div className="p-4 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5">
-            <NAccent bold className="block mb-2 text-lg">आयुर्वेदिक चिकित्सा (Management):</NAccent>
+            <NAccent bold className="block mb-2 text-lg">शास्त्रीय चिकित्सा-वर्णन (Historical curriculum):</NAccent>
+            <NText className="block mb-2 text-sm md:text-base">इन उपायों को modern first aid न मानें। Tourniquet न बांधें और घाव को काटें, चूसें या जलाएं नहीं; रोगी को स्थिर रखकर तुरंत अस्पताल ले जाएं।</NText>
             <p className="mb-2 italic opacity-80">सर्प विष में &apos;चतुर्विंशति उपक्रम&apos; (24 modalities) का प्रयोग होता है:</p>
             <ul className="list-disc list-inside space-y-2">
               <li><NText bold>अरिष्ट बन्धन (Tourniquet):</NText> दंश स्थान के 4 अंगुल ऊपर कपड़े या छाल से कसकर पट्टी बांधें ताकि विष पूरे शरीर में न फैले।</li>
@@ -105,9 +106,9 @@ export default function AgadaTantraChapter11() {
           <div className="p-4 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5">
             <NAccent bold className="block mb-2 text-lg">Modern Management &amp; Antidote:</NAccent>
             <ul className="space-y-2 list-disc list-inside">
-              <li><NText bold>Specific Antidote:</NText> <NAccent bold>Polyvalent ASV (Anti-Snake Venom)</NAccent> is the only definitive life-saving treatment. It neutralizes the venom of the Big Four snakes. It is administered via continuous IV infusion.</li>
-              <li><NText bold>For Neurotoxic Bites:</NText> Injection Neostigmine (with Atropine) is given to reverse muscle paralysis (especially in Cobra bites).</li>
-              <li><NText bold>First Aid (Do&apos;s and Don&apos;ts):</NText> Keep the patient completely immobilized. DO NOT cut the wound, DO NOT suck the venom, and DO NOT apply a tight tourniquet (use a crepe bandage instead). Administer Tetanus Toxoid (TT).</li>
+              <li><NText bold>Antivenom:</NText> Give an appropriate, regionally effective antivenom only when there is clinical/laboratory evidence of envenoming, in a facility prepared to treat anaphylaxis. Indian polyvalent ASV targets the &quot;Big Four&quot; but does not reliably neutralize every snake species.</li>
+              <li><NText bold>Neurotoxic bites:</NText> Airway protection and assisted ventilation can be lifesaving. A monitored atropine-neostigmine trial may help selected postsynaptic neurotoxic envenoming, but it is not effective for every species or a substitute for ventilation/antivenom.</li>
+              <li><NText bold>First aid:</NText> Keep the person still, remove rings/tight items, splint the limb and transport on a stretcher to a capable hospital. Do not cut, suck, ice, burn or apply a tight tourniquet. Pressure-immobilization bandaging is not routine for all Indian bites and should follow a local protocol for selected neurotoxic bites without significant swelling.</li>
             </ul>
           </div>
         </div>
@@ -143,10 +144,10 @@ export default function AgadaTantraChapter11() {
           </ul>
 
           <div className="p-4 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5">
-            <NAccent bold className="block mb-1">आयुर्वेदिक उपचार (Management):</NAccent>
+            <NAccent bold className="block mb-1">शास्त्रीय उपचार-वर्णन (Historical syllabus content):</NAccent>
             <ul className="list-disc list-inside space-y-1">
-              <li><NText bold>उत्कर्तन (Excision):</NText> सबसे पहले दंश स्थान को थोड़ा सा काट कर (Incision) विषैला खून बाहर निकाल दें और उसे आग से दाग (Cauterize) दें।</li>
-              <li><NText bold>लेप एवं पान:</NText> <NAccent bold>दशांग अगद (Dashanga Agada)</NAccent> लूता विष की सबसे अचूक औषधि है। इसका लेप भी किया जाता है और पीने के लिए भी दिया जाता है।</li>
+              <li>ग्रन्थों में उत्कर्तन, अग्निकर्म और दशांग अगद का वर्णन मिलता है। आधुनिक first aid में bite को काटना, जलाना या विष चूसना नहीं चाहिए।</li>
+              <li>घाव को साबुन-पानी से साफ करें और गंभीर दर्द, मांसपेशी ऐंठन, सांस की समस्या, फैलती सूजन या systemic symptoms में तत्काल चिकित्सा लें।</li>
             </ul>
           </div>
         </div>
@@ -170,9 +171,9 @@ export default function AgadaTantraChapter11() {
           <div className="p-4 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5 mt-4">
             <NAccent bold className="block mb-1">Modern Management:</NAccent>
             <ul className="list-disc list-inside space-y-1">
-              <li>Wash the site with soap and water. Apply cold packs (Ice) to reduce swelling.</li>
-              <li>Administer Analgesics (NSAIDs) for pain relief and Antibiotics to prevent secondary bacterial infection.</li>
-              <li>Specific Antivenom is available for Black Widow bites in severe cases.</li>
+              <li>Wash the site with soap and water and use a wrapped cool pack for short intervals; do not apply ice directly to skin.</li>
+              <li>Use clinician-recommended analgesia. Antibiotics are not routinely preventive and are reserved for evidence of secondary bacterial infection.</li>
+              <li>Severe systemic symptoms need emergency monitoring and supportive care; species-specific antivenom availability and indications vary by region.</li>
             </ul>
           </div>
         </div>
@@ -213,7 +214,8 @@ export default function AgadaTantraChapter11() {
           </ul>
 
           <div className="p-4 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5">
-            <NAccent bold className="block mb-1">आयुर्वेदिक उपचार (Management):</NAccent>
+            <NAccent bold className="block mb-1">शास्त्रीय उपचार-वर्णन (Historical curriculum):</NAccent>
+            <NText className="block mb-2 text-sm md:text-base">यह modern first aid नहीं है। गर्म सेंक, तेल या घरेलू antidote लगाने के बजाय साबुन-पानी से स्थान साफ करें, ठंडी पट्टी लगाएं और गंभीर लक्षणों में emergency care लें।</NText>
             <ul className="list-disc list-inside space-y-1">
               <li>वृश्चिक विष वात प्रकोपक होता है, इसलिए इसमें <NAccent bold>उष्ण (गर्म) चिकित्सा</NAccent> की जाती है।</li>
               <li>दंश स्थान पर गर्म सेंक (Fomentation) करना चाहिए।</li>
@@ -242,8 +244,8 @@ export default function AgadaTantraChapter11() {
           <div className="p-4 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5 mt-4">
             <NAccent bold className="block mb-1">Modern Management:</NAccent>
             <ul className="list-disc list-inside space-y-1">
-              <li><NText bold>Specific Antidote:</NText> <NAccent bold>Prazosin</NAccent> (an alpha-1 blocker) is the specific and highly effective drug for severe scorpion stings to reverse cardiovascular complications and pulmonary edema.</li>
-              <li>Local infiltration of 2% Lignocaine without adrenaline at the sting site for immediate pain relief.</li>
+              <li><NText bold>Hospital treatment:</NText> Severe envenoming requires close cardiorespiratory monitoring and treatment of shock, hypertension, arrhythmia or pulmonary edema. Prazosin is an important clinician-directed therapy for autonomic/cardiovascular toxicity in Indian red-scorpion envenoming, but it is not an antivenom.</li>
+              <li>Analgesia and any local anaesthetic must be selected and administered by a trained clinician; children and anyone with systemic symptoms need urgent evaluation.</li>
             </ul>
           </div>
         </div>
@@ -274,7 +276,8 @@ export default function AgadaTantraChapter11() {
               <li><NText bold>लक्षण (जलत्रास / Jalatrasa):</NText> <NAccent bold>यह इसका प्रमुख लक्षण है,</NAccent> जिसमें रोगी पानी को देखकर, सुनकर या छूकर भयंकर रूप से डरता है (Hydrophobia)।</li>
             </ul>
             <div className="p-4 border-l-4 border-[var(--theme-accent)] bg-[var(--theme-border)]/5">
-              <NAccent bold className="block mb-1">चिकित्सा:</NAccent>
+              <NAccent bold className="block mb-1">शास्त्रीय चिकित्सा-वर्णन (Historical curriculum):</NAccent>
+              <NText className="block mb-2 text-sm md:text-base">इसे modern treatment न मानें। घाव को काटें/जलाएं नहीं और धतूरा या अन्य पदार्थ न खिलाएं; तुरंत 15 मिनट धुलाई और rabies PEP assessment कराएं।</NText>
               <NText>दंश स्थान से तुरंत दूषित रक्त निकालें और गर्म घी से घाव को जला दें। धतूरे के बीज और श्वेत पुनर्नवा का लेप तथा पान कराएं।</NText>
             </div>
           </div>
@@ -288,13 +291,13 @@ export default function AgadaTantraChapter11() {
           <div className="space-y-4 pl-3 md:pl-6 text-base md:text-xl text-[var(--theme-text)]">
             <ul className="list-disc list-inside space-y-2">
               <li><NText bold>Pathology:</NText> Rabies is a highly fatal viral disease caused by the Rabies virus (Lyssavirus). It travels through peripheral nerves to the brain, causing severe, irreversible Encephalitis.</li>
-              <li><NText bold>Clinical Features:</NText> Hydrophobia (fear of water), Aerophobia (fear of drafts of air), hallucinations, <NAccent bold>excess salivation</NAccent>, and paralysis. Once symptoms appear, it is 100% fatal.</li>
+              <li><NText bold>Clinical Features:</NText> Painful swallowing spasms triggered by attempts to drink (hydrophobia), aerophobia, agitation, hallucinations, <NAccent bold>excess salivation</NAccent> or progressive paralysis. Once clinical symptoms appear, rabies is almost invariably fatal.</li>
             </ul>
             <div className="p-4 border-2 border-[var(--theme-border)] rounded-sm bg-white/20 dark:bg-black/10">
               <NAccent bold className="block mb-1 text-lg">Post-Exposure Prophylaxis (PEP):</NAccent>
               <ul className="list-disc list-inside space-y-2 mt-2 text-sm md:text-base">
-                <li><NText bold>Wound Care:</NText> <NAccent bold>This is the most crucial step.</NAccent> Wash the bite wound immediately and thoroughly with soap and continuous running water for at least 15 minutes to wash away the virus. DO NOT suture the wound.</li>
-                <li><NText bold>Immunization:</NText> Administer Human Rabies Immune Globulin (RIG) directly into and around the wound (Passive immunity), and a full course of the Anti-Rabies Vaccine (ARV) on days 0, 3, 7, 14, and 28.</li>
+                <li><NText bold>Wound Care:</NText> <NAccent bold>This is a crucial step.</NAccent> Wash and flush the wound immediately with soap and running water for about 15 minutes, then use a virucidal antiseptic when available. Avoid primary suturing where possible; if required, it should be minimal and performed after indicated immunoglobulin infiltration.</li>
+                <li><NText bold>Immunization:</NText> Start a WHO/nationally recommended rabies-vaccine schedule promptly. For eligible, previously unvaccinated category III exposures, infiltrate rabies immunoglobulin into and around all wounds as soon as possible; previously vaccinated people follow a different regimen and do not receive RIG.</li>
               </ul>
             </div>
           </div>
