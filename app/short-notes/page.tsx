@@ -7,8 +7,8 @@ const MASTER_INDEX = [
   { subject: "Charaka Samhita (Purvardha)", icon: "📜", status: "live", topics: [{ name: "Theory Chapters & Syllabus", link: "/short-notes/charaka-samhita", type: "theory", isReady: true }, { name: "Previous Year Papers (PYQ)", link: "#", type: "pyq", isReady: false }] },
   { subject: "Roga Nidan & Vikriti Vigyan", icon: "🔬", status: "live", topics: [{ name: "Theory Chapters & Syllabus", link: "/short-notes/roga-nidan", type: "theory", isReady: true }, { name: "Previous Year Papers (PYQ)", link: "#", type: "pyq", isReady: false }] },  
   { subject: "Swasth Vritta & Yoga", icon: "🧘‍♂️", status: "live", topics: [{ name: "Theory Chapters & Syllabus", link: "/short-notes/swasth-vritta", type: "theory", isReady: true }, { name: "Previous Year Papers (PYQ)", link: "#", type: "pyq", isReady: false }] },
-  { subject: "Dravyaguna Vigyan", icon: "🌿", status: "draft", topics: [{ name: "Theory Chapters & Syllabus", link: "#", type: "theory", isReady: false }, { name: "Previous Year Papers (PYQ)", link: "#", type: "pyq", isReady: false }] },
-  { subject: "Rasa Shastra & Bhaishajya", icon: "⚗️", status: "draft", topics: [{ name: "Theory Chapters & Syllabus", link: "#", type: "theory", isReady: false }, { name: "Previous Year Papers (PYQ)", link: "#", type: "pyq", isReady: false }] }
+  { subject: "Dravyaguna Vigyan", icon: "🌿", status: "live", topics: [{ name: "Theory Chapters & Syllabus", link: "/short-notes/dravyaguna", type: "theory", isReady: true }, { name: "Previous Year Papers (PYQ)", link: "#", type: "pyq", isReady: false }] },
+  { subject: "Rasa Shastra & Bhaishajya", icon: "⚗️", status: "live", topics: [{ name: "Theory Chapters & Syllabus", link: "/short-notes/rasa-shastra", type: "theory", isReady: true }, { name: "Previous Year Papers (PYQ)", link: "#", type: "pyq", isReady: false }] }
 ];
 
 export default function ShortNotesMasterIndex() {

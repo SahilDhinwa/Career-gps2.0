@@ -11,6 +11,8 @@ const publicJourneys = [
   "/mcq-practice/charaka/test-1",
   "/mcq-practice/rasa-shastra",
   "/mcq-practice/roga-nidana",
+  "/short-notes/dravyaguna",
+  "/short-notes/rasa-shastra",
   "/e-books",
 ];
 
@@ -77,6 +79,22 @@ test("new second-professional subjects expose chapter-wise practice", async ({ p
   await expect(page).toHaveURL(/\/mcq-practice\/roga-nidana\/chapter-wise$/);
   await expect(page.getByRole("link", { name: /Nidana Panchaka/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Rogi & Roga Pariksha/ })).toBeVisible();
+});
+
+test("new short-note subjects use chapter hubs and open exam-focused notes", async ({ page }, testInfo) => {
+  test.skip((testInfo.project.use.viewport?.width ?? 0) !== 1280, "Canonical functional viewport.");
+
+  await page.goto("/short-notes/dravyaguna");
+  await expect(page.getByRole("heading", { name: "Dravyaguna Vigyan" })).toBeVisible();
+  await page.getByRole("link", { name: /Rasapanchaka: Complete Framework/ }).click();
+  await expect(page).toHaveURL(/\/short-notes\/dravyaguna\/rasapanchaka$/);
+  await expect(page.getByRole("heading", { name: "Rasapanchaka: Complete Framework" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open the NCISM curriculum" })).toBeVisible();
+
+  await page.goto("/short-notes/rasa-shastra");
+  await expect(page.getByRole("heading", { name: "Rasashastra & Bhaishajya Kalpana" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Bhasma Pariksha/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Panchavidha Kashaya Kalpana/ })).toBeVisible();
 });
 
 test("rights-suspended resources cannot expose download links", async ({ page }, testInfo) => {
