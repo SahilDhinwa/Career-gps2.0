@@ -10,3 +10,4 @@ allowBuilds:
 overrides:
   '@grpc/grpc-js': 1.14.7
   'jwks-rsa': 3.2.2
+  'websocket-driver': 0.8.3
