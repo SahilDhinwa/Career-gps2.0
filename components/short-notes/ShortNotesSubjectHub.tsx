@@ -53,7 +53,7 @@ export function ShortNotesSubjectHub({
               <NCard className="h-full transition-colors group-hover:border-[var(--theme-accent)]">
                 <span className="font-sans text-sm font-black uppercase tracking-wider text-[var(--theme-accent)]">{chapter.paper}</span>
                 <h3 className="mt-2 text-xl font-bold text-[var(--theme-text)]">{chapter.title}</h3>
-                <p className="mt-2 font-sans text-base font-medium leading-relaxed text-[var(--theme-text)] opacity-70">{chapter.subtitle}</p>
+                <p className="mt-2 font-sans text-base font-medium leading-relaxed text-[var(--theme-text)]">{chapter.subtitle}</p>
                 <span className="mt-5 inline-flex font-sans text-base font-bold text-[var(--theme-accent)]">Open handwritten notes</span>
               </NCard>
             </Link>

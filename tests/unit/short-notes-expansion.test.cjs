@@ -30,6 +30,9 @@ test("new short-note subjects publish syllabus-linked chapter hubs", () => {
     assert.match(source, /sourceUrl=\{SOURCE\}/);
     assert.match(source, /examTargets=\{/);
   }
+
+  const sharedHub = read("components/short-notes/ShortNotesSubjectHub.tsx");
+  assert.doesNotMatch(sharedHub, /<p[^>]*opacity-[^>]*>\{chapter\.subtitle\}<\/p>/);
 });
 
 test("high-yield enumerations retain their required order", () => {
