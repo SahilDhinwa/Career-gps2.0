@@ -9,6 +9,8 @@ const publicJourneys = [
   "/bams-scholar",
   "/diagnosis-hub",
   "/mcq-practice/charaka/test-1",
+  "/mcq-practice/rasa-shastra",
+  "/mcq-practice/roga-nidana",
   "/e-books",
 ];
 
@@ -50,6 +52,23 @@ test("shared quiz player completes and persists guest result", async ({ page }, 
   await expect(page.getByRole("heading", { name: "Test Complete" })).toBeVisible();
   const stored = await page.evaluate(() => localStorage.getItem("atreya_guest_progress_v1"));
   expect(stored).toContain("quiz:charaka-test-1");
+});
+
+test("new second-professional subjects expose chapter-wise practice", async ({ page }, testInfo) => {
+  test.skip((testInfo.project.use.viewport?.width ?? 0) !== 1280, "Canonical functional viewport.");
+
+  await page.goto("/mcq-practice");
+  await page.getByRole("link", { name: /Rasa Shastra & B\.K\./ }).click();
+  await expect(page.getByRole("heading", { name: "Rasa Shastra & Bhaishajya Kalpana" })).toBeVisible();
+  await page.getByRole("link", { name: /Paribhasha & Bhasma Pariksha/ }).click();
+  await expect(page.getByText("Question 1 / 10")).toBeVisible();
+  await page.locator("button").filter({ has: page.locator("span[lang='hi']") }).first().click();
+  await expect(page.getByRole("button", { name: "Next Question" })).toBeVisible();
+
+  await page.goto("/mcq-practice/roga-nidana");
+  await expect(page.getByRole("heading", { name: "Roga Nidana & Vikriti Vigyana" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Nidana Panchaka/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Rogi & Roga Pariksha/ })).toBeVisible();
 });
 
 test("rights-suspended resources cannot expose download links", async ({ page }, testInfo) => {

@@ -32,20 +32,20 @@ const TEST_MODULES = [
   {
     id: "rasa-1",
     title: "Rasa Shastra & B.K.",
-    part: "Part 1",
-    questions: "20 Questions",
-    icon: <FlaskConical className="w-6 h-6 text-foreground/40" />,
-    link: "#",
-    status: "locked"
+    part: "Second Professional",
+    questions: "3 Chapter Modules",
+    icon: <FlaskConical className="w-6 h-6 text-amber-500" />,
+    link: "/mcq-practice/rasa-shastra",
+    status: "active"
   },
   {
     id: "roga-1",
     title: "Roga Nidana",
-    part: "Part 1",
-    questions: "20 Questions",
-    icon: <Stethoscope className="w-6 h-6 text-foreground/40" />,
-    link: "#",
-    status: "locked"
+    part: "Second Professional",
+    questions: "3 Chapter Modules",
+    icon: <Stethoscope className="w-6 h-6 text-amber-500" />,
+    link: "/mcq-practice/roga-nidana",
+    status: "active"
   }
 ];
 
