@@ -807,7 +807,7 @@ export default function LandingPage() {
                 id="support-atreya-heading"
                 className="mb-4 font-heading text-[clamp(1.75rem,4vw,3rem)] font-bold leading-tight tracking-[-0.025em] text-foreground"
               >
-                Help us keep high-quality Ayurveda learning accessible
+               Buy Me A Jet or Help us keep high-quality Ayurveda learning accessible
               </h2>
               <p className="max-w-2xl text-base leading-relaxed text-foreground/70 md:text-lg">
                 Your voluntary contribution supports curriculum-mapped notes,
