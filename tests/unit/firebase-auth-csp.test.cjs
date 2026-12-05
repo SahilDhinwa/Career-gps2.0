@@ -9,13 +9,19 @@ function read(relative) {
   return fs.readFileSync(path.join(root, relative), "utf8");
 }
 
-test("the content security policy permits Firebase authentication frames", () => {
-  const source = read("next.config.js");
+test("the content security policy permits the Firebase popup script and frames", async () => {
+  const nextConfig = require("../../next.config.js");
+  const siteHeaders = (await nextConfig.headers()).find(({ source }) => source === "/(.*)");
+  const policy = siteHeaders.headers.find(({ key }) => key === "Content-Security-Policy");
+  const directives = new Map(policy.value.split("; ").map((directive) => {
+    const [name, ...sources] = directive.split(" ");
+    return [name, sources];
+  }));
 
-  assert.match(
-    source,
-    /frame-src 'self' https:\/\/\*\.firebaseapp\.com https:\/\/\*\.web\.app/
-  );
+  assert.ok(directives.get("script-src").includes("https://apis.google.com"));
+  const frames = directives.get("frame-src");
+  assert.ok(frames.includes("https://*.firebaseapp.com"));
+  assert.ok(frames.includes("https://*.web.app"));
 });
 
 test("Firebase keeps the configured project authentication domain", () => {

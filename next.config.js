@@ -4,16 +4,19 @@ const nextConfig = {
     useTypeScriptCli: false,
   },
   async headers() {
-    const scriptSource = process.env.NODE_ENV === "production"
-      ? "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com"
-      : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com";
+    const scriptSources = ["'self'", "'unsafe-inline'"];
+    if (process.env.NODE_ENV !== "production") {
+      scriptSources.push("'unsafe-eval'");
+    }
+    // Firebase Auth loads Google's API and iframe libraries for popup sign-in.
+    scriptSources.push("https://apis.google.com", "https://checkout.razorpay.com");
     const csp = [
       "default-src 'self'",
       "base-uri 'self'",
       "object-src 'none'",
       "frame-ancestors 'none'",
       "form-action 'self'",
-      scriptSource,
+      `script-src ${scriptSources.join(" ")}`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
