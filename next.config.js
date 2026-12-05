@@ -3,6 +3,19 @@ const nextConfig = {
   experimental: {
     useTypeScriptCli: false,
   },
+  async rewrites() {
+    const firebaseProjectId =
+      process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+
+    if (!firebaseProjectId) {
+      return [];
+    }
+
+    return [{
+      source: "/__/auth/:path*",
+      destination: `https://${firebaseProjectId}.firebaseapp.com/__/auth/:path*`,
+    }];
+  },
   async headers() {
     const scriptSource = process.env.NODE_ENV === "production"
       ? "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com"
