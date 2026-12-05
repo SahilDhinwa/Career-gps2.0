@@ -55,6 +55,25 @@ test("diagnosis engine requires combined findings and returns deterministic cand
     ],
   });
   assert.equal(tension.candidate?.id, "evidence-tension-type-headache");
+
+  const copd = runDiagnosisEngine({
+    cluster: "respiratory",
+    selectedFilterIds: [
+      "sym-chronic-productive-cough-exertional-dyspnoea",
+      "par-smoking-biomass-exposure",
+      "par-post-bronchodilator-obstruction",
+    ],
+  });
+  assert.equal(copd.candidate?.id, "evidence-copd");
+
+  const appendicitis = runDiagnosisEngine({
+    cluster: "gi",
+    selectedFilterIds: [
+      "sym-migrating-right-lower-abdominal-pain",
+      "par-right-lower-quadrant-tenderness",
+    ],
+  });
+  assert.equal(appendicitis.candidate?.id, "evidence-acute-appendicitis");
 });
 
 test("evidence records and filter references remain internally valid", async () => {

@@ -101,7 +101,8 @@ test("verified diagnosis workspace filters findings and renders one candidate", 
 
   await page.goto("/diagnosis-hub");
   await expect(page.getByRole("heading", { name: /Diagnostic candidate/ })).toBeVisible();
-  await page.getByLabel("Body area").selectOption("head");
+  await page.getByRole("button", { name: "Headache & neurology", exact: true }).click();
+  await expect(page.getByLabel("Body area")).toHaveValue("head");
   await expect(page.getByRole("button", { name: /Bilateral pressing or tightening headache/ })).toBeVisible();
   await page.getByRole("button", { name: /Bilateral pressing or tightening headache/ }).click();
   await page.getByRole("button", { name: /Not worsened by routine physical activity/ }).click();
@@ -117,11 +118,15 @@ test("signup separates doctor and intern credential applications", async ({ page
   await page.goto("/account/signup");
 
   await page.getByRole("button", { name: /^Doctor / }).click();
+  await expect(page.getByRole("group", { name: "Professional verification" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Continue to signup" }).click();
   await expect(page.getByRole("group", { name: "Professional verification" })).toBeVisible();
   await expect(page.getByLabel("Registration number")).toBeVisible();
   await expect(page.getByLabel("Supervising doctor")).toHaveCount(0);
 
+  await page.getByRole("button", { name: "Change account type" }).click();
   await page.getByRole("button", { name: /^Medical intern / }).click();
+  await page.getByRole("button", { name: "Continue to signup" }).click();
   await expect(page.getByRole("group", { name: "Intern verification" })).toBeVisible();
   await expect(page.getByLabel("Provisional registration number")).toBeVisible();
   await expect(page.getByLabel("Supervising doctor")).toBeVisible();

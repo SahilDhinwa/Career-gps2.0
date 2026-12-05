@@ -140,6 +140,10 @@ function SignupForm() {
         : null
     );
 
+  const [signupStep, setSignupStep] = useState<"audience" | "details">(
+    "audience"
+  );
+
   const [credentialDraft, setCredentialDraft] =
     useState<CredentialDraft>(EMPTY_CREDENTIAL);
 
@@ -477,25 +481,43 @@ function SignupForm() {
       redirectUrl
     )}${isBatmanMode ? "&mode=batman" : ""}${audience ? `&audience=${audience}` : ""}`;
 
+  const selectedAudience = ACCOUNT_AUDIENCES.find(
+    (option) => option.id === audience
+  );
+
+  const continueToDetails = () => {
+    if (!audience) {
+      setError("Choose how you want to join ATREYA MED.");
+      return;
+    }
+
+    setError("");
+    setSignupStep("details");
+  };
+
   return (
     <div className="relative z-10 w-full max-w-3xl rounded-2xl border border-surfaceBorder bg-surface p-6 shadow-xl transition-colors duration-300 sm:p-8">
       {/* BRAND HEADER */}
 
       <div className="mb-8 select-none text-center">
-        <span className="mb-4 inline-block rounded-full border border-primary/30 px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-primary">
-          ATREYA MED • Choose Your Learning Path
+        <span className="mb-4 inline-block rounded-full border border-primary/30 px-4 py-1.5 text-xs font-extrabold uppercase tracking-[0.18em] text-primary">
+          {signupStep === "audience"
+            ? "ATREYA MED • Choose account type"
+            : `ATREYA MED • ${selectedAudience?.shortTitle ?? "Account"} signup`}
         </span>
 
         <h1 className="mb-2 font-heading text-3xl font-extrabold text-foreground">
-          Join ATREYA MED
+          {signupStep === "audience" ? "How would you like to join?" : "Complete your signup"}
         </h1>
 
         <p className="text-sm font-medium text-foreground/60">
-          One secure account, personalised for how you study and explore Ayurveda.
+          {signupStep === "audience"
+            ? "Choose one option first. Your relevant signup form will open next."
+            : `Enter the information required for a ${selectedAudience?.title.toLowerCase() ?? "member"} account.`}
         </p>
       </div>
 
-      <fieldset className="mb-6">
+      {signupStep === "audience" && <fieldset className="mb-6">
         <legend className="mb-3 text-sm font-bold text-foreground">
           I am joining as
         </legend>
@@ -511,8 +533,10 @@ function SignupForm() {
                 type="button"
                 aria-pressed={selected}
                 onClick={() => {
-                  setAudience(option.id);
-                  setCredentialDraft(EMPTY_CREDENTIAL);
+                  if (audience !== option.id) {
+                    setAudience(option.id);
+                    setCredentialDraft(EMPTY_CREDENTIAL);
+                  }
                   setError("");
                 }}
                 className={`rounded-xl border p-4 text-left transition-all ${
@@ -536,9 +560,46 @@ function SignupForm() {
         <p className="mt-3 text-xs leading-relaxed text-foreground/60">
           Doctor and intern accounts remain locked until an administrator verifies the submitted registration against the appropriate professional register. Intern access is supervised research access only.
         </p>
-      </fieldset>
+      </fieldset>}
 
-      {isClinicalAccountAudience(audience) && (
+      {signupStep === "audience" && (
+        <div className="mx-auto max-w-md">
+          {error && (
+            <div role="alert" className="mb-4 rounded-lg border border-red-900/50 bg-red-950/20 p-3 text-center text-sm font-medium text-red-500">
+              {error}
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={continueToDetails}
+            className="w-full rounded-lg bg-primary px-4 py-3 font-bold text-white transition-colors hover:bg-primaryHover"
+          >
+            Continue to signup
+          </button>
+          <p className="mt-6 text-center text-sm font-medium text-foreground/60">
+            Already an ATREYA scholar?{" "}
+            <Link href={loginHref} className="font-bold text-primary hover:underline">Log in</Link>
+          </p>
+        </div>
+      )}
+
+      {signupStep === "details" && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-surfaceBorder bg-background p-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-foreground/50">Selected account type</p>
+            <p className="mt-1 font-extrabold text-foreground">{selectedAudience?.title}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => { setSignupStep("audience"); setError(""); }}
+            className="rounded-lg border border-surfaceBorder bg-surface px-4 py-2 text-sm font-bold text-foreground hover:border-primary/50"
+          >
+            Change account type
+          </button>
+        </div>
+      )}
+
+      {signupStep === "details" && isClinicalAccountAudience(audience) && (
         <fieldset className="mb-6 rounded-2xl border border-primary/25 bg-primary/5 p-4 sm:p-5">
           <legend className="px-2 text-sm font-extrabold text-foreground">
             {audience === "doctor" ? "Professional verification" : "Intern verification"}
@@ -599,6 +660,7 @@ function SignupForm() {
         </fieldset>
       )}
 
+      {signupStep === "details" && <>
       {/* ERROR MESSAGE */}
 
       {error && (
@@ -752,6 +814,7 @@ function SignupForm() {
         <ShieldCheck className="h-4 w-4" />
         Authentication powered by Firebase
       </div>
+      </>}
 
       {/* CINEMATIC INTRO */}
 

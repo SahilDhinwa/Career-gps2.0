@@ -1,7 +1,7 @@
 import { EVIDENCE_BACKED_CONDITIONS } from "../../data/diagnosis/evidenceBackedConditions";
 import { SYMPTOM_FILTERS, type SystemClusterId } from "../../data/diagnosisDatabase";
 
-export const DIAGNOSIS_ENGINE_VERSION = "research-rules-2026.12.1";
+export const DIAGNOSIS_ENGINE_VERSION = "research-rules-2026.12.2";
 
 const WEIGHTS = {
   symptom: 4,

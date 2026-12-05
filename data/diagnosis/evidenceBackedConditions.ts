@@ -665,6 +665,323 @@ export const EVIDENCE_BACKED_CONDITIONS: EvidenceBackedCondition[] = [
       },
     ],
   },
+  {
+    id: "evidence-acute-appendicitis",
+    name: "Suspected acute appendicitis",
+    hindiName: "संदिग्ध तीव्र अपेंडिसाइटिस",
+    cluster: "gi",
+    summary:
+      "Appendicitis often begins with central abdominal pain that migrates to the right lower abdomen and worsens. Presentation can be atypical, so this pattern requires urgent independent surgical assessment rather than confirmation by symptoms alone.",
+    commonSymptoms: [
+      "Pain beginning around the navel and moving to the right lower abdomen",
+      "Pain worsened by movement, coughing or pressure",
+      "Nausea, vomiting or reduced appetite",
+      "Fever may occur",
+    ],
+    redFlags: [
+      "Severe or spreading abdominal pain, rigidity, sepsis features, pregnancy or an acutely unwell patient requires urgent hospital assessment.",
+    ],
+    keywords: ["appendicitis", "right iliac fossa", "RLQ pain", "migrating abdominal pain"],
+    matchingFilterIds: [
+      "sym-migrating-right-lower-abdominal-pain",
+      "par-right-lower-quadrant-tenderness",
+    ],
+    references: [
+      {
+        id: "nhs-appendicitis",
+        sourceTitle: "NHS — Appendicitis",
+        sourceUrl: "https://www.nhs.uk/conditions/appendicitis/",
+        locator: "Symptoms and diagnosis sections",
+        finding:
+          "The NHS describes central pain migrating to the right lower abdomen and explains that examination, blood or urine tests and imaging may be required because no single test always identifies appendicitis.",
+        safetyNote: `${checked}. This pattern is an urgent referral prompt, not a definitive diagnosis.`,
+        status: "authoritative_public_health",
+        tradition: "modern_clinical",
+      },
+    ],
+  },
+  {
+    id: "evidence-coeliac-disease",
+    name: "Suspected coeliac disease",
+    hindiName: "संदिग्ध सीलिएक रोग",
+    cluster: "gi",
+    summary:
+      "Coeliac disease can present with persistent gastrointestinal symptoms, weight loss, fatigue or unexplained anaemia. Serology is an initial investigation; positive results in young people and adults normally require specialist assessment and biopsy confirmation.",
+    commonSymptoms: [
+      "Persistent diarrhoea, abdominal pain or bloating",
+      "Unexplained weight loss or faltering growth",
+      "Fatigue or unexplained iron-deficiency anaemia",
+      "Symptoms may be broad or intermittent",
+    ],
+    redFlags: [
+      "Severe dehydration, gastrointestinal bleeding, marked weight loss or acute abdominal deterioration requires urgent assessment for alternative or complicated disease.",
+    ],
+    keywords: ["coeliac", "celiac", "gluten", "tTG", "malabsorption"],
+    matchingFilterIds: [
+      "sym-chronic-diarrhoea-bloating-weight-loss",
+      "par-positive-coeliac-serology",
+    ],
+    references: [
+      {
+        id: "nice-ng20-coeliac",
+        sourceTitle: "NICE NG20 — Coeliac disease",
+        sourceUrl: "https://www.nice.org.uk/guidance/ng20/chapter/Recommendations",
+        locator: "Recommendations 1.1.1–1.3.3",
+        finding:
+          "NICE recommends total IgA and IgA tissue transglutaminase as first-choice serology and specialist referral for positive results in young people and adults.",
+        safetyNote: `${checked}. Do not advise a gluten-free diet before diagnostic testing because reduced gluten intake can affect results.`,
+        status: "guideline_supported",
+        tradition: "modern_clinical",
+      },
+    ],
+  },
+  {
+    id: "evidence-copd",
+    name: "Suspected chronic obstructive pulmonary disease (COPD)",
+    hindiName: "संदिग्ध क्रॉनिक ऑब्सट्रक्टिव पल्मोनरी डिजीज",
+    cluster: "respiratory",
+    summary:
+      "COPD should be considered in an adult with persistent breathlessness or cough and a relevant inhalation exposure. Symptoms and exposure support suspicion, while quality-assured post-bronchodilator spirometry is required to confirm persistent airflow obstruction.",
+    commonSymptoms: [
+      "Exertional breathlessness",
+      "Chronic cough or regular sputum production",
+      "Wheeze or frequent winter bronchitis",
+      "Smoking, biomass-smoke or occupational exposure history",
+    ],
+    redFlags: [
+      "Severe breathlessness, cyanosis, confusion, chest pain, haemoptysis or low oxygen saturation requires urgent assessment.",
+    ],
+    keywords: ["COPD", "chronic bronchitis", "emphysema", "spirometry", "smoking"],
+    matchingFilterIds: [
+      "sym-chronic-productive-cough-exertional-dyspnoea",
+      "par-smoking-biomass-exposure",
+      "par-post-bronchodilator-obstruction",
+    ],
+    references: [
+      {
+        id: "nice-ng115-copd",
+        sourceTitle: "NICE NG115 — COPD in over 16s",
+        sourceUrl: "https://www.nice.org.uk/guidance/ng115/chapter/recommendations",
+        locator: "Recommendations 1.1.1–1.1.16",
+        finding:
+          "NICE recommends considering COPD in people over 35 with a risk factor and typical symptoms, and measuring post-bronchodilator spirometry to confirm the diagnosis.",
+        safetyNote: `${checked}. Symptoms or exposure without spirometry do not confirm COPD, and alternative cardiopulmonary causes must be considered.`,
+        status: "guideline_supported",
+        tradition: "modern_clinical",
+      },
+    ],
+  },
+  {
+    id: "evidence-cluster-headache",
+    name: "Cluster headache",
+    hindiName: "क्लस्टर सिरदर्द",
+    cluster: "head",
+    summary:
+      "Cluster headache causes severe or very severe unilateral pain around the eye or temple, commonly with same-side autonomic symptoms and restlessness. A first bout warrants specialist discussion about neuroimaging.",
+    commonSymptoms: [
+      "Severe one-sided orbital, supraorbital or temporal pain",
+      "Same-side tearing, eye redness or nasal congestion",
+      "Restlessness or agitation during attacks",
+      "Attacks occur in bouts with pain-free intervals",
+    ],
+    redFlags: [
+      "A first or sudden maximal headache, neurological deficit, fever, painful red eye or change in consciousness requires urgent investigation for another cause.",
+    ],
+    keywords: ["cluster headache", "unilateral orbital pain", "tearing", "autonomic headache"],
+    matchingFilterIds: [
+      "sym-severe-unilateral-orbital-headache",
+      "sym-ipsilateral-tearing-nasal-restlessness",
+    ],
+    references: [
+      {
+        id: "nice-cg150-cluster",
+        sourceTitle: "NICE CG150 — Headaches in over 12s",
+        sourceUrl: "https://www.nice.org.uk/guidance/cg150/chapter/recommendations",
+        locator: "Recommendation 1.2.1 and table 1; recommendation 1.3.34",
+        finding:
+          "NICE distinguishes cluster headache through severe unilateral orbital or temporal pain with ipsilateral autonomic features or restlessness, and advises discussion of imaging for a first bout.",
+        safetyNote: `${checked}. Red-flag headache features override this pattern and require urgent assessment.`,
+        status: "guideline_supported",
+        tradition: "modern_clinical",
+      },
+    ],
+  },
+  {
+    id: "evidence-acute-sinusitis",
+    name: "Acute sinusitis pattern",
+    hindiName: "तीव्र साइनुसाइटिस पैटर्न",
+    cluster: "head",
+    summary:
+      "Acute sinusitis can produce nasal blockage or discharge with facial pain or pressure. Persistence beyond about 10 days, purulent discharge, severe unilateral pain or deterioration after initial improvement makes a bacterial cause more likely but does not establish it.",
+    commonSymptoms: [
+      "Nasal blockage or discharge",
+      "Facial pain, pressure or dental-area pain",
+      "Reduced smell or fever may occur",
+      "Symptoms often follow an upper respiratory infection",
+    ],
+    redFlags: [
+      "Periorbital swelling, displaced eye, double vision, reduced visual acuity, severe frontal headache, meningism or focal neurological signs requires hospital referral.",
+    ],
+    keywords: ["sinusitis", "facial pressure", "purulent nasal discharge", "nasal obstruction"],
+    matchingFilterIds: [
+      "sym-facial-pain-purulent-nasal-discharge",
+      "upa-persistent-ten-days-double-worsening",
+    ],
+    references: [
+      {
+        id: "nice-ng79-sinusitis",
+        sourceTitle: "NICE NG79 — Acute sinusitis",
+        sourceUrl: "https://www.nice.org.uk/guidance/ng79/chapter/Recommendations",
+        locator: "Recommendations 1.1.1–1.1.9 and symptoms-and-signs evidence discussion",
+        finding:
+          "NICE describes the usual 2-to-3-week course and recommends reassessment for marked worsening; bacterial features are more likely when several characteristic findings coexist.",
+        safetyNote: `${checked}. The engine does not determine whether antibiotics are indicated.`,
+        status: "guideline_supported",
+        tradition: "modern_clinical",
+      },
+    ],
+  },
+  {
+    id: "evidence-cellulitis-erysipelas",
+    name: "Suspected cellulitis or erysipelas",
+    hindiName: "संदिग्ध सेल्युलाइटिस या एरिसिपेलस",
+    cluster: "skin",
+    summary:
+      "Cellulitis and erysipelas are bacterial skin infections that typically cause a painful, warm, red and swollen area. Other inflammatory and vascular causes of redness must be excluded, including on darker skin where erythema can be less visible.",
+    commonSymptoms: [
+      "Painful, warm and swollen skin",
+      "Expanding redness or colour change",
+      "Usually affects one side",
+      "Fever or systemic symptoms may occur",
+    ],
+    redFlags: [
+      "Rapid progression, severe pain out of proportion, sepsis, immunosuppression, eye or nose involvement, or suspected necrotising infection requires urgent hospital assessment.",
+    ],
+    keywords: ["cellulitis", "erysipelas", "skin infection", "red hot swollen skin"],
+    matchingFilterIds: [
+      "sym-painful-red-hot-expanding-skin",
+      "par-unilateral-skin-swelling-fever",
+    ],
+    references: [
+      {
+        id: "nice-ng141-cellulitis",
+        sourceTitle: "NICE NG141 — Cellulitis and erysipelas",
+        sourceUrl: "https://www.nice.org.uk/guidance/ng141/chapter/Recommendations",
+        locator: "Recommendations 1.1.1–1.1.8",
+        finding:
+          "NICE advises excluding non-infectious causes of skin redness and assessing severity, infection site, exposure risks and underlying conditions.",
+        safetyNote: `${checked}. Colour change can be subtle on darker skin and remote symptom selection cannot exclude deep or necrotising infection.`,
+        status: "guideline_supported",
+        tradition: "modern_clinical",
+      },
+    ],
+  },
+  {
+    id: "evidence-acute-pyelonephritis",
+    name: "Suspected acute pyelonephritis",
+    hindiName: "संदिग्ध तीव्र पायलोनेफ्राइटिस",
+    cluster: "urinary",
+    summary:
+      "Upper urinary tract infection should be considered when urinary symptoms occur with fever, flank pain or costovertebral-angle tenderness. Urine culture and clinical severity help guide confirmation and management.",
+    commonSymptoms: [
+      "Fever or rigors",
+      "Flank or back pain",
+      "Burning, frequency or urgency of urination",
+      "Nausea or vomiting may occur",
+    ],
+    redFlags: [
+      "Sepsis features, pregnancy, obstruction, significant dehydration, inability to take fluids, diabetes or immunosuppression requires urgent referral or specialist advice.",
+    ],
+    keywords: ["pyelonephritis", "kidney infection", "flank pain", "CVA tenderness", "UTI"],
+    matchingFilterIds: [
+      "sym-flank-pain-fever",
+      "sym-dysuria-frequency",
+      "par-cva-tenderness",
+    ],
+    references: [
+      {
+        id: "nice-ng111-pyelonephritis",
+        sourceTitle: "NICE NG111 — Acute pyelonephritis",
+        sourceUrl: "https://www.nice.org.uk/guidance/ng111/chapter/recommendations",
+        locator: "Recommendations 1.1.1–1.1.11",
+        finding:
+          "NICE recommends urine culture and susceptibility testing and hospital referral when symptoms or signs suggest a more serious illness such as sepsis.",
+        safetyNote: `${checked}. Lower UTI and renal stones can overlap; severity and obstruction risk must be assessed independently.`,
+        status: "guideline_supported",
+        tradition: "modern_clinical",
+      },
+    ],
+  },
+  {
+    id: "evidence-type-2-diabetes",
+    name: "Possible type 2 diabetes mellitus",
+    hindiName: "संभावित टाइप 2 मधुमेह",
+    cluster: "cardiometabolic",
+    summary:
+      "Type 2 diabetes may be asymptomatic or present with polyuria, thirst, fatigue, recurrent infection or weight loss. Diagnosis depends on appropriately interpreted laboratory glucose or HbA1c results, with repeat confirmation when required.",
+    commonSymptoms: [
+      "Frequent urination and excessive thirst",
+      "Fatigue or blurred vision",
+      "Unexplained weight loss",
+      "Recurrent skin or genital infections",
+    ],
+    redFlags: [
+      "Vomiting, abdominal pain, deep breathing, dehydration, drowsiness or very high glucose may indicate a hyperglycaemic emergency and needs immediate assessment.",
+    ],
+    keywords: ["type 2 diabetes", "hyperglycaemia", "HbA1c", "polyuria", "polydipsia"],
+    matchingFilterIds: [
+      "sym-polyuria-polydipsia-weight-loss",
+      "par-diabetes-range-hba1c-glucose",
+    ],
+    references: [
+      {
+        id: "nice-ph38-type2-diagnosis",
+        sourceTitle: "NICE PH38 — Type 2 diabetes risk identification",
+        sourceUrl: "https://www.nice.org.uk/guidance/ph38/chapter/Recommendations",
+        locator: "Recommendations on blood testing and possible type 2 diabetes",
+        finding:
+          "NICE identifies fasting plasma glucose of at least 7.0 mmol/L or HbA1c of at least 48 mmol/mol (6.5%) as possible type 2 diabetes and describes confirmation when the person has no symptoms.",
+        safetyNote: `${checked}. Pregnancy, acute illness, haemoglobin disorders and other factors can change the appropriate test or interpretation.`,
+        status: "guideline_supported",
+        tradition: "modern_clinical",
+      },
+    ],
+  },
+  {
+    id: "evidence-chronic-heart-failure",
+    name: "Suspected chronic heart failure",
+    hindiName: "संदिग्ध दीर्घकालिक हृदय विफलता",
+    cluster: "cardiometabolic",
+    summary:
+      "Heart failure may present with exertional breathlessness, orthopnoea, fatigue and peripheral oedema. History and examination raise suspicion; NT-proBNP guides referral and specialist clinical assessment with echocardiography is required for confirmation.",
+    commonSymptoms: [
+      "Breathlessness on exertion",
+      "Breathlessness when lying flat or waking at night",
+      "Ankle or leg swelling",
+      "Fatigue and reduced exercise tolerance",
+    ],
+    redFlags: [
+      "Acute breathlessness at rest, chest pain, syncope, confusion, cyanosis or haemodynamic instability requires emergency assessment.",
+    ],
+    keywords: ["heart failure", "orthopnoea", "oedema", "NT-proBNP", "dyspnoea"],
+    matchingFilterIds: [
+      "sym-exertional-breathlessness-orthopnoea-oedema",
+      "par-raised-ntprobnp",
+    ],
+    references: [
+      {
+        id: "nice-ng106-heart-failure",
+        sourceTitle: "NICE NG106 — Chronic heart failure in adults",
+        sourceUrl: "https://www.nice.org.uk/guidance/ng106/chapter/recommendations",
+        locator: "Recommendations 1.2.1–1.2.13",
+        finding:
+          "NICE recommends clinical assessment and NT-proBNP measurement for suspected heart failure, followed by referral and echocardiography according to the result.",
+        safetyNote: `${checked}. NT-proBNP is not diagnostic by itself and can be influenced by several cardiac and non-cardiac conditions.`,
+        status: "guideline_supported",
+        tradition: "modern_clinical",
+      },
+    ],
+  },
 ];
 
 export function validateEvidenceBackedConditions(

@@ -15,12 +15,13 @@ test("diagnosis hub ships a credential-gated outcome-validation workflow", () =>
     "utf8"
   );
 
-  assert.ok((conditions.match(/id: "evidence-/g) || []).length >= 18);
+  assert.ok((conditions.match(/id: "evidence-/g) || []).length >= 27);
   assert.match(conditions, /https:\/\/(www\.)?(nice|who|cdc)\./);
   assert.match(conditions, /validateEvidenceBackedConditions/);
   assert.match(client, /Verified professionals only/);
   assert.match(client, /Diagnostic candidate &amp; outcome validation/);
   assert.match(client, /Body area/);
+  assert.match(client, /Choose body area or system/);
   assert.match(client, /Main symptom/);
   assert.match(client, /Relief, trigger or observed sign/);
   assert.match(client, /Patient outcome cards/);
@@ -45,5 +46,7 @@ test("signup separates doctors and interns and collects credentials after select
   assert.match(signup, /Intern verification/);
   assert.match(signup, /Supervisor registration number/);
   assert.match(signup, /remain locked until an administrator verifies/);
+  assert.match(signup, /Continue to signup/);
+  assert.match(signup, /Change account type/);
   assert.match(signup, /ensureScholarProfile\([\s\S]*audience/);
 });

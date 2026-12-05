@@ -111,6 +111,14 @@ export default function DiagnosisHubClient({ evidenceConditions, filters, refere
     setSelectedFilters((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]);
     setCandidate(null); setEngineMessage(""); setCaseMessage("");
   };
+  const selectCluster = (value: Exclude<SystemClusterId, "all"> | "") => {
+    setCluster(value);
+    setSelectedFilters([]);
+    setOptionSearch("");
+    setCandidate(null);
+    setEngineMessage("");
+    setCaseMessage("");
+  };
   const reset = () => {
     setCluster(""); setSelectedFilters([]); setOptionSearch(""); setCandidate(null);
     setEngineMessage(""); setCaseMessage(""); setExpandedEvidence(false);
@@ -178,8 +186,18 @@ export default function DiagnosisHubClient({ evidenceConditions, filters, refere
 
         <section className="mt-8 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0D1915] sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="flex items-center gap-2 text-sm font-black"><Filter className="h-4 w-4 text-emerald-700"/>Clinical findings</p><p className="mt-1 text-sm text-slate-500">Options change with the selected body area. Use the dropdowns or the independent finding buttons.</p></div><button type="button" onClick={reset} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold dark:border-slate-700"><RotateCcw className="h-4 w-4"/>Reset</button></div>
+          <fieldset className="mt-6 rounded-2xl border border-emerald-900/15 bg-emerald-50/60 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/15">
+            <legend className="px-2 text-sm font-black text-emerald-950 dark:text-emerald-100">Choose body area or system</legend>
+            <p className="mb-4 text-sm text-slate-600 dark:text-slate-300">Body areas remain available as their own list. Selecting one changes the symptom and observed-sign choices below.</p>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {CLUSTERS.map((item) => {
+                const active = cluster === item.id;
+                return <button key={item.id} type="button" aria-pressed={active} onClick={() => selectCluster(item.id)} className={`rounded-xl border px-4 py-3 text-left text-sm font-bold transition ${active ? "border-emerald-700 bg-emerald-700 text-white shadow-sm" : "border-emerald-900/15 bg-white text-slate-800 hover:border-emerald-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"}`}>{item.label}</button>;
+              })}
+            </div>
+          </fieldset>
           <div className="mt-6 grid gap-4 lg:grid-cols-3">
-            <Select label="Body area" value={cluster} onChange={(value) => { setCluster(value as typeof cluster); setSelectedFilters([]); setCandidate(null); }} options={CLUSTERS.map((item) => ({ value: item.id, label: item.label }))} placeholder="Choose body area" />
+            <Select label="Body area" value={cluster} onChange={(value) => selectCluster(value as typeof cluster)} options={CLUSTERS.map((item) => ({ value: item.id, label: item.label }))} placeholder="Choose body area" />
             <Select label="Main symptom" value="" onChange={(value) => value && toggle(value)} options={symptoms.filter((item) => !selectedFilters.includes(item.id)).map((item) => ({ value: item.id, label: item.label }))} placeholder="Add a symptom" disabled={!cluster}/>
             <Select label="Relief, trigger or observed sign" value="" onChange={(value) => value && toggle(value)} options={signs.filter((item) => !selectedFilters.includes(item.id)).map((item) => ({ value: item.id, label: item.label }))} placeholder="Add a pattern or sign" disabled={!cluster}/>
           </div>
