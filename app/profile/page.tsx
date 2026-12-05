@@ -69,7 +69,7 @@ const LEARNING_MODULES = [
     id: "diagnosis",
     title: "Clinical Diagnosis Hub",
     description:
-      "Study differential diagnosis, classical lakshana, and clinical reasoning.",
+      "Run credential-gated diagnostic research and resolve patient outcomes.",
     href: "/diagnosis-hub",
     icon: Stethoscope,
     tag: "CLINICAL",
@@ -105,7 +105,7 @@ const RESOURCE_MODULES = [
   {
     title: "Clinical Learning",
     description:
-      "Access the differential diagnosis learning interface.",
+      "Open the verified clinician research workspace.",
     href: "/diagnosis-hub",
     icon: ClipboardList,
   },
@@ -133,7 +133,7 @@ const OPERATIVES = [
     name: "Clinical Operative",
     role: "TIER III // CLINICAL",
     directive:
-      "Clinical reasoning, differential diagnosis and diagnostic learning.",
+      "Credential-gated diagnostic research and outcome validation.",
     actionLabel: "OPEN DIAGNOSIS",
     icon: Stethoscope,
   },
@@ -654,6 +654,61 @@ export default function UserProfile() {
             </button>
           </div>
         </section>
+
+        {(userData?.audience === "doctor" || userData?.audience === "intern") && (
+          <section
+            className="mb-8 rounded-sm border border-surfaceBorder bg-surface/80 p-6 shadow-lg backdrop-blur-md"
+            aria-labelledby="clinical-access-heading"
+          >
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+                  Professional access
+                </p>
+                <h2
+                  id="clinical-access-heading"
+                  className="mt-1 font-heading text-xl font-bold text-foreground"
+                >
+                  {userData.audience === "doctor"
+                    ? "Doctor credential"
+                    : "Intern credential"}
+                </h2>
+                <p className="mt-2 text-sm text-foreground/70">
+                  Status:{" "}
+                  <span className="font-bold capitalize text-foreground">
+                    {userData.credentialVerification?.status || "pending"}
+                  </span>
+                  {userData.audience === "intern"
+                    ? " · supervised research access only"
+                    : ""}
+                </p>
+                {userData.credentialVerification?.status === "verified" && (
+                  <p className="mt-1 text-xs text-foreground/60">
+                    Research authorization:{" "}
+                    <strong className="text-foreground">
+                      {userData.researchAuthorization?.status || "required"}
+                    </strong>
+                    {userData.researchAuthorization?.validUntil
+                      ? ` · valid through ${userData.researchAuthorization.validUntil}`
+                      : ""}
+                  </p>
+                )}
+                <p className="mt-1 max-w-2xl text-xs leading-relaxed text-foreground/60">
+                  Patient records use coded references. The research candidate
+                  never replaces examination, independent testing, treatment
+                  decisions or emergency escalation.
+                </p>
+              </div>
+              <Link
+                href="/diagnosis-hub"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-sm bg-primary px-5 py-3 text-sm font-bold text-white hover:bg-primaryHover"
+              >
+                Open research workspace
+                <ArrowUpRight size={16} />
+              </Link>
+            </div>
+          </section>
+        )}
 
         {/* BATMAN OPERATIVE MATRIX */}
         {isBatman && (

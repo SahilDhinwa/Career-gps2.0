@@ -22,7 +22,8 @@ export default async function OldSignupPage({
   }
 
   if (
-    params.audience === "clinical" ||
+    params.audience === "doctor" ||
+    params.audience === "intern" ||
     params.audience === "exam" ||
     params.audience === "explorer"
   ) {

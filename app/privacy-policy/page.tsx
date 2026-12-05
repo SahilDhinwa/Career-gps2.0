@@ -51,9 +51,23 @@ export default function PrivacyPolicyPage() {
                 <strong>Account Details:</strong> Your name, email address,
                 profile photo (if signing in via Google/Firebase Auth), and
                 unique user identifier. If you choose one, we also store your
-                learning audience (clinical learner, BAMS/AIAPGET learner, or
-                Ayurveda explorer) to personalise educational navigation. This
-                selection is not professional credential verification.
+                account audience (doctor, medical intern, BAMS/AIAPGET learner,
+                or Ayurveda explorer) to personalise navigation.
+              </li>
+              <li>
+                <strong>Professional Credential Application:</strong> For doctor
+                and intern applicants, qualification, registration number,
+                registering council, state, institution and, for interns,
+                supervisor and expected-completion details. Access remains
+                blocked until an administrator records a manual registry check.
+              </li>
+              <li>
+                <strong>Coded Clinical Research Records:</strong> A coded patient
+                reference, selected findings, generated research candidate,
+                rules-engine version, clinician outcome, final diagnosis,
+                confirmation basis and test or follow-up summary. Do not enter a
+                patient&apos;s name, contact details, full report, address or other
+                direct identifier.
               </li>
               <li>
                 <strong>Academic Progress:</strong> Syllabus checklist progress,
@@ -97,6 +111,11 @@ export default function PrivacyPolicyPage() {
                 for your selected learning audience.
               </li>
               <li>
+                Verify professional applications and operate the clinician-only
+                diagnostic research pilot, including outcome validation, safety
+                monitoring, audit and model-performance analysis.
+              </li>
+              <li>
                 Protect the platform against spam, unauthorized access, and
                 automated abuse.
               </li>
@@ -137,7 +156,30 @@ export default function PrivacyPolicyPage() {
 
           <section className="space-y-2 text-sm text-foreground/80 leading-relaxed">
             <h2 className="font-heading text-lg font-bold text-foreground">
-              5. Minors
+              5. Clinical Research Safeguards
+            </h2>
+            <p>
+              The Diagnosis Hub is a restricted research workflow, not a
+              validated autonomous diagnosis or treatment service. Participating
+              clinicians must continue ordinary examination, testing, treatment
+              and emergency escalation independently. Research use must follow
+              the approved protocol, consent process and applicable ethics or
+              institutional review. Intern access is supervised. We restrict the
+              product to coded references and role-gated server APIs; authorised
+              administrators may review credential and research audit records.
+            </p>
+            <p>
+              Clinical research retention, access and deletion are governed by
+              the approved study protocol and applicable legal, ethical and
+              medical-record obligations. De-identification requests may be
+              limited where an audit record must be preserved by law or an
+              approved research protocol.
+            </p>
+          </section>
+
+          <section className="space-y-2 text-sm text-foreground/80 leading-relaxed">
+            <h2 className="font-heading text-lg font-bold text-foreground">
+              6. Minors
             </h2>
             <p>
               Account holders must be at least 18 years old. A learner under 18
@@ -150,7 +192,7 @@ export default function PrivacyPolicyPage() {
 
           <section className="space-y-2 text-sm text-foreground/80 leading-relaxed">
             <h2 className="font-heading text-lg font-bold text-foreground">
-              6. Data Retention &amp; Deletion Requests
+              7. Data Retention &amp; Deletion Requests
             </h2>
             <p>
               Account and study data is retained while your account remains
@@ -172,7 +214,7 @@ export default function PrivacyPolicyPage() {
 
           <section className="space-y-2 text-sm text-foreground/80 leading-relaxed border-t border-surfaceBorder pt-5">
             <h2 className="font-heading text-lg font-bold text-foreground">
-              7. Contact &amp; Grievance Officer
+              8. Contact &amp; Grievance Officer
             </h2>
             <p>
               <strong>{MERCHANT_INFO.legalName}</strong> —{" "}

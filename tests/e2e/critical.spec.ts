@@ -61,38 +61,72 @@ test("rights-suspended resources cannot expose download links", async ({ page },
   }
 });
 
-test("diagnosis hub filters evidence-backed topics without rendering every result", async ({ page }, testInfo) => {
+test("diagnosis hub is credential-gated for signed-out visitors", async ({ page }, testInfo) => {
   test.skip((testInfo.project.use.viewport?.width ?? 0) !== 1280, "Canonical functional viewport.");
   await page.goto("/diagnosis-hub");
-  await expect(page.getByRole("heading", { name: "Evidence-backed clinical topics" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Show 6 more topics/ })).toBeVisible();
-  await page.locator("select").nth(0).selectOption("fever");
-  await page.locator("select").nth(1).selectOption("sym-high-fever-body-ache-rash");
-  await expect(page.getByRole("heading", { name: "Dengue", exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Malaria", exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Clinical Evidence & References" }).click();
-  await expect(page.getByRole("link", { name: "Read source" })).toHaveAttribute(
-    "href",
-    "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue",
-  );
+  await expect(page.getByRole("heading", { name: "Verified professionals only" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Apply as doctor" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Apply as intern" })).toBeVisible();
 });
 
-test("signup personalizes one account for three learning audiences", async ({ page }, testInfo) => {
+test("verified diagnosis workspace filters findings and renders one candidate", async ({ page }, testInfo) => {
+  test.skip((testInfo.project.use.viewport?.width ?? 0) !== 1280, "Canonical functional viewport.");
+  await page.route("**/api/clinical/access", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ authenticated: true, status: "verified", applicantType: "doctor", accessMode: "independent_research" }),
+  }));
+  await page.route("**/api/clinical/cases", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ cases: [] }),
+  }));
+  await page.route("**/api/clinical/diagnose", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      candidate: {
+        id: "evidence-tension-type-headache",
+        name: "Tension-type headache",
+        hindiName: "तनाव-प्रकार का सिरदर्द",
+        fitScore: 94,
+        matchedFilterIds: ["sym-bilateral-pressing-headache", "upa-not-worse-routine-activity"],
+        rationale: ["Bilateral pressing or tightening headache", "Not worsened by routine physical activity"],
+        redFlags: ["Urgent red flags still require assessment."],
+        engineVersion: "research-rules-test",
+      },
+      insufficientReason: null,
+    }),
+  }));
+
+  await page.goto("/diagnosis-hub");
+  await expect(page.getByRole("heading", { name: /Diagnostic candidate/ })).toBeVisible();
+  await page.getByLabel("Body area").selectOption("head");
+  await expect(page.getByRole("button", { name: /Bilateral pressing or tightening headache/ })).toBeVisible();
+  await page.getByRole("button", { name: /Bilateral pressing or tightening headache/ }).click();
+  await page.getByRole("button", { name: /Not worsened by routine physical activity/ }).click();
+  await page.getByRole("checkbox", { name: /I understand these restrictions/ }).check();
+  await page.getByRole("button", { name: "Generate diagnostic candidate" }).click();
+  await expect(page.getByRole("heading", { name: "Tension-type headache" })).toBeVisible();
+  await expect(page.getByText("pattern fit / 100")).toBeVisible();
+  await expect(page.getByText(/disease topics|diseases available/i)).toHaveCount(0);
+});
+
+test("signup separates doctor and intern credential applications", async ({ page }, testInfo) => {
   test.skip((testInfo.project.use.viewport?.width ?? 0) !== 1280, "Canonical functional viewport.");
   await page.goto("/account/signup");
 
-  const paths = [
-    ["Doctors & interns", "Create Clinical learner Account"],
-    ["BAMS & AIAPGET learners", "Create Exam learner Account"],
-    ["Ayurveda explorers", "Create Ayurveda explorer Account"],
-  ] as const;
+  await page.getByRole("button", { name: /^Doctor / }).click();
+  await expect(page.getByRole("group", { name: "Professional verification" })).toBeVisible();
+  await expect(page.getByLabel("Registration number")).toBeVisible();
+  await expect(page.getByLabel("Supervising doctor")).toHaveCount(0);
 
-  for (const [path, buttonName] of paths) {
-    await page.getByRole("button", { name: new RegExp(path) }).click();
-    await expect(page.getByRole("button", { name: buttonName })).toBeVisible();
-  }
-
-  await expect(page.getByText(/does not verify medical credentials/i)).toBeVisible();
+  await page.getByRole("button", { name: /^Medical intern / }).click();
+  await expect(page.getByRole("group", { name: "Intern verification" })).toBeVisible();
+  await expect(page.getByLabel("Provisional registration number")).toBeVisible();
+  await expect(page.getByLabel("Supervising doctor")).toBeVisible();
+  await expect(page.getByLabel("Supervisor registration number")).toBeVisible();
+  await expect(page.getByLabel("Expected internship completion")).toBeVisible();
 });
 
 test("mobile navigation exposes and restores accessible state", async ({ page }, testInfo) => {

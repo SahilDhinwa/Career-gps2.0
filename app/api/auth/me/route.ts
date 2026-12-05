@@ -26,6 +26,21 @@ export async function GET(request: NextRequest) {
           email: typeof profile.email === "string" ? profile.email : user.email,
           displayName: typeof profile.displayName === "string" ? profile.displayName : user.name,
           photoURL: typeof profile.photoURL === "string" ? profile.photoURL : null,
+          audience: typeof profile.audience === "string" ? profile.audience : null,
+          credentialVerification:
+            profile.credentialVerification &&
+            typeof profile.credentialVerification === "object"
+              ? {
+                  status:
+                    typeof profile.credentialVerification.status === "string"
+                      ? profile.credentialVerification.status
+                      : "pending",
+                  applicantType:
+                    typeof profile.credentialVerification.applicantType === "string"
+                      ? profile.credentialVerification.applicantType
+                      : null,
+                }
+              : null,
         },
         role: user.isAdmin ? "admin" : "user",
         entitlement: {

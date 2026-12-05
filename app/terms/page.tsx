@@ -42,10 +42,12 @@ export default function TermsPage() {
               <strong>Medical &amp; Educational Disclaimer:</strong> All content
               on {MERCHANT_INFO.brandName}—including handwritten BAMS notes,
               Dravyaguna monographs, Dinacharya modules, and the Differential
-              Diagnosis Hub—is provided strictly for{" "}
-              <strong>educational and clinical reference purposes</strong>. It
-              is not a substitute for independent licensed clinical judgment,
-              patient examination, or emergency medical care.
+              Diagnosis Hub—has a stated educational or restricted research
+              purpose. The Diagnosis Hub produces a research candidate, not a
+              confirmed diagnosis, prescription or test order. It is not a
+              substitute for independent licensed clinical judgment, patient
+              examination, investigation, treatment, supervision, or emergency
+              medical care.
             </p>
           </div>
 
@@ -66,6 +68,22 @@ export default function TermsPage() {
                 Refund &amp; Cancellation Policy
               </Link>
               .
+            </p>
+          </section>
+
+          <section className="space-y-2 text-sm text-foreground/80 leading-relaxed">
+            <h2 className="font-heading text-lg font-bold text-foreground">
+              Clinical research access
+            </h2>
+            <p>
+              Doctor and intern access requires a truthful professional
+              application and manual verification. Verification may be revoked
+              if a registration expires, cannot be confirmed, or the account is
+              misused. Interns may use the workspace only under the named
+              supervisor. Participants must use coded patient references, obtain
+              consent required by the approved protocol, avoid direct patient
+              identifiers, and record outcomes honestly. Platform output must
+              not determine care or delay urgent escalation.
             </p>
           </section>
 

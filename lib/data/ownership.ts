@@ -11,6 +11,8 @@ export const COLLECTIONS = {
   paymentOrders: "payment_orders",
   paymentEvents: "payment_events",
   adminAuditLogs: "admin_audit_logs",
+  clinicalCases: "clinical_cases",
+  clinicalCredentialReviews: "clinical_credential_reviews",
   progress: "progress",
 } as const;
 

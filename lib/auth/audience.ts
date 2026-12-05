@@ -1,10 +1,17 @@
 export const ACCOUNT_AUDIENCES = [
   {
-    id: "clinical",
-    title: "Doctors & interns",
-    shortTitle: "Clinical learner",
+    id: "doctor",
+    title: "Doctor",
+    shortTitle: "Doctor",
     description:
-      "Clinical reasoning, evidence review and differential-diagnosis learning.",
+      "Apply for verified access to the supervised diagnostic research workspace.",
+  },
+  {
+    id: "intern",
+    title: "Medical intern",
+    shortTitle: "Medical intern",
+    description:
+      "Apply for supervised research access using provisional registration and institution details.",
   },
   {
     id: "exam",
@@ -25,11 +32,22 @@ export const ACCOUNT_AUDIENCES = [
 export type AccountAudience =
   (typeof ACCOUNT_AUDIENCES)[number]["id"];
 
+export type ClinicalAccountAudience = Extract<
+  AccountAudience,
+  "doctor" | "intern"
+>;
+
 export function isAccountAudience(
   value: unknown
 ): value is AccountAudience {
   return ACCOUNT_AUDIENCES.some(
     (audience) => audience.id === value
   );
+}
+
+export function isClinicalAccountAudience(
+  value: unknown
+): value is ClinicalAccountAudience {
+  return value === "doctor" || value === "intern";
 }
 

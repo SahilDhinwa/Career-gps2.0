@@ -33,6 +33,16 @@ export interface AtreyaUserData extends DocumentData {
 
   role?: string;
   audience?: AccountAudience;
+  credentialVerification?: {
+    status: "pending" | "verified" | "rejected" | "suspended";
+    applicantType?: "doctor" | "intern" | null;
+  } | null;
+  researchAuthorization?: {
+    status: "approved" | "not_approved" | "suspended";
+    protocolReference?: string;
+    researchSite?: string;
+    validUntil?: string;
+  } | null;
   isPremium?: boolean;
   premiumPlanId?: string;
   premiumPlanName?: string;

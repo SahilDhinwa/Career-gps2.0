@@ -81,3 +81,19 @@ test("progress is owner-only and schema constrained", async () => {
     role: "admin",
   }));
 });
+
+test("clinical cases and credential reviews are server-only", async () => {
+  const clinician = environment.authenticatedContext("clinician", {
+    email: "clinician@example.test",
+  }).firestore();
+
+  await assertFails(setDoc(doc(clinician, "clinical_cases/case-1"), {
+    clinicianUid: "clinician",
+    outcome: "pending",
+  }));
+  await assertFails(getDoc(doc(clinician, "clinical_cases/case-1")));
+  await assertFails(setDoc(doc(clinician, "clinical_credential_reviews/review-1"), {
+    subjectUid: "clinician",
+    decision: "verified",
+  }));
+});

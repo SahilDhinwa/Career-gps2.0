@@ -90,6 +90,16 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Clinical research data is available only through credential- and
+    // ownership-gated server routes using the Admin SDK.
+    match /clinical_cases/{caseId} {
+      allow read, write: if false;
+    }
+
+    match /clinical_credential_reviews/{reviewId} {
+      allow read, write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

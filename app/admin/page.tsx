@@ -827,13 +827,16 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <Link
-            href="/profile"
-            className={buttonClass}
-          >
-            <ArrowLeft size={16} />
-            Back to Profile
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/admin/clinical-research" className={buttonClass}>
+              <ShieldCheck size={16} />
+              Clinical research
+            </Link>
+            <Link href="/profile" className={buttonClass}>
+              <ArrowLeft size={16} />
+              Back to Profile
+            </Link>
+          </div>
         </header>
 
         {/* MAIN NAVIGATION */}

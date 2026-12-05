@@ -27,6 +27,7 @@ import {
 } from "firebase/auth";
 
 import {
+  BookOpen,
   Chrome,
   Compass,
   GraduationCap,
@@ -67,14 +68,40 @@ import { trackProductEvent } from "../../../lib/analytics/client";
 import {
   ACCOUNT_AUDIENCES,
   isAccountAudience,
+  isClinicalAccountAudience,
   type AccountAudience,
 } from "../../../lib/auth/audience";
+import {
+  MEDICAL_SYSTEMS,
+  parseClinicalCredential,
+  type ClinicalCredentialInput,
+} from "../../../lib/clinical/credentials";
 
 const AUDIENCE_ICONS = {
-  clinical: Stethoscope,
-  exam: GraduationCap,
+  doctor: Stethoscope,
+  intern: GraduationCap,
+  exam: BookOpen,
   explorer: Compass,
 } as const;
+
+type CredentialDraft = Record<
+  "medicalSystem" | "qualification" | "registrationNumber" |
+  "registeringCouncil" | "practiceState" | "institution" |
+  "supervisorName" | "supervisorRegistrationNumber" | "expectedCompletion",
+  string
+>;
+
+const EMPTY_CREDENTIAL: CredentialDraft = {
+  medicalSystem: "ayurveda",
+  qualification: "",
+  registrationNumber: "",
+  registeringCouncil: "",
+  practiceState: "",
+  institution: "",
+  supervisorName: "",
+  supervisorRegistrationNumber: "",
+  expectedCompletion: "",
+};
 
 function getAuthErrorCode(error: unknown): string {
   if (
@@ -113,6 +140,9 @@ function SignupForm() {
         : null
     );
 
+  const [credentialDraft, setCredentialDraft] =
+    useState<CredentialDraft>(EMPTY_CREDENTIAL);
+
   const [name, setName] =
     useState("");
 
@@ -132,6 +162,14 @@ function SignupForm() {
     useState(false);
 
   const finishingRef = useRef(false);
+
+  const getCredential = useCallback((): ClinicalCredentialInput | undefined => {
+    if (!isClinicalAccountAudience(audience)) return undefined;
+    return parseClinicalCredential(
+      { ...credentialDraft, applicantType: audience },
+      audience
+    ) ?? undefined;
+  }, [audience, credentialDraft]);
 
   const finishAuthentication = useCallback(() => {
     try {
@@ -184,7 +222,8 @@ function SignupForm() {
         await ensureScholarProfile(
           user,
           preferredName,
-          audience ?? undefined
+          audience ?? undefined,
+          getCredential()
         );
       } catch (profileError) {
         console.warn(
@@ -217,6 +256,7 @@ function SignupForm() {
       setTheme,
       finishAuthentication,
       audience,
+      getCredential,
     ]
   );
 
@@ -277,6 +317,12 @@ function SignupForm() {
 
     if (!audience) {
       setError("Choose the learning path that best matches you.");
+      setIsLoading(false);
+      return;
+    }
+
+    if (isClinicalAccountAudience(audience) && !getCredential()) {
+      setError("Complete every required professional credential field before creating a clinical account.");
       setIsLoading(false);
       return;
     }
@@ -354,6 +400,12 @@ function SignupForm() {
       return;
     }
 
+    if (isClinicalAccountAudience(audience) && !getCredential()) {
+      setError("Complete every required professional credential field before continuing with Google.");
+      setIsLoading(false);
+      return;
+    }
+
     try {
       const result =
         await signInWithPopup(
@@ -371,6 +423,14 @@ function SignupForm() {
         code ===
           "auth/operation-not-supported-in-this-environment"
       ) {
+        if (isClinicalAccountAudience(audience)) {
+          setError(
+            "Allow Google sign-in popups or use email signup. A redirect would detach your credential application."
+          );
+          setIsLoading(false);
+          return;
+        }
+
         try {
           await signInWithRedirect(
             auth,
@@ -440,7 +500,7 @@ function SignupForm() {
           I am joining as
         </legend>
 
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {ACCOUNT_AUDIENCES.map((option) => {
             const Icon = AUDIENCE_ICONS[option.id];
             const selected = audience === option.id;
@@ -452,6 +512,7 @@ function SignupForm() {
                 aria-pressed={selected}
                 onClick={() => {
                   setAudience(option.id);
+                  setCredentialDraft(EMPTY_CREDENTIAL);
                   setError("");
                 }}
                 className={`rounded-xl border p-4 text-left transition-all ${
@@ -473,9 +534,70 @@ function SignupForm() {
         </div>
 
         <p className="mt-3 text-xs leading-relaxed text-foreground/60">
-          This choice personalises learning content only. It does not verify medical credentials or grant clinical permissions.
+          Doctor and intern accounts remain locked until an administrator verifies the submitted registration against the appropriate professional register. Intern access is supervised research access only.
         </p>
       </fieldset>
+
+      {isClinicalAccountAudience(audience) && (
+        <fieldset className="mb-6 rounded-2xl border border-primary/25 bg-primary/5 p-4 sm:p-5">
+          <legend className="px-2 text-sm font-extrabold text-foreground">
+            {audience === "doctor" ? "Professional verification" : "Intern verification"}
+          </legend>
+          <p className="mb-4 text-xs leading-relaxed text-foreground/65">
+            Enter details exactly as shown in the NMC/State Medical Council or NCISM/State Board register. Submission creates a pending application; it does not grant immediate clinical access.
+            Access also requires a current ethics-approved protocol and named research site. Read the{" "}
+            <Link href="/clinical-research/legal" className="font-bold text-primary underline">legal and research status</Link>.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="space-y-1.5 text-xs font-bold text-foreground">
+              Medical system
+              <select
+                value={credentialDraft.medicalSystem}
+                onChange={(event) => setCredentialDraft((value) => ({ ...value, medicalSystem: event.target.value }))}
+                className="w-full rounded-lg border border-surfaceBorder bg-background px-3 py-3 text-sm text-foreground"
+              >
+                {MEDICAL_SYSTEMS.map((system) => (
+                  <option key={system.value} value={system.value}>{system.label}</option>
+                ))}
+              </select>
+            </label>
+            {([
+              ["qualification", "Qualification", audience === "doctor" ? "e.g. BAMS, MBBS, MD" : "e.g. BAMS intern, MBBS intern"],
+              ["registrationNumber", audience === "doctor" ? "Registration number" : "Provisional registration number", "As printed by the council"],
+              ["registeringCouncil", "Registering council or board", "Full official name"],
+              ["practiceState", "State / jurisdiction", "e.g. Rajasthan"],
+              ["institution", audience === "doctor" ? "Current clinic / institution" : "College / internship hospital", "Official institution name"],
+            ] as const).map(([field, label, placeholder]) => (
+              <label key={field} className="space-y-1.5 text-xs font-bold text-foreground">
+                {label}
+                <input
+                  required
+                  value={credentialDraft[field]}
+                  onChange={(event) => setCredentialDraft((value) => ({ ...value, [field]: event.target.value }))}
+                  placeholder={placeholder}
+                  className="w-full rounded-lg border border-surfaceBorder bg-background px-3 py-3 text-sm text-foreground placeholder:text-foreground/40"
+                />
+              </label>
+            ))}
+            {audience === "intern" && (
+              <>
+                <label className="space-y-1.5 text-xs font-bold text-foreground">
+                  Supervising doctor
+                  <input required value={credentialDraft.supervisorName} onChange={(event) => setCredentialDraft((value) => ({ ...value, supervisorName: event.target.value }))} className="w-full rounded-lg border border-surfaceBorder bg-background px-3 py-3 text-sm text-foreground" />
+                </label>
+                <label className="space-y-1.5 text-xs font-bold text-foreground">
+                  Supervisor registration number
+                  <input required value={credentialDraft.supervisorRegistrationNumber} onChange={(event) => setCredentialDraft((value) => ({ ...value, supervisorRegistrationNumber: event.target.value }))} className="w-full rounded-lg border border-surfaceBorder bg-background px-3 py-3 text-sm text-foreground" />
+                </label>
+                <label className="space-y-1.5 text-xs font-bold text-foreground sm:col-span-2">
+                  Expected internship completion
+                  <input type="date" required value={credentialDraft.expectedCompletion} onChange={(event) => setCredentialDraft((value) => ({ ...value, expectedCompletion: event.target.value }))} className="w-full rounded-lg border border-surfaceBorder bg-background px-3 py-3 text-sm text-foreground" />
+                </label>
+              </>
+            )}
+          </div>
+        </fieldset>
+      )}
 
       {/* ERROR MESSAGE */}
 

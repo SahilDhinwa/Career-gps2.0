@@ -525,6 +525,146 @@ export const EVIDENCE_BACKED_CONDITIONS: EvidenceBackedCondition[] = [
       },
     ],
   },
+  {
+    id: "evidence-community-acquired-pneumonia",
+    name: "Community-acquired pneumonia",
+    hindiName: "समुदाय से प्राप्त निमोनिया",
+    cluster: "respiratory",
+    summary:
+      "An acute lower respiratory infection in which a new cough is commonly accompanied by fever, sputum, breathlessness or chest discomfort. Severity and alternative causes still require clinical assessment.",
+    commonSymptoms: [
+      "New cough",
+      "Fever or sputum production",
+      "Breathlessness or chest discomfort",
+      "Focal chest signs may be present",
+    ],
+    redFlags: [
+      "Confusion, respiratory rate at least 30/min, systolic pressure below 90 mmHg, low oxygen saturation or rapid deterioration requires urgent escalation.",
+    ],
+    keywords: ["pneumonia", "chest infection", "new cough", "fever", "breathlessness"],
+    matchingFilterIds: [
+      "sym-new-cough-fever-breathlessness",
+      "par-focal-chest-signs-low-oxygen",
+    ],
+    references: [
+      {
+        id: "nice-ng250-pneumonia",
+        sourceTitle: "NICE NG250 — Pneumonia: diagnosis and management",
+        sourceUrl: "https://www.nice.org.uk/guidance/ng250/chapter/Recommendations",
+        locator: "Definitions; recommendations 1.2.1–1.2.2",
+        finding:
+          "NICE describes lower respiratory infection as acute cough with another lower respiratory symptom and uses clinical judgement plus CRB65 for adult severity assessment.",
+        safetyNote: `${checked}. The candidate does not replace chest examination, imaging when indicated, severity assessment or sepsis pathways.`,
+        status: "guideline_supported",
+        tradition: "modern_clinical",
+      },
+    ],
+  },
+  {
+    id: "evidence-renal-ureteric-stone",
+    name: "Renal or ureteric stone",
+    hindiName: "गुर्दे या मूत्रवाहिनी की पथरी",
+    cluster: "urinary",
+    summary:
+      "A stone can cause sudden severe colicky flank pain that may radiate toward the groin, sometimes with blood in the urine. Imaging is needed to establish the diagnosis and location.",
+    commonSymptoms: [
+      "Sudden severe flank pain",
+      "Pain may move toward the groin",
+      "Nausea or vomiting may occur",
+      "Visible or dipstick blood in urine may occur",
+    ],
+    redFlags: [
+      "Fever or sepsis features with suspected obstruction, a solitary kidney, pregnancy, uncontrolled pain or reduced urine output requires urgent assessment.",
+    ],
+    keywords: ["renal colic", "kidney stone", "ureteric stone", "flank pain", "haematuria"],
+    matchingFilterIds: [
+      "sym-colicky-flank-to-groin-pain",
+      "par-visible-or-dipstick-haematuria",
+    ],
+    references: [
+      {
+        id: "nice-ng118-stones",
+        sourceTitle: "NICE NG118 — Renal and ureteric stones",
+        sourceUrl: "https://www.nice.org.uk/guidance/ng118/chapter/Recommendations",
+        locator: "Recommendations 1.1.1–1.1.3",
+        finding:
+          "Adults with suspected renal colic should receive urgent low-dose non-contrast CT; ultrasound is used instead during pregnancy and first line in children.",
+        safetyNote: `${checked}. Symptoms cannot establish stone size, obstruction or an alternative abdominal emergency.`,
+        status: "guideline_supported",
+        tradition: "modern_clinical",
+      },
+    ],
+  },
+  {
+    id: "evidence-tension-type-headache",
+    name: "Tension-type headache",
+    hindiName: "तनाव-प्रकार का सिरदर्द",
+    cluster: "head",
+    summary:
+      "A primary headache pattern that is usually bilateral, pressing or tightening, mild to moderate and not worsened by routine physical activity.",
+    commonSymptoms: [
+      "Bilateral head, face or neck pain",
+      "Pressing or tightening rather than pulsating quality",
+      "Mild or moderate intensity",
+      "Not worsened by routine activity",
+    ],
+    redFlags: [
+      "Sudden thunderclap onset, new neurological deficit, impaired consciousness, fever with meningism, recent head injury or a major change in pattern needs urgent assessment.",
+    ],
+    keywords: ["tension headache", "bilateral headache", "pressing", "tightening"],
+    matchingFilterIds: [
+      "sym-bilateral-pressing-headache",
+      "upa-not-worse-routine-activity",
+    ],
+    references: [
+      {
+        id: "nice-cg150-tension-headache",
+        sourceTitle: "NICE CG150 — Headaches in over 12s",
+        sourceUrl: "https://www.nice.org.uk/guidance/cg150/chapter/Recommendations",
+        locator: "Recommendation 1.2.1 and table 1",
+        finding:
+          "NICE distinguishes tension-type headache by bilateral pressing or tightening pain, mild-to-moderate intensity and no worsening with routine activity.",
+        safetyNote: `${checked}. Secondary headache red flags must be assessed before accepting a primary headache pattern.`,
+        status: "guideline_supported",
+        tradition: "modern_clinical",
+      },
+    ],
+  },
+  {
+    id: "evidence-primary-hypothyroidism",
+    name: "Primary hypothyroidism",
+    hindiName: "प्राथमिक हाइपोथायरॉइडिज्म",
+    cluster: "cardiometabolic",
+    summary:
+      "Thyroid underactivity can cause varied, non-specific symptoms. A pattern may prompt testing, but biochemical thyroid-function results and clinical context are required.",
+    commonSymptoms: [
+      "Fatigue or slowed activity",
+      "Cold intolerance",
+      "Constipation",
+      "Dry skin or weight change may occur",
+    ],
+    redFlags: [
+      "Marked hypothermia, altered consciousness, severe bradycardia or cardiorespiratory instability requires emergency assessment.",
+    ],
+    keywords: ["hypothyroidism", "underactive thyroid", "TSH", "free T4", "cold intolerance"],
+    matchingFilterIds: [
+      "sym-fatigue-cold-intolerance-constipation",
+      "par-raised-tsh-low-ft4",
+    ],
+    references: [
+      {
+        id: "nice-ng145-hypothyroidism",
+        sourceTitle: "NICE NG145 — Thyroid disease: assessment and management",
+        sourceUrl: "https://www.nice.org.uk/guidance/ng145/chapter/Recommendations",
+        locator: "Recommendations 1.2.1 and 1.2.8–1.2.11",
+        finding:
+          "NICE cautions that one symptom alone is not indicative and recommends TSH with reflex free T4 testing for suspected primary thyroid dysfunction in adults.",
+        safetyNote: `${checked}. Symptoms alone are non-specific; interpret laboratory results with age, pregnancy, medicines, illness and pituitary risk.`,
+        status: "guideline_supported",
+        tradition: "modern_clinical",
+      },
+    ],
+  },
 ];
 
 export function validateEvidenceBackedConditions(

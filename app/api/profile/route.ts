@@ -4,7 +4,8 @@ import { getAdminAuth, getAdminDb } from "../../../lib/firebase-admin";
 import { requireAuthenticatedUser, PaymentAuthError } from "../../../lib/auth/payment-user";
 import { BodyLimitError, readBoundedJson } from "../../../lib/http/bounded-body";
 import { DATA_SCHEMA_VERSION } from "../../../lib/data/ownership";
-import { isAccountAudience } from "../../../lib/auth/audience";
+import { isAccountAudience, isClinicalAccountAudience } from "../../../lib/auth/audience";
+import { parseClinicalCredential } from "../../../lib/clinical/credentials";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,9 +29,19 @@ export async function POST(request: NextRequest) {
       body && typeof body === "object" && "audience" in body
         ? (body as Record<string, unknown>).audience
         : undefined;
+    const requestedCredential =
+      body && typeof body === "object" && "credential" in body
+        ? (body as Record<string, unknown>).credential
+        : undefined;
     if (preferredName.length > 100) return reply({ error: "Display name is too long." }, 400);
     if (requestedAudience !== undefined && !isAccountAudience(requestedAudience)) {
       return reply({ error: "Invalid learning audience." }, 400);
+    }
+    const credential = isClinicalAccountAudience(requestedAudience)
+      ? parseClinicalCredential(requestedCredential, requestedAudience)
+      : undefined;
+    if (isClinicalAccountAudience(requestedAudience) && !credential) {
+      return reply({ error: "Complete professional credentials are required." }, 400);
     }
 
     const authUser = await getAdminAuth().getUser(user.uid);
@@ -39,11 +50,25 @@ export async function POST(request: NextRequest) {
     const created = await getAdminDb().runTransaction(async (transaction) => {
       const snapshot = await transaction.get(ref);
       if (snapshot.exists) {
+        const existing = snapshot.data();
+        const maySubmitCredential = Boolean(
+          credential &&
+          existing?.credentialVerification?.status !== "verified"
+        );
         if (requestedAudience) {
           transaction.set(ref, {
             audience: requestedAudience,
             audienceVersion: 1,
             audienceSelectedAt: FieldValue.serverTimestamp(),
+            ...(maySubmitCredential
+              ? {
+                  credentialVerification: {
+                    status: "pending",
+                    ...credential!,
+                    submittedAt: FieldValue.serverTimestamp(),
+                  },
+                }
+              : {}),
             updatedAt: FieldValue.serverTimestamp(),
           }, { merge: true });
         }
@@ -59,6 +84,15 @@ export async function POST(request: NextRequest) {
               audience: requestedAudience,
               audienceVersion: 1,
               audienceSelectedAt: FieldValue.serverTimestamp(),
+              ...(credential
+                ? {
+                    credentialVerification: {
+                      status: "pending",
+                      ...credential,
+                      submittedAt: FieldValue.serverTimestamp(),
+                    },
+                  }
+                : {}),
             }
           : {}),
         createdAt: FieldValue.serverTimestamp(),
