@@ -4,7 +4,6 @@
 import {
   Suspense,
   useCallback,
-  useEffect,
   useRef,
   useState,
 } from "react";
@@ -18,7 +17,6 @@ import type {
 } from "firebase/auth";
 
 import {
-  getRedirectResult,
   signOut,
   signInWithEmailAndPassword,
   signInWithPopup,
@@ -190,46 +188,6 @@ function LoginForm() {
       finishAuthentication,
     ]
   );
-
-  // Handle return from Google redirect login.
-  useEffect(() => {
-    let active = true;
-
-    getRedirectResult(auth)
-      .then(async (result) => {
-        if (
-          active &&
-          result?.user
-        ) {
-          await completeLogin(result.user);
-        }
-      })
-      .catch((redirectError) => {
-        if (!active) {
-          return;
-        }
-
-        console.error(
-          "Google redirect authentication:",
-          redirectError
-        );
-
-        const code =
-          getAuthErrorCode(redirectError);
-
-        setError(
-          code === "auth/unauthorized-domain"
-            ? "This domain must be authorized in Firebase Authentication."
-            : "Google authentication could not be completed."
-        );
-
-        setIsLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [completeLogin]);
 
   const handleEmailLogin = async (
     event: FormEvent<HTMLFormElement>

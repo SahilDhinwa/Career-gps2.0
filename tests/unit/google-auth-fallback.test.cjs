@@ -18,5 +18,6 @@ test("Google authentication reports popup failures without a broken redirect", (
     assert.match(source, /code === "auth\/internal-error"/);
     assert.match(source, /Allow popups for this site and try again/);
     assert.doesNotMatch(source, /signInWithRedirect/);
+    assert.doesNotMatch(source, /getRedirectResult/);
   }
 });

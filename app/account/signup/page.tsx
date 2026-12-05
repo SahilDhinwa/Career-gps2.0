@@ -4,7 +4,6 @@
 import {
   Suspense,
   useCallback,
-  useEffect,
   useRef,
   useState,
 } from "react";
@@ -19,7 +18,6 @@ import type {
 
 import {
   createUserWithEmailAndPassword,
-  getRedirectResult,
   signInWithPopup,
   signOut,
   updateProfile,
@@ -262,46 +260,6 @@ function SignupForm() {
       getCredential,
     ]
   );
-
-  // Handle Google redirect return.
-  useEffect(() => {
-    let active = true;
-
-    getRedirectResult(auth)
-      .then(async (result) => {
-        if (
-          active &&
-          result?.user
-        ) {
-          await completeSignup(result.user);
-        }
-      })
-      .catch((redirectError) => {
-        if (!active) {
-          return;
-        }
-
-        console.error(
-          "Signup redirect authentication:",
-          redirectError
-        );
-
-        const code =
-          getAuthErrorCode(redirectError);
-
-        setError(
-          code === "auth/unauthorized-domain"
-            ? "This domain must be authorized in Firebase Authentication."
-            : "Google authentication could not be completed."
-        );
-
-        setIsLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [completeSignup]);
 
   const handleEmailSignup = async (
     event: FormEvent<HTMLFormElement>
