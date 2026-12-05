@@ -425,7 +425,8 @@ function SignupForm() {
       if (
         code === "auth/popup-blocked" ||
         code ===
-          "auth/operation-not-supported-in-this-environment"
+          "auth/operation-not-supported-in-this-environment" ||
+        code === "auth/internal-error"
       ) {
         if (isClinicalAccountAudience(audience)) {
           setError(
