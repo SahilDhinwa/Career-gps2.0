@@ -21,7 +21,7 @@ const sources = [
 
 export default function ClinicalResearchLegalPage() {
   return (
-    <main data-page-main="" className="min-h-screen bg-[#F3F7F5] px-4 py-10 text-slate-950 dark:bg-[#07100D] dark:text-slate-100 sm:px-6">
+    <div data-page-main="" className="min-h-screen bg-[#F3F7F5] px-4 py-10 text-slate-950 dark:bg-[#07100D] dark:text-slate-100 sm:px-6">
       <article className="mx-auto max-w-4xl space-y-6">
         <Link href="/diagnosis-hub" className="inline-flex items-center gap-2 text-sm font-bold text-emerald-800 dark:text-emerald-300">
           <ArrowLeft size={16} /> Diagnosis Hub
@@ -81,7 +81,7 @@ export default function ClinicalResearchLegalPage() {
           </p>
         </section>
       </article>
-    </main>
+    </div>
   );
 }
 
