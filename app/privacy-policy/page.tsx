@@ -50,7 +50,10 @@ export default function PrivacyPolicyPage() {
               <li>
                 <strong>Account Details:</strong> Your name, email address,
                 profile photo (if signing in via Google/Firebase Auth), and
-                unique user identifier.
+                unique user identifier. If you choose one, we also store your
+                learning audience (clinical learner, BAMS/AIAPGET learner, or
+                Ayurveda explorer) to personalise educational navigation. This
+                selection is not professional credential verification.
               </li>
               <li>
                 <strong>Academic Progress:</strong> Syllabus checklist progress,
@@ -90,8 +93,8 @@ export default function PrivacyPolicyPage() {
                 digital access pass.
               </li>
               <li>
-                Sync study checklists and personalize your BAMS academic
-                dashboard.
+                Sync study checklists and personalise educational navigation
+                for your selected learning audience.
               </li>
               <li>
                 Protect the platform against spam, unauthorized access, and

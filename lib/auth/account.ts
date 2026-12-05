@@ -1,5 +1,6 @@
 
 import type { User } from "firebase/auth";
+import type { AccountAudience } from "./audience";
 
 
 export function getSafeRedirect(
@@ -51,7 +52,8 @@ export function getSafeRedirect(
 
 export async function ensureScholarProfile(
   user: User,
-  preferredName?: string
+  preferredName?: string,
+  audience?: AccountAudience
 ): Promise<void> {
   const response = await fetch("/api/profile", {
     method: "POST",
@@ -59,6 +61,7 @@ export async function ensureScholarProfile(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       displayName: preferredName?.trim() || user.displayName || "ATREYA Scholar",
+      audience,
     }),
   });
   if (!response.ok) throw new Error("Profile initialization failed.");

@@ -7,6 +7,7 @@ export default async function OldSignupPage({
   searchParams: Promise<{
     redirect?: string | string[];
     mode?: string | string[];
+    audience?: string | string[];
   }>;
 }) {
   const params = await searchParams;
@@ -18,6 +19,14 @@ export default async function OldSignupPage({
 
   if (params.mode === "batman") {
     query.set("mode", "batman");
+  }
+
+  if (
+    params.audience === "clinical" ||
+    params.audience === "exam" ||
+    params.audience === "explorer"
+  ) {
+    query.set("audience", params.audience);
   }
 
   const suffix = query.toString();

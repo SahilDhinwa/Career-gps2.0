@@ -7,6 +7,7 @@ const publicJourneys = [
   "/account/login",
   "/account/signup",
   "/bams-scholar",
+  "/diagnosis-hub",
   "/mcq-practice/charaka/test-1",
   "/e-books",
 ];
@@ -58,6 +59,40 @@ test("rights-suspended resources cannot expose download links", async ({ page },
     await expect(page.getByRole("heading", { name: /under rights review/i })).toBeVisible();
     await expect(page.locator('a[href^="/api/pro-content/"]')).toHaveCount(0);
   }
+});
+
+test("diagnosis hub filters evidence-backed topics without rendering every result", async ({ page }, testInfo) => {
+  test.skip((testInfo.project.use.viewport?.width ?? 0) !== 1280, "Canonical functional viewport.");
+  await page.goto("/diagnosis-hub");
+  await expect(page.getByRole("heading", { name: "Evidence-backed clinical topics" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Show 6 more topics/ })).toBeVisible();
+  await page.locator("select").nth(0).selectOption("fever");
+  await page.locator("select").nth(1).selectOption("sym-high-fever-body-ache-rash");
+  await expect(page.getByRole("heading", { name: "Dengue", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Malaria", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Clinical Evidence & References" }).click();
+  await expect(page.getByRole("link", { name: "Read source" })).toHaveAttribute(
+    "href",
+    "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue",
+  );
+});
+
+test("signup personalizes one account for three learning audiences", async ({ page }, testInfo) => {
+  test.skip((testInfo.project.use.viewport?.width ?? 0) !== 1280, "Canonical functional viewport.");
+  await page.goto("/account/signup");
+
+  const paths = [
+    ["Doctors & interns", "Create Clinical learner Account"],
+    ["BAMS & AIAPGET learners", "Create Exam learner Account"],
+    ["Ayurveda explorers", "Create Ayurveda explorer Account"],
+  ] as const;
+
+  for (const [path, buttonName] of paths) {
+    await page.getByRole("button", { name: new RegExp(path) }).click();
+    await expect(page.getByRole("button", { name: buttonName })).toBeVisible();
+  }
+
+  await expect(page.getByText(/does not verify medical credentials/i)).toBeVisible();
 });
 
 test("mobile navigation exposes and restores accessible state", async ({ page }, testInfo) => {

@@ -4,6 +4,7 @@ import { getAdminAuth, getAdminDb } from "../../../lib/firebase-admin";
 import { requireAuthenticatedUser, PaymentAuthError } from "../../../lib/auth/payment-user";
 import { BodyLimitError, readBoundedJson } from "../../../lib/http/bounded-body";
 import { DATA_SCHEMA_VERSION } from "../../../lib/data/ownership";
+import { isAccountAudience } from "../../../lib/auth/audience";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,19 +24,43 @@ export async function POST(request: NextRequest) {
       body && typeof body === "object" && "displayName" in body
         ? String((body as Record<string, unknown>).displayName || "").trim()
         : "";
+    const requestedAudience =
+      body && typeof body === "object" && "audience" in body
+        ? (body as Record<string, unknown>).audience
+        : undefined;
     if (preferredName.length > 100) return reply({ error: "Display name is too long." }, 400);
+    if (requestedAudience !== undefined && !isAccountAudience(requestedAudience)) {
+      return reply({ error: "Invalid learning audience." }, 400);
+    }
 
     const authUser = await getAdminAuth().getUser(user.uid);
     if (authUser.disabled) return reply({ error: "Account disabled." }, 403);
     const ref = getAdminDb().collection("users").doc(user.uid);
     const created = await getAdminDb().runTransaction(async (transaction) => {
       const snapshot = await transaction.get(ref);
-      if (snapshot.exists) return false;
+      if (snapshot.exists) {
+        if (requestedAudience) {
+          transaction.set(ref, {
+            audience: requestedAudience,
+            audienceVersion: 1,
+            audienceSelectedAt: FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
+          }, { merge: true });
+        }
+        return false;
+      }
       transaction.create(ref, {
         uid: user.uid,
         email: authUser.email ?? null,
         displayName: preferredName || authUser.displayName || "ATREYA Scholar",
         schemaVersion: DATA_SCHEMA_VERSION,
+        ...(requestedAudience
+          ? {
+              audience: requestedAudience,
+              audienceVersion: 1,
+              audienceSelectedAt: FieldValue.serverTimestamp(),
+            }
+          : {}),
         createdAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
       });

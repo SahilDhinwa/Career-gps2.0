@@ -1,5 +1,14 @@
 
-export type SystemClusterId = "all" | "joints" | "gi" | "fever";
+export type SystemClusterId =
+  | "all"
+  | "joints"
+  | "gi"
+  | "fever"
+  | "respiratory"
+  | "head"
+  | "skin"
+  | "urinary"
+  | "cardiometabolic";
 
 export interface SymptomFilter {
   id: string;
@@ -15,7 +24,7 @@ export interface DiseaseProfile {
   hindiName: string;
   modernCorrelate: string;
   icdCode: string;
-  cluster: "joints" | "gi" | "fever";
+  cluster: Exclude<SystemClusterId, "all">;
   doshaDushya: string;
   pratyatmaLakshana: string;
   knockoutClue: string;
@@ -53,6 +62,31 @@ export const SYSTEM_CLUSTERS = [
     id: "fever" as const,
     name: "Fever Spectrum (Jwara)",
     hindi: "ज्वर निदान एवं भेद",
+  },
+  {
+    id: "respiratory" as const,
+    name: "Breathing & Chest",
+    hindi: "श्वसन एवं वक्ष",
+  },
+  {
+    id: "head" as const,
+    name: "Head & Neurology",
+    hindi: "सिर एवं स्नायु",
+  },
+  {
+    id: "skin" as const,
+    name: "Skin & Nails",
+    hindi: "त्वचा एवं नख",
+  },
+  {
+    id: "urinary" as const,
+    name: "Urinary",
+    hindi: "मूत्रवह",
+  },
+  {
+    id: "cardiometabolic" as const,
+    name: "Heart & Metabolic",
+    hindi: "हृदय एवं चयापचय",
   },
 ];
 
@@ -183,6 +217,190 @@ export const SYMPTOM_FILTERS: SymptomFilter[] = [
     hindi: "खांसी, जुकाम (प्रतित्श्याय), पर्वभेद एवं तन्द्रा",
     category: "symptom",
     cluster: "fever",
+  },
+
+  // --- EXPANDED EVIDENCE-BACKED FILTERS ---
+  {
+    id: "sym-symmetric-swollen-joints",
+    label: "Swollen small joints on both sides",
+    hindi: "दोनों ओर छोटे जोड़ों में सूजन",
+    category: "symptom",
+    cluster: "joints",
+  },
+  {
+    id: "sym-activity-related-joint-pain",
+    label: "Joint pain worsens with activity",
+    hindi: "गतिविधि से बढ़ने वाला जोड़ दर्द",
+    category: "symptom",
+    cluster: "joints",
+  },
+  {
+    id: "sym-hot-swollen-joint",
+    label: "Rapidly hot, red, swollen joint",
+    hindi: "अचानक गर्म, लाल और सूजा हुआ जोड़",
+    category: "symptom",
+    cluster: "joints",
+  },
+  {
+    id: "sym-leg-numbness-weakness",
+    label: "Leg tingling, numbness or weakness",
+    hindi: "पैर में झनझनाहट, सुन्नता या कमजोरी",
+    category: "symptom",
+    cluster: "joints",
+  },
+  {
+    id: "sym-heartburn-regurgitation",
+    label: "Heartburn with acid regurgitation",
+    hindi: "सीने में जलन और खट्टा पानी आना",
+    category: "symptom",
+    cluster: "gi",
+  },
+  {
+    id: "sym-abdominal-pain-bowel-change",
+    label: "Recurring abdominal pain with changed bowel habit",
+    hindi: "बार-बार पेट दर्द के साथ मल की आदत में बदलाव",
+    category: "symptom",
+    cluster: "gi",
+  },
+  {
+    id: "upa-worse-after-meals-lying",
+    label: "Worse after meals or lying down",
+    hindi: "भोजन के बाद या लेटने पर बढ़ना",
+    category: "upashaya",
+    cluster: "gi",
+  },
+  {
+    id: "upa-relief-after-stool",
+    label: "Improves after passing stool",
+    hindi: "मल त्याग के बाद आराम",
+    category: "upashaya",
+    cluster: "gi",
+  },
+  {
+    id: "sym-abrupt-fever-cough-aches",
+    label: "Abrupt fever, cough and body aches",
+    hindi: "अचानक बुखार, खांसी और शरीर दर्द",
+    category: "symptom",
+    cluster: "fever",
+  },
+  {
+    id: "sym-fever-chills-headache",
+    label: "Fever with chills and headache",
+    hindi: "ठंड और सिरदर्द के साथ बुखार",
+    category: "symptom",
+    cluster: "fever",
+  },
+  {
+    id: "sym-high-fever-body-ache-rash",
+    label: "High fever, body aches and rash",
+    hindi: "तेज बुखार, शरीर दर्द और चकत्ते",
+    category: "symptom",
+    cluster: "fever",
+  },
+  {
+    id: "sym-retro-orbital-pain",
+    label: "Severe headache or pain behind the eyes",
+    hindi: "तेज सिरदर्द या आंखों के पीछे दर्द",
+    category: "symptom",
+    cluster: "fever",
+  },
+  {
+    id: "par-recent-mosquito-travel-exposure",
+    label: "Recent mosquito exposure or travel to a transmission area",
+    hindi: "हाल में मच्छर संपर्क या प्रभावित क्षेत्र की यात्रा",
+    category: "pariksha",
+    cluster: "fever",
+  },
+  {
+    id: "sym-wheeze-breathlessness",
+    label: "Wheeze or episodic breathlessness",
+    hindi: "घरघराहट या बार-बार सांस फूलना",
+    category: "symptom",
+    cluster: "respiratory",
+  },
+  {
+    id: "sym-night-cough-chest-tightness",
+    label: "Night cough or chest tightness",
+    hindi: "रात की खांसी या सीने में जकड़न",
+    category: "symptom",
+    cluster: "respiratory",
+  },
+  {
+    id: "upa-trigger-exercise-allergen",
+    label: "Triggered by exercise, cold air or allergens",
+    hindi: "व्यायाम, ठंडी हवा या एलर्जी से बढ़ना",
+    category: "upashaya",
+    cluster: "respiratory",
+  },
+  {
+    id: "sym-throbbing-headache",
+    label: "Recurrent throbbing headache",
+    hindi: "बार-बार धड़कता हुआ सिरदर्द",
+    category: "symptom",
+    cluster: "head",
+  },
+  {
+    id: "sym-nausea-light-sensitivity",
+    label: "Headache with nausea or light sensitivity",
+    hindi: "सिरदर्द के साथ मितली या रोशनी से परेशानी",
+    category: "symptom",
+    cluster: "head",
+  },
+  {
+    id: "upa-worse-routine-activity",
+    label: "Worse with routine physical activity",
+    hindi: "सामान्य शारीरिक गतिविधि से बढ़ना",
+    category: "upashaya",
+    cluster: "head",
+  },
+  {
+    id: "sym-scaly-plaques",
+    label: "Raised, well-defined scaly skin patches",
+    hindi: "उभरे हुए, स्पष्ट किनारे वाले पपड़ीदार चकत्ते",
+    category: "symptom",
+    cluster: "skin",
+  },
+  {
+    id: "sym-nail-pitting",
+    label: "Nail pitting or other nail changes",
+    hindi: "नाखूनों में छोटे गड्ढे या बदलाव",
+    category: "symptom",
+    cluster: "skin",
+  },
+  {
+    id: "sym-itchy-inflamed-skin",
+    label: "Itchy, inflamed or cracked skin",
+    hindi: "खुजली, सूजन या फटी हुई त्वचा",
+    category: "symptom",
+    cluster: "skin",
+  },
+  {
+    id: "sym-dysuria-frequency",
+    label: "Burning urine with frequency or urgency",
+    hindi: "पेशाब में जलन के साथ बार-बार या तुरंत पेशाब आना",
+    category: "symptom",
+    cluster: "urinary",
+  },
+  {
+    id: "sym-lower-abdominal-urinary-pain",
+    label: "Lower abdominal discomfort with urinary symptoms",
+    hindi: "मूत्र लक्षणों के साथ निचले पेट में दर्द",
+    category: "symptom",
+    cluster: "urinary",
+  },
+  {
+    id: "sym-flank-pain-fever",
+    label: "Flank pain or fever with urinary symptoms",
+    hindi: "मूत्र लक्षणों के साथ कमर के किनारे दर्द या बुखार",
+    category: "symptom",
+    cluster: "urinary",
+  },
+  {
+    id: "par-repeated-high-blood-pressure",
+    label: "Repeated raised blood-pressure readings",
+    hindi: "बार-बार बढ़ी हुई रक्तचाप रीडिंग",
+    category: "pariksha",
+    cluster: "cardiometabolic",
   },
 
   // --- UNIVERSAL BEDSIDE PARIKSHA FILTERS ---

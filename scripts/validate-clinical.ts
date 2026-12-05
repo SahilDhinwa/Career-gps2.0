@@ -14,6 +14,7 @@ import { validateResearchFindings } from "../data/diagnosis/research/validateFin
 import { validateEditionComparisons } from "../data/diagnosis/research/editionComparison";
 import { validatePrimaryTextInspections } from "../data/diagnosis/research/primaryTextInspection";
 import { validateClassicalVerifications } from "../data/diagnosis/research/classicalVerification";
+import { validateEvidenceBackedConditions } from "../data/diagnosis/evidenceBackedConditions";
 
 type Check = { name: string; errors: string[] };
 
@@ -49,6 +50,10 @@ const checks: Check[] = [
   {
     name: "classical verifications",
     errors: validateClassicalVerifications(),
+  },
+  {
+    name: "evidence-backed public conditions",
+    errors: validateEvidenceBackedConditions(SYMPTOM_FILTERS),
   },
 ];
 

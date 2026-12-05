@@ -23,6 +23,7 @@ import {
   Timestamp,
   type DocumentData,
 } from "firebase/firestore";
+import type { AccountAudience } from "../lib/auth/audience";
 
 export interface AtreyaUserData extends DocumentData {
   uid?: string;
@@ -31,6 +32,7 @@ export interface AtreyaUserData extends DocumentData {
   photoURL?: string;
 
   role?: string;
+  audience?: AccountAudience;
   isPremium?: boolean;
   premiumPlanId?: string;
   premiumPlanName?: string;

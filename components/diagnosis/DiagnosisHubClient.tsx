@@ -1,11 +1,10 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
 import {
-  ArrowLeft,
   BookOpen,
   ChevronDown,
   ChevronUp,
@@ -46,9 +45,12 @@ type PublicReference = {
 
 interface DiagnosisHubClientProps {
   diseases: PublicDiseaseProfile[];
+  evidenceConditions: PublicDiseaseProfile[];
   filters: PublicFilter[];
   references?: Record<string, PublicReference[]>;
 }
+
+const RESULT_PAGE_SIZE = 8;
 
 const SIMPLE_CLUSTERS: {
   id: SystemClusterId;
@@ -69,6 +71,26 @@ const SIMPLE_CLUSTERS: {
   {
     id: "fever",
     label: "FEVER / JWARA (बुखार)",
+  },
+  {
+    id: "respiratory",
+    label: "BREATHING & CHEST (श्वसन)",
+  },
+  {
+    id: "head",
+    label: "HEAD & NEUROLOGY (सिर)",
+  },
+  {
+    id: "skin",
+    label: "SKIN & NAILS (त्वचा)",
+  },
+  {
+    id: "urinary",
+    label: "URINARY (मूत्र)",
+  },
+  {
+    id: "cardiometabolic",
+    label: "HEART & METABOLIC (हृदय)",
   },
 ];
 
@@ -167,9 +189,14 @@ function PublicEvidencePanel({
 
 export default function DiagnosisHubClient({
   diseases,
+  evidenceConditions,
   filters,
   references = {},
 }: DiagnosisHubClientProps) {
+  const [libraryMode, setLibraryMode] = useState<
+    "evidence" | "classical"
+  >("evidence");
+
   const [selectedCluster, setSelectedCluster] =
     useState<SystemClusterId>("all");
 
@@ -182,6 +209,10 @@ export default function DiagnosisHubClient({
 
   const [expandedEvidenceId, setExpandedEvidenceId] =
     useState<string | null>(null);
+
+  const [visibleCount, setVisibleCount] = useState(
+    RESULT_PAGE_SIZE
+  );
 
   const resetExpandedPanels = () => {
     setExpandedEvidenceId(null);
@@ -204,6 +235,17 @@ export default function DiagnosisHubClient({
   };
 
   const resetEntireSearch = () => {
+    setSelectedCluster("all");
+    setSelectedFilters([]);
+    setSearchQuery("");
+    setStrictMode(true);
+    resetExpandedPanels();
+  };
+
+  const switchLibrary = (
+    mode: "evidence" | "classical"
+  ) => {
+    setLibraryMode(mode);
     setSelectedCluster("all");
     setSelectedFilters([]);
     setSearchQuery("");
@@ -244,10 +286,15 @@ export default function DiagnosisHubClient({
     [filters, selectedCluster]
   );
 
+  const activeDiseases =
+    libraryMode === "evidence"
+      ? evidenceConditions
+      : diseases;
+
   const filteredDiseases = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
-    return diseases.filter((disease) => {
+    return activeDiseases.filter((disease) => {
       if (
         selectedCluster !== "all" &&
         disease.cluster !== selectedCluster
@@ -259,6 +306,9 @@ export default function DiagnosisHubClient({
         const searchableText = [
           disease.sanskritName,
           disease.hindiName,
+          disease.summary,
+          ...disease.commonSymptoms,
+          ...disease.keywords,
         ]
           .join(" ")
           .toLowerCase();
@@ -284,12 +334,27 @@ export default function DiagnosisHubClient({
         : matchingCount > 0;
     });
   }, [
-    diseases,
+    activeDiseases,
     selectedCluster,
     selectedFilters,
     searchQuery,
     strictMode,
   ]);
+
+  useEffect(() => {
+    setVisibleCount(RESULT_PAGE_SIZE);
+  }, [
+    libraryMode,
+    selectedCluster,
+    selectedFilters,
+    searchQuery,
+    strictMode,
+  ]);
+
+  const visibleDiseases = filteredDiseases.slice(
+    0,
+    visibleCount
+  );
 
   const handleShareWhatsApp = (
     disease: PublicDiseaseProfile
@@ -297,13 +362,17 @@ export default function DiagnosisHubClient({
     const message = [
       "*ATREYA MED — Educational Clinical Reference*",
       "",
-      `*Classical condition:* ${disease.sanskritName}`,
+      `*Condition:* ${disease.sanskritName}`,
       `*Hindi name:* ${disease.hindiName}`,
       "",
-      "*Clinical approval:* Not approved",
+      disease.kind === "evidence_backed"
+        ? "*Library:* Evidence-backed clinical topic"
+        : "*Library:* Classical comparison reference",
       "",
-      "This is an educational database entry, not a confirmed diagnosis.",
-      "Classical Ayurvedic conditions are not automatically equivalent to modern medical diagnoses.",
+      "This is an educational reference, not a confirmed diagnosis.",
+      disease.kind === "classical_reference"
+        ? "Classical Ayurvedic conditions are not automatically equivalent to modern medical diagnoses."
+        : "Symptoms overlap across many conditions and require clinical assessment.",
       "Clinical interpretation requires qualified healthcare professionals.",
       "Investigation and treatment recommendations are not provided.",
     ].join("\n");
@@ -325,7 +394,6 @@ export default function DiagnosisHubClient({
           href="/"
           className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white sm:text-sm"
         >
-          <ArrowLeft className="h-4 w-4" />
           Back to Home
         </Link>
 
@@ -414,6 +482,45 @@ export default function DiagnosisHubClient({
           </div>
         </section>
 
+        {/* LIBRARY MODE */}
+        <section className="mb-6 grid gap-3 rounded-2xl border border-neutral-200/90 bg-white p-3 shadow-xs dark:border-neutral-800 dark:bg-[#141917] sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => switchLibrary("evidence")}
+            aria-pressed={libraryMode === "evidence"}
+            className={`rounded-xl border p-4 text-left transition-all ${
+              libraryMode === "evidence"
+                ? "border-violet-600 bg-violet-50 text-violet-950 ring-2 ring-violet-600/10 dark:bg-violet-950/30 dark:text-violet-200"
+                : "border-neutral-200 text-neutral-700 dark:border-neutral-700 dark:text-neutral-300"
+            }`}
+          >
+            <span className="block text-sm font-extrabold">
+              Evidence-backed conditions
+            </span>
+            <span className="mt-1 block text-xs leading-relaxed opacity-75">
+              {evidenceConditions.length} modern clinical topics with guideline or public-health sources.
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => switchLibrary("classical")}
+            aria-pressed={libraryMode === "classical"}
+            className={`rounded-xl border p-4 text-left transition-all ${
+              libraryMode === "classical"
+                ? "border-violet-600 bg-violet-50 text-violet-950 ring-2 ring-violet-600/10 dark:bg-violet-950/30 dark:text-violet-200"
+                : "border-neutral-200 text-neutral-700 dark:border-neutral-700 dark:text-neutral-300"
+            }`}
+          >
+            <span className="block text-sm font-extrabold">
+              Classical comparison library
+            </span>
+            <span className="mt-1 block text-xs leading-relaxed opacity-75">
+              {diseases.length} Ayurvedic entries kept separate because modern equivalence remains under review.
+            </span>
+          </button>
+        </section>
+
         {/* MATCHING MODES */}
         <div className="mb-3 flex flex-wrap items-center gap-3">
           <button
@@ -475,176 +582,143 @@ export default function DiagnosisHubClient({
             )}
           </div>
 
-          {/* BODY AREAS */}
-          <div className="scrollbar-hide flex items-center gap-2 overflow-x-auto pb-1">
-            {SIMPLE_CLUSTERS.map((cluster) => {
-              const active =
-                selectedCluster === cluster.id;
-
-              return (
-                <button
-                  key={cluster.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() =>
-                    handleClusterSelect(cluster.id)
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <label className="space-y-2 text-xs font-bold text-neutral-800 dark:text-neutral-200">
+              <span className="block">Body area</span>
+              <span className="relative block">
+                <select
+                  value={selectedCluster}
+                  onChange={(event) =>
+                    handleClusterSelect(
+                      event.target.value as SystemClusterId
+                    )
                   }
-                  className={`whitespace-nowrap rounded-lg border px-3.5 py-2 text-xs font-bold uppercase tracking-wide transition-all ${
-                    active
-                      ? "border-[#7C3AED] bg-[#7C3AED] text-white shadow-2xs"
-                      : "border-neutral-300 bg-white text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"
-                  }`}
+                  className="w-full appearance-none rounded-xl border border-neutral-300 bg-white px-3 py-3 pr-9 text-sm font-medium text-neutral-900 focus:border-violet-600 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
                 >
-                  {cluster.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
-            Select symptoms to narrow the reference
-            database. Tap a selected filter again
-            to remove it.
-          </p>
-
-          {/* SYMPTOMS */}
-          <div>
-            <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-neutral-400">
-              1. Patient Symptoms (प्रमुख लक्षण):
-            </span>
-
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedFilters([]);
-                  resetExpandedPanels();
-                }}
-                aria-pressed={
-                  selectedFilters.length === 0
-                }
-                className={`rounded-lg border px-3.5 py-2 text-xs font-bold uppercase tracking-wide transition-all ${
-                  selectedFilters.length === 0
-                    ? "border-[#7C3AED] bg-[#7C3AED] text-white"
-                    : "border-neutral-300 bg-white text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"
-                }`}
-              >
-                ALL SYMPTOMS
-              </button>
-
-              {symptomRow.map((filter) => {
-                const active =
-                  selectedFilters.includes(
-                    filter.id
-                  );
-
-                return (
-                  <button
-                    key={filter.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() =>
-                      toggleFilter(filter.id)
-                    }
-                    className={`rounded-lg border px-3.5 py-2 text-left text-xs font-semibold transition-all ${
-                      active
-                        ? "border-[#7C3AED] bg-[#7C3AED] text-white shadow-2xs"
-                        : "border-neutral-300 bg-white text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"
-                    }`}
-                  >
-                    {filter.label} •{" "}
-                    <span className="opacity-85">
-                      {filter.hindi}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* RELIEF AND SIGNS */}
-          <div>
-            <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-neutral-400">
-              2. What Gives Relief &amp; Bedside Signs
-              (उपशय एवं जीभ/जांच):
-            </span>
-
-            <div className="flex flex-wrap gap-2">
-              {reliefAndSignRow.map((filter) => {
-                const active =
-                  selectedFilters.includes(
-                    filter.id
-                  );
-
-                return (
-                  <button
-                    key={filter.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() =>
-                      toggleFilter(filter.id)
-                    }
-                    className={`rounded-lg border px-3.5 py-2 text-left text-xs font-semibold transition-all ${
-                      active
-                        ? "border-[#7C3AED] bg-[#7C3AED] text-white shadow-2xs"
-                        : "border-neutral-300 bg-white text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"
-                    }`}
-                  >
-                    {filter.label} •{" "}
-                    <span className="opacity-85">
-                      {filter.hindi}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* SEARCH */}
-          <div className="pt-1">
-            <label
-              htmlFor="diagnosis-search"
-              className="mb-2 block text-xs font-bold text-neutral-800 dark:text-neutral-200"
-            >
-              Search classical condition or Hindi name
+                  {SIMPLE_CLUSTERS.map((cluster) => (
+                    <option key={cluster.id} value={cluster.id}>
+                      {cluster.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
+              </span>
             </label>
 
-            <div className="relative flex items-center">
-              <Search
-                className="pointer-events-none absolute left-3.5 h-4 w-4 text-neutral-400"
-                aria-hidden="true"
-              />
+            <label className="space-y-2 text-xs font-bold text-neutral-800 dark:text-neutral-200">
+              <span className="block">Main symptom</span>
+              <span className="relative block">
+                <select
+                  value=""
+                  onChange={(event) => {
+                    if (event.target.value) {
+                      toggleFilter(event.target.value);
+                    }
+                  }}
+                  className="w-full appearance-none rounded-xl border border-neutral-300 bg-white px-3 py-3 pr-9 text-sm font-medium text-neutral-900 focus:border-violet-600 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+                >
+                  <option value="">Add a symptom</option>
+                  {symptomRow.map((filter) => (
+                    <option
+                      key={filter.id}
+                      value={filter.id}
+                      disabled={selectedFilters.includes(filter.id)}
+                    >
+                      {filter.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
+              </span>
+            </label>
 
-              <input
-                id="diagnosis-search"
-                type="text"
-                value={searchQuery}
-                onChange={(event) => {
-                  setSearchQuery(
-                    event.target.value
-                  );
+            <label className="space-y-2 text-xs font-bold text-neutral-800 dark:text-neutral-200">
+              <span className="block">Relief, trigger or observed sign</span>
+              <span className="relative block">
+                <select
+                  value=""
+                  onChange={(event) => {
+                    if (event.target.value) {
+                      toggleFilter(event.target.value);
+                    }
+                  }}
+                  className="w-full appearance-none rounded-xl border border-neutral-300 bg-white px-3 py-3 pr-9 text-sm font-medium text-neutral-900 focus:border-violet-600 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+                >
+                  <option value="">Add a pattern or sign</option>
+                  {reliefAndSignRow.map((filter) => (
+                    <option
+                      key={filter.id}
+                      value={filter.id}
+                      disabled={selectedFilters.includes(filter.id)}
+                    >
+                      {filter.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
+              </span>
+            </label>
 
-                  resetExpandedPanels();
-                }}
-                placeholder="Search e.g. Amavata, Jwara, आमवात, ज्वर..."
-                className="w-full rounded-xl border border-neutral-300 bg-white py-2.5 pl-10 pr-9 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-[#7C3AED] focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-white sm:text-sm"
-              />
-
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery("");
+            <label htmlFor="diagnosis-search" className="space-y-2 text-xs font-bold text-neutral-800 dark:text-neutral-200">
+              <span className="block">Keyword</span>
+              <span className="relative flex items-center">
+                <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 h-4 w-4 text-neutral-400" />
+                <input
+                  id="diagnosis-search"
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => {
+                    setSearchQuery(event.target.value);
                     resetExpandedPanels();
                   }}
-                  aria-label="Clear search"
-                  className="absolute right-3 text-neutral-400 hover:text-neutral-700"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
+                  placeholder={
+                    libraryMode === "evidence"
+                      ? "e.g. wheeze, migraine, UTI"
+                      : "e.g. Amavata, Jwara"
+                  }
+                  className="w-full rounded-xl border border-neutral-300 bg-white py-3 pl-10 pr-3 text-sm font-medium text-neutral-900 placeholder:text-neutral-400 focus:border-violet-600 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+                />
+              </span>
+            </label>
           </div>
+
+          {selectedFilters.length > 0 && (
+            <div className="border-t border-neutral-200 pt-4 dark:border-neutral-800">
+              <div className="flex flex-wrap items-center gap-2">
+                {selectedFilters.map((filterId) => {
+                  const filter = filters.find(
+                    (item) => item.id === filterId
+                  );
+                  if (!filter) return null;
+
+                  return (
+                    <button
+                      key={filter.id}
+                      type="button"
+                      onClick={() => toggleFilter(filter.id)}
+                      aria-label={`Remove ${filter.label}`}
+                      className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-900 dark:border-violet-900 dark:bg-violet-950/30 dark:text-violet-200"
+                    >
+                      {filter.label}
+                      <X aria-hidden="true" className="h-3.5 w-3.5" />
+                    </button>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  onClick={clearAll}
+                  className="rounded-full px-3 py-1.5 text-xs font-bold text-neutral-600 underline-offset-4 hover:underline dark:text-neutral-300"
+                >
+                  Clear selected filters
+                </button>
+              </div>
+            </div>
+          )}
+
+          <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+            Add multiple symptoms or patterns without placing every option on the page. Results update immediately; filters support exploration and do not calculate a diagnosis.
+          </p>
         </section>
 
         {/* RESULTS COUNT */}
@@ -652,17 +726,19 @@ export default function DiagnosisHubClient({
           <p className="text-xs font-medium text-neutral-600 dark:text-neutral-400 sm:text-sm">
             {filteredDiseases.length}{" "}
             {filteredDiseases.length === 1
-              ? "database candidate matched — diagnosis not confirmed"
-              : "database candidates matched — not confirmed diagnoses"}
+              ? "educational topic matched — diagnosis not confirmed"
+              : "educational topics matched — not confirmed diagnoses"}
           </p>
         </div>
 
         <div className="mb-6 flex items-center justify-between border-b border-neutral-200 pb-3 dark:border-neutral-800">
           <h2 className="text-base font-extrabold text-neutral-900 dark:text-white sm:text-lg">
-            Differential Diagnosis Candidates
+            {libraryMode === "evidence"
+              ? "Evidence-backed clinical topics"
+              : "Classical comparison references"}
           </h2>
 
-          <span className="text-xs font-semibold text-neutral-500">
+          <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">
             {filteredDiseases.length} results
           </span>
         </div>
@@ -704,8 +780,9 @@ export default function DiagnosisHubClient({
           </div>
         ) : (
           /* DISEASE CARDS */
+          <>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {filteredDiseases.map((disease) => {
+            {visibleDiseases.map((disease) => {
               const isEvidenceExpanded =
                 expandedEvidenceId === disease.id;
 
@@ -725,7 +802,9 @@ export default function DiagnosisHubClient({
                     {/* CONDITION NAME */}
                     <div className="mb-4 flex items-center justify-between gap-2">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                        ⚕️ {disease.hindiName}
+                        {disease.kind === "evidence_backed"
+                          ? "EVIDENCE-BACKED TOPIC"
+                          : "CLASSICAL REFERENCE"}
                       </span>
                     </div>
 
@@ -735,38 +814,56 @@ export default function DiagnosisHubClient({
 
                     {/* REVIEW STATUS */}
                     <div className="mb-4 flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-900 dark:bg-amber-950 dark:text-amber-300">
+                      <span className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[10px] font-bold ${
+                        disease.kind === "evidence_backed"
+                          ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
+                          : "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300"
+                      }`}>
                         <ShieldAlert className="h-3 w-3" />
-                        Clinical review required
+                        {disease.kind === "evidence_backed"
+                          ? "Source-linked clinical topic"
+                          : "Clinical review required"}
                       </span>
 
                       <span className="text-[10px] font-medium text-neutral-500 dark:text-neutral-400">
-                        Evidence: not clinician-approved
+                        {disease.hindiName}
                       </span>
                     </div>
 
                     {/* SAFE PUBLIC DESCRIPTION */}
                     <p className="mb-4 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300 sm:text-sm">
-                      This classical Ayurvedic condition
-                      is included for educational
-                      reference and database exploration.
-                      Its clinical interpretation and
-                      any proposed modern correlations
-                      require independent verification.
+                      {disease.summary}
                     </p>
+
+                    {disease.commonSymptoms.length > 0 && (
+                      <div className="mb-4">
+                        <h4 className="mb-2 text-xs font-extrabold uppercase tracking-wide text-neutral-700 dark:text-neutral-200">
+                          Common symptom pattern
+                        </h4>
+                        <ul className="space-y-1.5 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300 sm:text-sm">
+                          {disease.commonSymptoms.map((symptom) => (
+                            <li key={symptom} className="flex gap-2">
+                              <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-500" />
+                              <span>{symptom}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {disease.redFlags.length > 0 && (
+                      <div className="mb-4 rounded-lg border border-red-200 bg-red-50/80 p-3 text-xs leading-relaxed text-red-950 dark:border-red-950 dark:bg-red-950/20 dark:text-red-200">
+                        <strong>Seek timely care:</strong>{" "}
+                        {disease.redFlags.join(" ")}
+                      </div>
+                    )}
 
                     {/* SAFETY REMINDER */}
                     <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50/70 p-2.5 text-[11px] leading-relaxed text-amber-950 dark:border-amber-900 dark:bg-amber-950/20 dark:text-amber-200">
-                      <strong>
-                        Clinical verification required.
-                      </strong>{" "}
-                      This is an educational database
-                      match, not a confirmed diagnosis.
-                      Classical and modern conditions
-                      must not be assumed equivalent.
-                      Investigation and treatment
-                      decisions require qualified
-                      clinical assessment.
+                      <strong>Clinical verification required.</strong>{" "}
+                      This symptom match is educational, not a confirmed diagnosis. Investigation and treatment decisions require qualified clinical assessment.
+                      {disease.kind === "classical_reference" &&
+                        " Classical and modern conditions must not be assumed equivalent."}
                     </div>
 
                     {/* PUBLIC EVIDENCE */}
@@ -829,13 +926,32 @@ export default function DiagnosisHubClient({
                       className="inline-flex items-center gap-1 text-xs font-bold text-neutral-800 hover:text-[#7C3AED] dark:text-neutral-200"
                     >
                       Share Educational Note
-                      <ExternalLink className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </article>
               );
             })}
           </div>
+
+          {visibleCount < filteredDiseases.length && (
+            <div className="mt-6 flex justify-center">
+              <button
+                type="button"
+                onClick={() =>
+                  setVisibleCount((count) =>
+                    count + RESULT_PAGE_SIZE
+                  )
+                }
+                className="rounded-xl border border-neutral-300 bg-white px-5 py-3 text-sm font-bold text-neutral-900 hover:border-violet-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+              >
+                Show {Math.min(
+                  RESULT_PAGE_SIZE,
+                  filteredDiseases.length - visibleCount
+                )} more topics
+              </button>
+            </div>
+          )}
+          </>
         )}
       </div>
     </div>

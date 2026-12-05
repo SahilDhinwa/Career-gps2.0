@@ -27,11 +27,13 @@ import {
 } from "firebase/auth";
 
 import {
-  ArrowRight,
   Chrome,
+  Compass,
+  GraduationCap,
   Lock,
   Mail,
   ShieldCheck,
+  Stethoscope,
   UserRound,
 } from "lucide-react";
 
@@ -62,6 +64,17 @@ import {
 
 import CinematicIntro from "../../../components/CinematicIntro";
 import { trackProductEvent } from "../../../lib/analytics/client";
+import {
+  ACCOUNT_AUDIENCES,
+  isAccountAudience,
+  type AccountAudience,
+} from "../../../lib/auth/audience";
+
+const AUDIENCE_ICONS = {
+  clinical: Stethoscope,
+  exam: GraduationCap,
+  explorer: Compass,
+} as const;
 
 function getAuthErrorCode(error: unknown): string {
   if (
@@ -90,6 +103,15 @@ function SignupForm() {
 
   const isBatmanMode =
     params.get("mode") === "batman";
+
+  const requestedAudience = params.get("audience");
+
+  const [audience, setAudience] =
+    useState<AccountAudience | null>(
+      isAccountAudience(requestedAudience)
+        ? requestedAudience
+        : null
+    );
 
   const [name, setName] =
     useState("");
@@ -161,7 +183,8 @@ function SignupForm() {
       try {
         await ensureScholarProfile(
           user,
-          preferredName
+          preferredName,
+          audience ?? undefined
         );
       } catch (profileError) {
         console.warn(
@@ -193,6 +216,7 @@ function SignupForm() {
       redirectUrl,
       setTheme,
       finishAuthentication,
+      audience,
     ]
   );
 
@@ -250,6 +274,12 @@ function SignupForm() {
 
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
+
+    if (!audience) {
+      setError("Choose the learning path that best matches you.");
+      setIsLoading(false);
+      return;
+    }
 
     if (!trimmedName) {
       setError("Please enter your full name.");
@@ -318,6 +348,12 @@ function SignupForm() {
     setIsLoading(true);
     setError("");
 
+    if (!audience) {
+      setError("Choose the learning path that best matches you.");
+      setIsLoading(false);
+      return;
+    }
+
     try {
       const result =
         await signInWithPopup(
@@ -379,15 +415,15 @@ function SignupForm() {
   const loginHref =
     `/account/login?redirect=${encodeURIComponent(
       redirectUrl
-    )}${isBatmanMode ? "&mode=batman" : ""}`;
+    )}${isBatmanMode ? "&mode=batman" : ""}${audience ? `&audience=${audience}` : ""}`;
 
   return (
-    <div className="relative z-10 w-full max-w-md rounded-2xl border border-surfaceBorder bg-surface p-6 shadow-xl transition-colors duration-300 sm:p-8">
+    <div className="relative z-10 w-full max-w-3xl rounded-2xl border border-surfaceBorder bg-surface p-6 shadow-xl transition-colors duration-300 sm:p-8">
       {/* BRAND HEADER */}
 
       <div className="mb-8 select-none text-center">
         <span className="mb-4 inline-block rounded-full border border-primary/30 px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-primary">
-          ATREYA MED • Scholar Registration
+          ATREYA MED • Choose Your Learning Path
         </span>
 
         <h1 className="mb-2 font-heading text-3xl font-extrabold text-foreground">
@@ -395,17 +431,58 @@ function SignupForm() {
         </h1>
 
         <p className="text-sm font-medium text-foreground/60">
-          Create your account and begin your
-          Ayurveda learning journey.
+          One secure account, personalised for how you study and explore Ayurveda.
         </p>
       </div>
+
+      <fieldset className="mb-6">
+        <legend className="mb-3 text-sm font-bold text-foreground">
+          I am joining as
+        </legend>
+
+        <div className="grid gap-3 md:grid-cols-3">
+          {ACCOUNT_AUDIENCES.map((option) => {
+            const Icon = AUDIENCE_ICONS[option.id];
+            const selected = audience === option.id;
+
+            return (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => {
+                  setAudience(option.id);
+                  setError("");
+                }}
+                className={`rounded-xl border p-4 text-left transition-all ${
+                  selected
+                    ? "border-primary bg-primary/10 ring-2 ring-primary/15"
+                    : "border-surfaceBorder bg-background hover:border-primary/50"
+                }`}
+              >
+                <Icon aria-hidden="true" className="mb-3 h-5 w-5 text-primary" />
+                <span className="block text-sm font-extrabold text-foreground">
+                  {option.title}
+                </span>
+                <span className="mt-1.5 block text-xs leading-relaxed text-foreground/65">
+                  {option.description}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <p className="mt-3 text-xs leading-relaxed text-foreground/60">
+          This choice personalises learning content only. It does not verify medical credentials or grant clinical permissions.
+        </p>
+      </fieldset>
 
       {/* ERROR MESSAGE */}
 
       {error && (
         <div
           role="alert"
-          className="mb-6 rounded-lg border border-red-900/50 bg-red-950/20 p-3 text-center text-sm font-medium text-red-500"
+          className="mx-auto mb-6 max-w-md rounded-lg border border-red-900/50 bg-red-950/20 p-3 text-center text-sm font-medium text-red-500"
         >
           {error}
         </div>
@@ -415,7 +492,7 @@ function SignupForm() {
 
       <form
         onSubmit={handleEmailSignup}
-        className="mb-6 space-y-4"
+        className="mx-auto mb-6 max-w-md space-y-4"
       >
         {/* FULL NAME */}
 
@@ -503,8 +580,9 @@ function SignupForm() {
             <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
           ) : (
             <>
-              Create Scholar Account
-              <ArrowRight className="h-4 w-4" />
+              Create {audience
+                ? ACCOUNT_AUDIENCES.find((option) => option.id === audience)?.shortTitle
+                : "ATREYA"} Account
             </>
           )}
         </button>
@@ -512,7 +590,7 @@ function SignupForm() {
 
       {/* DIVIDER */}
 
-      <div className="mb-6 flex items-center gap-4">
+      <div className="mx-auto mb-6 flex max-w-md items-center gap-4">
         <div className="h-px flex-1 bg-surfaceBorder" />
 
         <span className="text-xs font-bold uppercase tracking-widest text-foreground/40">
@@ -528,7 +606,7 @@ function SignupForm() {
         type="button"
         onClick={handleGoogleSignup}
         disabled={isLoading}
-        className="mb-6 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-surfaceBorder bg-surface px-4 py-3 font-bold text-foreground transition-all hover:bg-background disabled:cursor-not-allowed disabled:opacity-60"
+        className="mx-auto mb-6 flex w-full max-w-md cursor-pointer items-center justify-center gap-2 rounded-lg border border-surfaceBorder bg-surface px-4 py-3 font-bold text-foreground transition-all hover:bg-background disabled:cursor-not-allowed disabled:opacity-60"
       >
         <Chrome className="h-5 w-5 text-blue-500" />
         Continue with Google
@@ -548,7 +626,7 @@ function SignupForm() {
 
       {/* SECURITY FOOTER */}
 
-      <div className="mt-8 flex items-center justify-center gap-2 border-t border-surfaceBorder pt-6 text-xs font-medium text-foreground/50">
+      <div className="mx-auto mt-8 flex max-w-md items-center justify-center gap-2 border-t border-surfaceBorder pt-6 text-xs font-medium text-foreground/50">
         <ShieldCheck className="h-4 w-4" />
         Authentication powered by Firebase
       </div>
@@ -577,7 +655,7 @@ export default function SignupPage() {
 
       <Suspense
         fallback={
-          <div className="relative z-10 flex w-full max-w-md justify-center rounded-2xl border border-surfaceBorder bg-surface p-8 py-20 shadow-xl">
+          <div className="relative z-10 flex w-full max-w-3xl justify-center rounded-2xl border border-surfaceBorder bg-surface p-8 py-20 shadow-xl">
             <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
           </div>
         }
