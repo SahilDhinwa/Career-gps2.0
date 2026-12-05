@@ -22,7 +22,6 @@ import {
   signOut,
   signInWithEmailAndPassword,
   signInWithPopup,
-  signInWithRedirect,
   sendPasswordResetEmail,
 } from "firebase/auth";
 
@@ -296,27 +295,20 @@ function LoginForm() {
           "auth/operation-not-supported-in-this-environment" ||
         code === "auth/internal-error"
       ) {
-        try {
-          await signInWithRedirect(
-            auth,
-            googleProvider
-          );
+        console.error(
+          "Google popup authentication:",
+          googleError
+        );
 
-          return;
-        } catch (redirectError) {
-          console.error(
-            "Google redirect fallback:",
-            redirectError
-          );
+        setError(
+          code === "auth/popup-blocked"
+            ? "Google sign-in was blocked. Allow popups for this site and try again."
+            : "Google sign-in is unavailable in this browser. Open the site in Chrome or use email and password."
+        );
 
-          setError(
-            "Google redirect could not be started."
-          );
+        setIsLoading(false);
 
-          setIsLoading(false);
-
-          return;
-        }
+        return;
       }
 
       console.error(

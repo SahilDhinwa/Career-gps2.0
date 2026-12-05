@@ -15,31 +15,9 @@ import {
 } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
-const configuredAuthDomain =
-  process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN;
-
-function getAuthDomain() {
-  if (
-    process.env.NODE_ENV !== "production" ||
-    !process.env.NEXT_PUBLIC_SITE_URL
-  ) {
-    return configuredAuthDomain;
-  }
-
-  try {
-    // Keep Firebase's popup/redirect helper on the same origin as the app.
-    // Requests under /__/auth are transparently proxied in next.config.js.
-    return new URL(
-      process.env.NEXT_PUBLIC_SITE_URL
-    ).host;
-  } catch {
-    return configuredAuthDomain;
-  }
-}
-
 const publicConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: getAuthDomain(),
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
   projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
   storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
   messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,

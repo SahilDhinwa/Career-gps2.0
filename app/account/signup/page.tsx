@@ -21,7 +21,6 @@ import {
   createUserWithEmailAndPassword,
   getRedirectResult,
   signInWithPopup,
-  signInWithRedirect,
   signOut,
   updateProfile,
 } from "firebase/auth";
@@ -428,35 +427,20 @@ function SignupForm() {
           "auth/operation-not-supported-in-this-environment" ||
         code === "auth/internal-error"
       ) {
-        if (isClinicalAccountAudience(audience)) {
-          setError(
-            "Allow Google sign-in popups or use email signup. A redirect would detach your credential application."
-          );
-          setIsLoading(false);
-          return;
-        }
+        console.error(
+          "Google signup popup authentication:",
+          googleError
+        );
 
-        try {
-          await signInWithRedirect(
-            auth,
-            googleProvider
-          );
+        setError(
+          code === "auth/popup-blocked"
+            ? "Google sign-up was blocked. Allow popups for this site and try again."
+            : "Google sign-up is unavailable in this browser. Open the site in Chrome or use email and password."
+        );
 
-          return;
-        } catch (redirectError) {
-          console.error(
-            "Google signup redirect fallback:",
-            redirectError
-          );
+        setIsLoading(false);
 
-          setError(
-            "Google redirect could not be started."
-          );
-
-          setIsLoading(false);
-
-          return;
-        }
+        return;
       }
 
       console.error(
