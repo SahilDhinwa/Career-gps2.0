@@ -64,7 +64,6 @@ type UsersResponse = {
 type Visitor = {
   id: string;
   name: string;
-  ip: string;
   visits: number;
   time: string | null;
 };
@@ -80,7 +79,6 @@ type AnalyticsResponse = {
   schemaVersion?: number;
   totalViews: number;
   uniqueVisitors: number;
-  uniqueIPs: number;
   updatedAt: string | null;
   daily: DailyMetric[];
   recent: Visitor[];
@@ -707,7 +705,8 @@ export default function AdminPage() {
       (user) => user.isPremium
     ).length;
 
-  const dailyList = Array.isArray(analytics?.daily)
+  const aggregatesReady = analytics?.source === "aggregated";
+  const dailyList = aggregatesReady && Array.isArray(analytics?.daily)
     ? analytics.daily
     : [];
 
@@ -1164,7 +1163,7 @@ export default function AdminPage() {
               <SectionHeading
                 icon={Activity}
                 title="Analytics Node 2.0"
-                subtitle="Pre-aggregated visitor intelligence served from global counters and UTC daily rollups."
+                subtitle="Visitor totals, UTC daily activity, and the recent visitor feed."
               />
 
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -1172,12 +1171,12 @@ export default function AdminPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider ${
-                        analytics.source === "aggregated"
+                        aggregatesReady
                           ? "border-emerald-700/70 bg-emerald-950/60 text-emerald-300"
                           : "border-amber-700/70 bg-amber-950/60 text-amber-300"
                       }`}
                     >
-                      {analytics.source === "aggregated" ? (
+                      {aggregatesReady ? (
                         <>
                           <CheckCircle2 size={12} />
                           Aggregated Counters Active
@@ -1231,14 +1230,14 @@ export default function AdminPage() {
                 <Spinner />
               ) : analytics ? (
                 <>
-                  <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
                     <div className="rounded-xl border border-emerald-900/50 bg-black/30 p-5">
                       <p className="text-xs text-zinc-500">
                         Total Visits
                       </p>
 
-                      <p className="mt-3 text-3xl font-bold text-emerald-400">
-                        {analytics.totalViews.toLocaleString()}
+                      <p className="mt-3 text-2xl font-bold text-emerald-400">
+                        {aggregatesReady ? analytics.totalViews.toLocaleString() : "Pending"}
                       </p>
                     </div>
 
@@ -1247,27 +1246,17 @@ export default function AdminPage() {
                         Unique Visitors
                       </p>
 
-                      <p className="mt-3 text-3xl font-bold text-white">
-                        {analytics.uniqueVisitors.toLocaleString()}
+                      <p className="mt-3 text-2xl font-bold text-white">
+                        {aggregatesReady ? analytics.uniqueVisitors.toLocaleString() : "Pending"}
                       </p>
                     </div>
 
                     <div className="rounded-xl border border-emerald-900/50 bg-black/30 p-5">
                       <p className="text-xs text-zinc-500">
-                        Recent IPs (Top 100)
+                        Recent Visitor Records
                       </p>
 
-                      <p className="mt-3 text-3xl font-bold text-white">
-                        {analytics.uniqueIPs.toLocaleString()}
-                      </p>
-                    </div>
-
-                    <div className="rounded-xl border border-emerald-900/50 bg-black/30 p-5">
-                      <p className="text-xs text-zinc-500">
-                        Recent Feed Rows
-                      </p>
-
-                      <p className="mt-3 text-3xl font-bold text-white">
+                      <p className="mt-3 text-2xl font-bold text-white">
                         {analytics.recent.length}
                       </p>
                     </div>
@@ -1280,7 +1269,7 @@ export default function AdminPage() {
                       <div className="mb-3 flex items-center justify-between gap-2">
                         <p className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-emerald-400">
                           <Calendar size={14} />
-                          Daily Activity (Latest 14 Days · UTC)
+                          Daily Activity (Latest 14 Recorded Dates · UTC)
                         </p>
                         <span className="font-mono text-[10px] text-zinc-500">
                           analytics_daily
@@ -1328,14 +1317,11 @@ export default function AdminPage() {
                   {/* BOUNDED RECENT VISITORS TABLE */}
 
                   <div className="overflow-x-auto rounded-xl border border-zinc-800">
-                    <table className="w-full min-w-[600px] text-left text-sm">
+                    <table className="w-full min-w-[400px] text-left text-sm">
                       <thead className="bg-emerald-950/30 text-xs uppercase text-emerald-400">
                         <tr>
                           <th className="px-4 py-4">
                             Visitor
-                          </th>
-                          <th className="px-4 py-4">
-                            IP Address
                           </th>
                           <th className="px-4 py-4">
                             Visits
@@ -1357,9 +1343,6 @@ export default function AdminPage() {
                                 {visitor.name}
                               </td>
 
-                              <td className="px-4 py-4 font-mono text-xs text-zinc-400">
-                                {visitor.ip}
-                              </td>
 
                               <td className="px-4 py-4">
                                 {visitor.visits}
@@ -1373,29 +1356,28 @@ export default function AdminPage() {
                             </tr>
                           )
                         )}
+                        {analytics.recent.length === 0 && (
+                          <tr>
+                            <td colSpan={3} className="p-8 text-center text-zinc-500">
+                              No visitor records available.
+                            </td>
+                          </tr>
+                        )}
                       </tbody>
                     </table>
-
-                    {analytics.recent.length ===
-                      0 && (
-                      <p className="p-8 text-center text-zinc-500">
-                        No visitor records available.
-                      </p>
-                    )}
                   </div>
 
                   <p className="mt-4 text-xs text-zinc-500">
-                    Total Visits and Unique Visitors are read directly from
-                    aggregated counters without scanning the visitors
-                    collection. Recent feed rows are bounded to the latest
-                    100 visits.
+                    {aggregatesReady
+                      ? "Totals use aggregated counters. The feed shows up to 100 recent visitor records."
+                      : "Totals and daily activity will be available after historical migration. The recent visitor feed is available now."}
                   </p>
                 </>
               ) : null}
             </Panel>
 
             {/* ANALYTICS NODE 2.0 — HISTORICAL DATA MIGRATION CONTROLS */}
-            <AnalyticsMigrationPanel />
+            <AnalyticsMigrationPanel onMigrationComplete={loadAnalytics} />
           </div>
         )}
 

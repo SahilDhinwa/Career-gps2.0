@@ -77,7 +77,11 @@ interface ActionResult {
   error?: string;
 }
 
-export default function AnalyticsMigrationPanel() {
+export default function AnalyticsMigrationPanel({
+  onMigrationComplete,
+}: {
+  onMigrationComplete: () => Promise<void>;
+}) {
   const [status, setStatus] = useState<StatusResponse | null>(null);
   const [loadingStatus, setLoadingStatus] = useState(true);
   const [statusError, setStatusError] = useState("");
@@ -159,6 +163,7 @@ export default function AnalyticsMigrationPanel() {
 
       if (mode === "migrate" && response.ok && data.success) {
         setConfirmInput("");
+        if (data.migrationComplete) await onMigrationComplete();
       }
 
       await fetchStatus();
@@ -193,8 +198,8 @@ export default function AnalyticsMigrationPanel() {
               Historical Data Migration Controls
             </h2>
             <p className="mt-0.5 text-xs text-zinc-400">
-              Run a read-only dry run first, verify totals match Recorded Views
-              above, then execute the migration once.
+              Run a read-only dry run and review the recovered totals and daily
+              buckets before executing the migration once.
             </p>
           </div>
         </div>
