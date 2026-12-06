@@ -34,7 +34,7 @@ export default function AtreyaSculptureHero() {
 
     async function openModel(container: HTMLDivElement) {
       try {
-        await import("@google/model-viewer");
+        await import("@google/model-viewer/lib/model-viewer.js");
         if (closed) return;
 
         const viewer = document.createElement("model-viewer");
@@ -64,7 +64,9 @@ export default function AtreyaSculptureHero() {
           setView("model");
 
           if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            viewer.cameraOrbit = "12deg 83deg auto";
+            window.requestAnimationFrame(() => {
+              if (!closed) viewer.cameraOrbit = "12deg 83deg auto";
+            });
           }
         }, { once: true });
 
