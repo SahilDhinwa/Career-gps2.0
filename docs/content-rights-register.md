@@ -11,7 +11,7 @@ verified.
 | BAMS notes (5 PDFs) | `public/notepdfs/` | Published free | Project owner confirmed educational redistribution permission on 7 December 2026. Originals restored from Git snapshot `7882427`. |
 | University papers/answers (10 PDFs) | `public/pdfs/` | Published free | Project owner confirmed educational redistribution permission on 7 December 2026. Originals restored from Git snapshot `7882427`. |
 | Practical templates (5 PDFs) | `public/practical_pdfs/` | Published free | Project owner confirmed educational redistribution permission on 7 December 2026. Originals restored from Git snapshot `7882427`. |
-| Three e-books and three cover images | `public/` and `public/e-book-covers/` | Published free | Project owner confirmed educational redistribution permission for the former public assets on 7 December 2026. Originals restored from Git snapshot `7882427`. |
+| Three e-books and three cover images | `public/e-books/pdfs/` and `public/e-book-covers/` | Published free | Project owner confirmed educational redistribution permission for the former public assets on 7 December 2026. Originals restored from Git snapshot `7882427`. |
 | Botanical GLB model | `rights-quarantine/public/models/` | Quarantined | Creator, model license and commercial-use terms |
 | Batman-themed textures, SVG and sound | `rights-quarantine/public/` | Quarantined | Trademark/copyright permission; otherwise permanently remove |
 | Portraits/photos and support QR | `rights-quarantine/public/` | Quarantined | Subject consent, creator license, payment-account ownership |

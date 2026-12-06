@@ -3,6 +3,25 @@ const nextConfig = {
   experimental: {
     useTypeScriptCli: false,
   },
+  async redirects() {
+    return [
+      {
+        source: "/The%20Glass%20World.pdf",
+        destination: "/e-books/pdfs/The%20Unspoken%20Aura.pdf",
+        permanent: true,
+      },
+      {
+        source: "/The_Invisible_Art_of_Speaking.pdf",
+        destination: "/e-books/pdfs/The%20Invisible%20Art%20of%20Speaking.pdf",
+        permanent: true,
+      },
+      {
+        source: "/neetu-bhaiya.pdf",
+        destination: "/e-books/pdfs/Nitu%20Bhaiya%20Ke%20Pohe.pdf",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     const scriptSources = ["'self'", "'unsafe-inline'"];
     if (process.env.NODE_ENV !== "production") {

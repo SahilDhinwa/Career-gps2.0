@@ -146,7 +146,8 @@ test("signed-out readers can open and download every restored e-book", async ({ 
     ["The Invisible Art of Speaking", "/The_Invisible_Art_of_Speaking.pdf"],
     ["Nitu Bhaiya Ke Pohe", "/neetu-bhaiya.pdf"],
   ] as const;
-  for (const [title, pdf] of books) {
+  for (const [title, oldPdf] of books) {
+    const pdf = `/e-books/pdfs/${encodeURIComponent(`${title}.pdf`)}`;
     const read = page.getByRole("link", { name: `Read PDF for ${title} (opens in a new tab)` });
     const download = page.getByRole("link", { name: `Download ${title} PDF` });
     await expect(read).toHaveAttribute("href", pdf);
@@ -156,6 +157,9 @@ test("signed-out readers can open and download every restored e-book", async ({ 
     expect(response.ok()).toBeTruthy();
     expect(response.headers()["content-type"]).toContain("application/pdf");
     expect((await response.body()).subarray(0, 5).toString()).toBe("%PDF-");
+    const legacy = await request.get(oldPdf);
+    expect(legacy.ok()).toBeTruthy();
+    expect(new URL(legacy.url()).pathname).toBe(pdf);
   }
   await page.goto("/the-unspoken-aura");
   await expect(page).toHaveURL(/\/e-books#unspoken-aura$/);
