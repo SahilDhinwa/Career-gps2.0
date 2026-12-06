@@ -1,0 +1,26 @@
+diff --git a/lib/three-components/CachingGLTFLoader.js b/lib/three-components/CachingGLTFLoader.js
+index 5175f165b719831f1397485adef271e070fa1c42..c9604fde4100038b42c03b281f351857d6d3cb4e 100644
+--- a/lib/three-components/CachingGLTFLoader.js
++++ b/lib/three-components/CachingGLTFLoader.js
+@@ -14,7 +14,6 @@
+  */
+ var _a, _b;
+ import { EventDispatcher, Texture } from 'three';
+-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+ import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
+@@ -74,8 +73,11 @@ export class CachingGLTFLoader extends EventDispatcher {
+         if (meshoptDecoderLocation !== url) {
+             meshoptDecoderLocation = url;
+             meshoptDecoder = fetchScript(url)
+-                .then(() => MeshoptDecoder.ready)
+-                .then(() => MeshoptDecoder);
++                .then(() => import('three/examples/jsm/libs/meshopt_decoder.module.js'))
++                .then(async ({ MeshoptDecoder }) => {
++                    await MeshoptDecoder.ready;
++                    return MeshoptDecoder;
++                });
+         }
+     }
+     static getMeshoptDecoderLocation() {

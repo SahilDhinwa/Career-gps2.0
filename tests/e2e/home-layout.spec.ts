@@ -72,6 +72,8 @@ test("Atreya's sculpture loads on demand and returns to the poster when 3D fails
 
 test("Atreya's sculpture rotates from the center of the viewer", async ({ page }, testInfo) => {
   test.skip(testInfo.project.use.viewport?.width !== 1280, "Canonical desktop functional viewport.");
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await page.getByRole("button", { name: "Explore in 3D" }).click();
   await expect(page.getByRole("button", { name: "View still" })).toBeVisible({ timeout: 25_000 });
@@ -93,4 +95,5 @@ test("Atreya's sculpture rotates from the center of the viewer", async ({ page }
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Explore in 3D" })).toBeFocused();
   await expect(page.getByRole("img", { name: /Bronze bust of Maharishi Atreya/ })).toBeVisible();
+  expect(errors).toEqual([]);
 });

@@ -9,13 +9,16 @@ overrides:
   jwks-rsa: 3.2.2
   websocket-driver: 0.8.3
 
+patchedDependencies:
+  '@google/model-viewer@4.4.0': 74debd3bde0d766628894870aed3cb4cee5405fbb1c3a6b27a3dca851ef5d179
+
 importers:
 
   .:
     dependencies:
       '@google/model-viewer':
         specifier: 4.4.0
-        version: 4.4.0(three@0.183.2)
+        version: 4.4.0(patch_hash=74debd3bde0d766628894870aed3cb4cee5405fbb1c3a6b27a3dca851ef5d179)(three@0.183.2)
       firebase:
         specifier: 12.19.0
         version: 12.19.0
@@ -5376,7 +5379,7 @@ snapshots:
       - supports-color
     optional: true
 
-  '@google/model-viewer@4.4.0(three@0.183.2)':
+  '@google/model-viewer@4.4.0(patch_hash=74debd3bde0d766628894870aed3cb4cee5405fbb1c3a6b27a3dca851ef5d179)(three@0.183.2)':
     dependencies:
       '@monogrid/gainmap-js': 3.7.4(three@0.183.2)
       lit: 3.3.3

@@ -11,3 +11,5 @@ overrides:
   '@grpc/grpc-js': 1.14.7
   'jwks-rsa': 3.2.2
   'websocket-driver': 0.8.3
+patchedDependencies:
+  '@google/model-viewer@4.4.0': patches/@google__model-viewer@4.4.0.patch
