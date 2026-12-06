@@ -22,6 +22,7 @@ import {
   Sun,
 } from "lucide-react";
 import BatmanScrollDashboard from "../components/BatmanScrollDashboard";
+import AtreyaSculptureHero from "../components/AtreyaSculptureHero";
 import GlobalSearchBar from "../components/GlobalSearchBar";
 import LandingReels from "../components/LandingReels";
 
@@ -146,17 +147,7 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="relative aspect-[1.65] overflow-hidden rounded-[clamp(1.15rem,2.5vw,1.75rem)] bg-[#263e31] md:aspect-[1.08] max-md:max-h-[20rem]">
-            <Image
-              src="/atreya-study-hero.webp"
-              alt=""
-              fill
-              loading="eager"
-              fetchPriority="high"
-              sizes="(min-width: 1344px) 540px, (min-width: 768px) 42vw, 94vw"
-              className="object-cover"
-            />
-          </div>
+          <AtreyaSculptureHero />
         </div>
       </section>
 

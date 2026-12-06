@@ -11,7 +11,7 @@ test("ATREYA Med homepage keeps the header and primary actions in proportion", a
   const title = page.getByRole("heading", { name: "Study Ayurveda with clarity." });
   const primary = page.getByRole("link", { name: "BAMS Scholar Hub", exact: true });
   const search = page.getByRole("textbox", { name: "Search courses and study topics" });
-  const art = page.locator('img[src*="atreya-study-hero.webp"]');
+  const art = page.getByRole("img", { name: /Bronze bust of Maharishi Atreya/ });
   await expect(title).toBeVisible();
   await expect(search).toBeInViewport();
   await expect(primary).toBeInViewport();
@@ -45,4 +45,52 @@ test("ATREYA Med homepage keeps the header and primary actions in proportion", a
     await expect(page.getByRole("heading", { name: "What makes an herb more than a supplement?" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Explore herbal knowledge" })).toHaveAttribute("href", "/atreya/gut-brain-pharmacology");
   }
+});
+
+test("Atreya's sculpture loads on demand and returns to the poster when 3D fails", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.use.viewport?.width !== 1280, "Canonical desktop functional viewport.");
+  let requests = 0;
+  await page.route("**/maharishi-atreya-bust.glb", (route) => {
+    requests += 1;
+    return route.fulfill({ status: 404, body: "" });
+  });
+
+  await page.goto("/");
+  const poster = page.getByRole("img", { name: /Bronze bust of Maharishi Atreya/ });
+  const button = page.getByRole("button", { name: "Explore in 3D" });
+  await expect(poster).toBeVisible();
+  await expect(button).toBeVisible();
+  await expect(page.locator("model-viewer")).toHaveCount(0);
+  expect(requests).toBe(0);
+
+  await button.click();
+  await expect(page.getByRole("button", { name: "Retry 3D" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("3D is unavailable. The still is shown.")).toBeVisible();
+  await expect(poster).toBeVisible();
+  expect(requests).toBe(1);
+});
+
+test("Atreya's sculpture rotates from the center of the viewer", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.use.viewport?.width !== 1280, "Canonical desktop functional viewport.");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explore in 3D" }).click();
+  await expect(page.getByRole("button", { name: "View still" })).toBeVisible({ timeout: 25_000 });
+
+  const model = page.locator("model-viewer");
+  const bounds = await model.boundingBox();
+  if (!bounds) throw new Error("The sculpture viewer could not be positioned.");
+
+  const orbit = () => page.evaluate(() => document.querySelector("model-viewer")?.getCameraOrbit().theta ?? 0);
+  const initialOrbit = await orbit();
+  const centerX = bounds.x + bounds.width / 2;
+  const centerY = bounds.y + bounds.height / 2;
+  await page.mouse.move(centerX, centerY);
+  await page.mouse.down();
+  await page.mouse.move(centerX + 70, centerY, { steps: 8 });
+  await page.mouse.up();
+  await expect.poll(async () => Math.abs((await orbit()) - initialOrbit)).toBeGreaterThan(0.15);
+
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Explore in 3D" })).toBeFocused();
+  await expect(page.getByRole("img", { name: /Bronze bust of Maharishi Atreya/ })).toBeVisible();
 });

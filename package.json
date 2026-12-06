@@ -30,6 +30,7 @@
     "migrate:profile-images": "node --import tsx scripts/migrate-profile-images.ts"
   },
   "dependencies": {
+    "@google/model-viewer": "4.4.0",
     "firebase": "12.19.0",
     "firebase-admin": "14.5.1",
     "lucide-react": "^0.300.0",
