@@ -9,7 +9,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  ClipboardList,
   FlaskConical,
   Globe,
   Heart,
@@ -27,8 +26,6 @@ import GlobalSearchBar from "../components/GlobalSearchBar";
 import LandingReels from "../components/LandingReels";
 
 const STUDY_TOOLS = [
-  { title: "Handwritten notes", description: "Subject-wise revision", href: "/short-notes", icon: BookOpen },
-  { title: "MCQ practice", description: "Chapter and exam practice", href: "/mcq-practice", icon: ClipboardList },
   { title: "Dinacharya", description: "Interactive daily routine", href: "/dinacharya", icon: Sun },
   { title: "Diagnosis Hub", description: "Verified clinician research", href: "/diagnosis-hub", icon: Stethoscope },
 ] as const;
@@ -124,8 +121,8 @@ export default function LandingPage() {
 
   return (
     <div className="bg-background text-foreground">
-      <section aria-labelledby="home-heading" className="relative z-10">
-        <div className="site-container-wide grid items-center gap-7 pb-8 pt-[clamp(2rem,5.5vw,5rem)] md:grid-cols-[minmax(0,1.14fr)_minmax(0,0.86fr)] md:gap-[clamp(1.75rem,4vw,4rem)] md:pb-11">
+      <section aria-labelledby="home-heading" className="relative z-10 bg-[radial-gradient(ellipse_at_70%_48%,#b5c3ae_0%,#e7ebdc_48%,#f7f7ef_88%)] dark:bg-[radial-gradient(ellipse_at_70%_48%,#425a46_0%,#26362b_47%,#151e18_88%)]">
+        <div className="site-container-wide grid items-center gap-7 pb-8 pt-[clamp(2rem,4.5vw,4rem)] md:grid-cols-[minmax(0,0.91fr)_minmax(0,1.09fr)] md:gap-[clamp(1.25rem,3vw,3rem)] md:pb-11">
           <div className="min-w-0">
             <p className="mb-3 text-sm font-semibold text-primaryText">BAMS, AIAPGET &amp; Ayurveda learning</p>
             <h1 id="home-heading" className="max-w-[13ch] font-heading text-[clamp(2.2rem,5.25vw,4.85rem)] font-bold leading-[1.03] tracking-[-0.06em]">
@@ -134,16 +131,13 @@ export default function LandingPage() {
             <p className="mt-4 max-w-[32rem] text-[clamp(0.95rem,1.65vw,1.125rem)] leading-relaxed text-[#46594f] dark:text-[#bbcbc1]">
               Prepare for BAMS and AIAPGET with handwritten notes and practice questions, or explore Ayurveda at your own pace.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
-              <Link href="/bams-scholar" className={primaryAction}>
-                BAMS Scholar Hub <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </Link>
+            <div className="mt-6 max-w-xl md:mt-7">
+              <GlobalSearchBar compact />
+            </div>
+            <div className="mt-5">
               <a href="#global-discovery-box" className={secondaryAction}>
                 <Globe className="h-4 w-4 shrink-0 text-primaryText" aria-hidden="true" /> New to Ayurveda?
               </a>
-            </div>
-            <div className="mt-6 max-w-xl md:mt-7">
-              <GlobalSearchBar compact />
             </div>
           </div>
 
@@ -151,8 +145,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <nav aria-label="Quick study tools" className="site-container-wide pb-[clamp(1.75rem,3.5vw,3.5rem)]">
-        <ul className="grid grid-cols-2 gap-2.5 min-[1050px]:grid-cols-4 md:gap-3">
+      <nav aria-label="More study tools" className="site-container-wide py-[clamp(1.25rem,2.5vw,2.25rem)]">
+        <ul className="grid grid-cols-2 gap-2.5 md:gap-3">
           {STUDY_TOOLS.map(({ title, description, href, icon: Icon }) => (
             <li key={href}>
               <Link href={href} className="group flex h-full min-h-[5.25rem] min-w-0 flex-wrap items-center gap-2.5 rounded-xl border border-surfaceBorder bg-surface p-3 transition-colors hover:border-primaryText sm:flex-nowrap sm:p-4">
