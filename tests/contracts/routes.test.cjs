@@ -7,8 +7,6 @@ const root = process.cwd();
 const appRoot = path.join(root, "app");
 const ignoredSourcePrefixes = [
   "app/experimental/",
-  "app/e-books/",
-  "app/the-unspoken-aura/",
   "app/interactive-topics/sketchfab/",
   "app/interactive-topics/terrarium/",
   "app/about-later/",

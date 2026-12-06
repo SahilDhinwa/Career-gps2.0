@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+
 export default function UnspokenAuraPage() {
-  return null;
+  redirect("/e-books#unspoken-aura");
 }

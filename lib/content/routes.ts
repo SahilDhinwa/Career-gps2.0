@@ -41,7 +41,7 @@ export const CONTENT_ROUTES = [
   { path: "/terms", title: "Terms and Conditions", description: "Terms governing use of ATREYA Med.", category: "legal", status: "public", keywords: ["terms"], sitemap: { priority: .4, changeFrequency: "monthly" } },
   { path: "/refund-policy", title: "Refund Policy", description: "Refund, cancellation and access-revocation terms.", category: "legal", status: "public", keywords: ["refund"], sitemap: { priority: .4, changeFrequency: "monthly" } },
   { path: "/accessibility", title: "Accessibility Statement", description: "ATREYA Med accessibility commitments, limitations and feedback route.", category: "legal", status: "public", keywords: ["accessibility"], sitemap: { priority: .4, changeFrequency: "monthly" } },
-  { path: "/e-books", title: "E-book Library", description: "Suspended pending rights verification.", category: "study", status: "suspended", keywords: ["e-book"] },
+  { path: "/e-books", title: "E-book Library", description: "Read and download free PDFs, including The Unspoken Aura and The Invisible Art of Speaking.", category: "study", status: "public", keywords: ["e-books", "communication", "PDF"], sitemap: { priority: .65, changeFrequency: "monthly" } },
   { path: "/interactive-topics/sketchfab", title: "3D Botanical Studio", description: "Suspended pending rights verification.", category: "study", status: "suspended", keywords: ["3D", "botanical"] },
 ] as const satisfies readonly ContentRoute[];
 

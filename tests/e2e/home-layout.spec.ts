@@ -75,3 +75,19 @@ test("the hero keeps the sculpture and cards available without WebGL", async ({ 
   await page.getByRole("navigation", { name: "Study features" }).getByRole("link", { name: /Handwritten Notes/ }).click();
   await expect(page).toHaveURL(/\/short-notes$/);
 });
+
+test("disassembly replaces the still and reassembles it when the pointer leaves", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.use.viewport?.width !== 1280, "Canonical desktop functional viewport.");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  test.skip(!await page.evaluate(() => Boolean(document.createElement("canvas").getContext("webgl"))), "WebGL is required for this animation.");
+
+  const hero = page.locator('section[aria-labelledby="home-heading"]');
+  const still = hero.getByRole("img", { name: /Sculpture bust/ });
+  await expect(hero.locator("canvas")).toHaveCSS("opacity", "1");
+  await expect(still).toHaveCSS("opacity", "1");
+  await hero.locator('[style*="touch-action"]').hover();
+  await expect(still).toHaveCSS("opacity", "0");
+  await hero.getByRole("heading", { name: "Study Ayurveda with clarity." }).hover();
+  await expect(still).toHaveCSS("opacity", "1");
+});

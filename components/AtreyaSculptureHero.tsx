@@ -18,7 +18,7 @@ const STILL = "/atreya-bust-still.webp";
 const ORBIT_SPEED_RAD_PER_SEC = (Math.PI * 2) / 18;
 // Starts with BAMS Scholar Hub front-center (90 deg)
 const INITIAL_ORBIT_ANGLE = Math.PI / 2;
-const HOVER_SCATTER = 0.42;
+const TAP_DISASSEMBLY_MS = 1900;
 
 // Canvas extends 28% beyond the bust box so dissolved dust never clips at edges
 const CANVAS_BLEED_FACTOR = 1.56;
@@ -143,7 +143,8 @@ const VERTEX_SHADER_SOURCE = `
     // Slight stardust lift while particles are dispersed
     vec3 highlight = aColor.rgb * 1.12 + vec3(0.04, 0.08, 0.05);
     vColor = mix(aColor.rgb, highlight, scatterAmount * 0.35);
-    vAlpha = aColor.a * min(scatterAmount * 1.1, 0.42);
+    float dissolveOpacity = smoothstep(0.02, 0.50, uDissolve) * 0.86;
+    vAlpha = aColor.a * max(dissolveOpacity, min(scatterAmount * 1.1, 0.42));
   }
 `;
 
@@ -274,7 +275,7 @@ function sampleBustParticles(image: HTMLImageElement, sampleSize: number) {
       const dirX = ox / radialLen + (Math.random() - 0.5) * 1.15;
       const dirY = oy / radialLen + (Math.random() - 0.5) * 1.15;
       const dirNorm = Math.hypot(dirX, dirY) || 1;
-      const burstDist = 0.16 + Math.pow(Math.random(), 0.72) * 0.42;
+      const burstDist = 0.24 + Math.pow(Math.random(), 0.72) * 0.49;
 
       const sx = (dirX / dirNorm) * burstDist;
       const sy = (dirY / dirNorm) * burstDist + (Math.random() - 0.4) * 0.08;
@@ -307,6 +308,7 @@ function sampleBustParticles(image: HTMLImageElement, sampleSize: number) {
 export default function AtreyaSculptureHero() {
   const scene = useRef<HTMLDivElement>(null);
   const bustBoxRef = useRef<HTMLDivElement>(null);
+  const stillRef = useRef<HTMLImageElement>(null);
   const hitZoneRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cardRefs = useRef<Array<HTMLAnchorElement | null>>([]);
@@ -340,9 +342,10 @@ export default function AtreyaSculptureHero() {
   // 1. Zero-Dependency WebGL Particle Sculpture (Desktop Full Dissolve + Mobile Touch-Swirl)
   useEffect(() => {
     const bustBox = bustBoxRef.current;
+    const still = stillRef.current;
     const hitZone = hitZoneRef.current;
     const canvas = canvasRef.current;
-    if (!bustBox || !hitZone || !canvas) return;
+    if (!bustBox || !still || !hitZone || !canvas) return;
 
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -377,6 +380,8 @@ export default function AtreyaSculptureHero() {
     let sampleSize = 240;
     let canvasDpr = 1;
     let bustCssWidth = 320;
+    let tapDisassemblyUntil = 0;
+    let tapStart: { x: number; y: number; time: number } | null = null;
 
     const locOrigin = gl.getAttribLocation(program, "aOrigin");
     const locScatter = gl.getAttribLocation(program, "aScatter");
@@ -468,14 +473,26 @@ export default function AtreyaSculptureHero() {
 
     const handleTouchStart = (event: TouchEvent) => {
       const touch = event.touches[0];
-      if (!touch) return;
+      if (!touch || reducedMotion.matches) return;
+      tapStart = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY, time: performance.now() } : null;
       pushTouchPoint(touch.clientX, touch.clientY, true);
     };
 
     const handleTouchMove = (event: TouchEvent) => {
       const touch = event.touches[0];
       if (!touch) return;
+      if (tapStart && Math.hypot(touch.clientX - tapStart.x, touch.clientY - tapStart.y) > 12) tapStart = null;
       pushTouchPoint(touch.clientX, touch.clientY, false);
+    };
+
+    const cancelTap = () => { tapStart = null; };
+    const handleTouchEnd = () => {
+      const now = performance.now();
+      if (tapStart && now - tapStart.time < 420 && !reducedMotion.matches) {
+        tapDisassemblyUntil = now + TAP_DISASSEMBLY_MS;
+        scheduleFrame();
+      }
+      cancelTap();
     };
 
     hitZone.addEventListener("pointerenter", handlePointerEnter);
@@ -483,6 +500,8 @@ export default function AtreyaSculptureHero() {
     hitZone.addEventListener("pointerleave", handlePointerLeave);
     hitZone.addEventListener("touchstart", handleTouchStart, { passive: true });
     hitZone.addEventListener("touchmove", handleTouchMove, { passive: true });
+    hitZone.addEventListener("touchend", handleTouchEnd, { passive: true });
+    hitZone.addEventListener("touchcancel", cancelTap, { passive: true });
 
     const resizeObserver = new ResizeObserver(resizeCanvas);
     resizeObserver.observe(bustBox);
@@ -497,18 +516,15 @@ export default function AtreyaSculptureHero() {
 
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
+      const wantsDisassembly = bustHoveredRef.current || now < tapDisassemblyUntil;
 
       if (!document.hidden && particleCount > 0 && buffer) {
-        // Smooth Full Dissolve on hover, smooth Reassemble on leave
-        const targetDissolve =
-          bustHoveredRef.current && !reducedMotion.matches ? HOVER_SCATTER : 0;
-        const dissolveRate = targetDissolve > dissolveRef.current ? 2.4 : 3.2;
-        dissolveRef.current +=
-          (targetDissolve - dissolveRef.current) *
-          Math.min(1, dt * dissolveRate);
-        if (dissolveRef.current < 0.0005 && targetDissolve === 0) {
-          dissolveRef.current = 0;
-        }
+        // Crossfade the still as the same pixels separate into particles.
+        const target = wantsDisassembly && !reducedMotion.matches ? 1 : 0;
+        const distance = target - dissolveRef.current;
+        dissolveRef.current += Math.sign(distance) * Math.min(Math.abs(distance), dt * (target ? 1.05 : 1.45));
+        const fade = Math.min(1, Math.max(0, (dissolveRef.current - 0.08) / 0.72));
+        still.style.opacity = String(1 - fade * fade * (3 - 2 * fade));
 
         // Smooth 2.5D tilt follow
         currentTiltRef.current.x +=
@@ -555,17 +571,37 @@ export default function AtreyaSculptureHero() {
       }
 
       if (!document.hidden && !reducedMotion.matches && (
-        bustHoveredRef.current || dissolveRef.current > 0 || trailRef.current.some((node) => node.strength > 0)
+        wantsDisassembly || dissolveRef.current > 0 || trailRef.current.some((node) => node.strength > 0)
       )) {
         rafId = window.requestAnimationFrame(renderFrame);
       }
     };
 
-    function scheduleFrame() {
-      if (rafId || !buffer) return;
+    const scheduleFrame = () => {
+      if (rafId || !buffer || gl.isContextLost() || reducedMotion.matches) return;
       lastTime = performance.now();
       rafId = window.requestAnimationFrame(renderFrame);
-    }
+    };
+
+    const resetDisassembly = () => {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+      bustHoveredRef.current = false;
+      tapDisassemblyUntil = 0;
+      dissolveRef.current = 0;
+      still.style.removeProperty("opacity");
+      if (!gl.isContextLost()) gl.clear(gl.COLOR_BUFFER_BIT);
+    };
+    const onContextLost = () => {
+      resetDisassembly();
+      setParticlesReady(false);
+    };
+    const onVisibilityChange = () => {
+      if (document.hidden) resetDisassembly();
+    };
+    reducedMotion.addEventListener("change", resetDisassembly);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    canvas.addEventListener("webglcontextlost", onContextLost);
 
     const img = new window.Image();
     img.decoding = "async";
@@ -637,6 +673,11 @@ export default function AtreyaSculptureHero() {
       hitZone.removeEventListener("pointerleave", handlePointerLeave);
       hitZone.removeEventListener("touchstart", handleTouchStart);
       hitZone.removeEventListener("touchmove", handleTouchMove);
+      hitZone.removeEventListener("touchend", handleTouchEnd);
+      hitZone.removeEventListener("touchcancel", cancelTap);
+      reducedMotion.removeEventListener("change", resetDisassembly);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
       if (buffer) gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
     };
@@ -776,12 +817,13 @@ export default function AtreyaSculptureHero() {
         >
           {/* Instant LCP Image + Reduced-Motion / Non-WebGL Fallback */}
           <Image
+            ref={stillRef}
             src={STILL}
             alt="Sculpture bust of Maharishi Punarvasu Atreya"
             fill
             loading="eager"
             sizes="(min-width: 1200px) 540px, (min-width: 1024px) 470px, (min-width: 640px) 370px, 300px"
-            className="object-contain"
+            className="object-contain motion-reduce:!opacity-100"
           />
 
           {/* Expanded Bleed WebGL Particle Canvas (pointer-events-none so it never blocks links) */}

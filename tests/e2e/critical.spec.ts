@@ -136,11 +136,29 @@ test("new short-note subjects use chapter hubs and open exam-focused notes", asy
   await expect(page.getByRole("link", { name: /Panchavidha Kashaya Kalpana/ })).toBeVisible();
 });
 
-test("rights-suspended resources cannot expose download links", async ({ page }, testInfo) => {
-  test.skip((testInfo.project.use.viewport?.width ?? 0) !== 1280, "Canonical security viewport.");
+test("signed-out readers can open and download every restored e-book", async ({ page, request }, testInfo) => {
+  const width = testInfo.project.use.viewport?.width;
+  test.skip(width !== 375 && width !== 1280, "Canonical desktop and mobile functional viewports.");
   await page.goto("/e-books");
-  await expect(page.getByRole("heading", { name: /under rights review/i })).toBeVisible();
-  await expect(page.locator('a[href^="/api/pro-content/"]')).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "E-book Library" })).toBeVisible();
+  const books = [
+    ["The Unspoken Aura", "/The%20Glass%20World.pdf"],
+    ["The Invisible Art of Speaking", "/The_Invisible_Art_of_Speaking.pdf"],
+    ["Nitu Bhaiya Ke Pohe", "/neetu-bhaiya.pdf"],
+  ] as const;
+  for (const [title, pdf] of books) {
+    const read = page.getByRole("link", { name: `Read PDF for ${title} (opens in a new tab)` });
+    const download = page.getByRole("link", { name: `Download ${title} PDF` });
+    await expect(read).toHaveAttribute("href", pdf);
+    await expect(download).toHaveAttribute("href", pdf);
+    await expect(download).toHaveAttribute("download", `${title}.pdf`);
+    const response = await request.get(pdf);
+    expect(response.ok()).toBeTruthy();
+    expect(response.headers()["content-type"]).toContain("application/pdf");
+    expect((await response.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  }
+  await page.goto("/the-unspoken-aura");
+  await expect(page).toHaveURL(/\/e-books#unspoken-aura$/);
 });
 
 test("signed-out readers can download the restored BAMS papers and notes", async ({ page, request }, testInfo) => {
