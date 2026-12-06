@@ -301,7 +301,7 @@ export default function LandingPage() {
               <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-primaryText">
                 <Heart className="h-4 w-4" aria-hidden="true" /> Support ATREYA Med
               </p>
-              <h2 id="support-atreya-heading" className={sectionTitle}>Buy Me A Jet</h2>
+              <h2 id="support-atreya-heading" className={sectionTitle}>Buy Me A COFFEE</h2>
               <p className="mt-3 max-w-xl text-foreground/80">
                 Help keep high-quality Ayurveda learning accessible. Your support helps us build study tools, improve notes, and review educational content.
               </p>
