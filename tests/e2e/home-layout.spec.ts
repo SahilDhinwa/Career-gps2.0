@@ -49,24 +49,29 @@ test("ATREYA Med homepage keeps the header, search, and sculpture cards in propo
     await search.fill("Charaka");
     await expect(page.getByRole("link", { name: /Charaka Samhita/ }).first()).toBeVisible();
     await search.clear();
-    await page.getByRole("link", { name: "New to Ayurveda?" }).click();
-    await expect(page).toHaveURL(/#global-discovery-box$/);
+    await expect(page.getByRole("link", { name: "New to Ayurveda?" })).toHaveAttribute("href", "/atreya/ayurveda-basics");
     await page.getByRole("button", { name: "Herbs & preparations" }).click();
     await expect(page.getByRole("heading", { name: "What makes an herb more than a supplement?" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Explore herbal knowledge" })).toHaveAttribute("href", "/atreya/gut-brain-pharmacology");
   }
 });
 
-test("the hero keeps the still and cards available when the model fails", async ({ page }, testInfo) => {
+test("the hero keeps the sculpture and cards available without WebGL", async ({ page }, testInfo) => {
   test.skip(testInfo.project.use.viewport?.width !== 1280, "Canonical desktop functional viewport.");
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.route("**/atreya-hero/model.glb", (route) => route.fulfill({ status: 404, body: "" }));
-  const modelRequest = page.waitForResponse((response) => response.url().endsWith("/atreya-hero/model.glb"));
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = new Proxy(getContext, {
+      apply(target, context, args) {
+        return args[0] === "webgl" ? null : Reflect.apply(target, context, args);
+      },
+    });
+  });
   await page.goto("/");
   await expect(page.getByRole("navigation", { name: "Study features" })).toBeVisible();
-  expect((await modelRequest).status()).toBe(404);
-  await expect(page.locator("model-viewer")).toHaveCount(0);
-  await expect(page.locator('img[src*="atreya-bust-still"]')).toBeVisible();
+  await expect(page.locator('img[src*="atreya-bust-still"]')).toHaveCSS("opacity", "1");
+  await expect(page.locator('section[aria-labelledby="home-heading"] canvas')).toHaveCSS("opacity", "0");
+  await page.getByRole("button", { name: "Pause card orbit" }).click();
   await page.getByRole("navigation", { name: "Study features" }).getByRole("link", { name: /Handwritten Notes/ }).click();
   await expect(page).toHaveURL(/\/short-notes$/);
 });

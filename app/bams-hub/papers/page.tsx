@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowLeft, Download, FileText, BookOpen, Calendar, HardDrive } from "lucide-react";
+import PdfActions from "../../../components/bams/PdfActions";
+import { ArrowLeft, FileText, BookOpen, Calendar, HardDrive } from "lucide-react";
 
 // THE UPDATED PDF DATABASE
 const PREVIOUS_PAPERS = [
@@ -8,71 +9,70 @@ const PREVIOUS_PAPERS = [
     subject: "BAMS 2nd Prof - All Papers (Batch 2021)", 
     year: "Jan-Feb 2025", 
     size: "16.5 MB", 
-    link: "/api/pro-content/papers-2021-all"
+    slug: "papers-2021-all"
   },
   { 
     id: 2, 
     subject: "BAMS 2nd Prof - DG PAPER-1 ANSWERS (Batch 2021)", 
     year: "Jan-Feb 2025", 
     size: "175 KB", 
-    link: "/api/pro-content/papers-2021-dg-answers"
+    slug: "papers-2021-dg-answers"
   },
-  // You can add more files here later as you upload them to the public/pdfs folder!
   { 
     id: 3, 
     subject: "BAMS 2nd Prof - All Papers (Batch 2022)", 
     year: "Dec2025-Jan2026", 
     size: "17.9 MB", 
-    link: "/api/pro-content/papers-2022-all"
+    slug: "papers-2022-all"
   },
   { 
     id: 4, 
     subject: "BAMS 2nd Prof - DG PAPER-1 ANSWERS (Batch 2022)", 
     year: "Dec2025-Jan2026", 
     size: "208 KB", 
-    link: "/api/pro-content/papers-2022-dg-answers"
+    slug: "papers-2022-dg-answers"
   },
     { 
     id: 6, 
     subject: "BAMS 2nd Prof - DG PAPER-1 (Batch 2023)", 
     year: "Sept-Oct 2026", 
     size: "2.3 MB", 
-    link: "/api/pro-content/papers-2023-dg-1"
+    slug: "papers-2023-dg-1"
   },
   { 
     id: 8, 
     subject: "BAMS 2nd Prof - DG PAPER-2 (Batch 2023)", 
     year: "Sept-Oct 2026", 
     size: "2.7 MB", 
-    link: "/api/pro-content/papers-2023-dg-2"
+    slug: "papers-2023-dg-2"
   },
   { 
     id: 5, 
     subject: "BAMS 2nd Prof - Back Papers", 
     year: "July-Aug 2026", 
     size: "10.1 MB", 
-    link: "/api/pro-content/papers-back-2021-2022"
+    slug: "papers-back-2021-2022"
   },
   { 
     id: 7, 
     subject: "BAMS 2nd Prof - RAS SHASHTRA PAPER-1 (Batch 2023)", 
     year: "Sept-Oct 2026", 
     size: "2.3 MB", 
-    link: "/api/pro-content/papers-2023-rasa-1"
+    slug: "papers-2023-rasa-1"
   },
   { 
     id: 9, 
     subject: "BAMS 2nd Prof - RAS SHASHTRA PAPER-2 (Batch 2023)", 
     year: "Sept-Oct 2026", 
     size: "4.7 MB", 
-    link: "/api/pro-content/papers-2023-rasa-2"
+    slug: "papers-2023-rasa-2"
   },
   { 
     id: 10, 
     subject: "BAMS 2nd Prof - ROG NIDAN PAPER-1 (Batch 2023)", 
     year: "Sept-Oct 2026", 
     size: "3.1 MB", 
-    link: "/api/pro-content/papers-2023-rog-nidan-1"
+    slug: "papers-2023-rog-nidan-1"
   },
 ];
 
@@ -98,7 +98,7 @@ export default function PreviousPapers() {
             Previous Year <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-orange-400">Papers</span>
           </h1>
           <p className="text-lg text-foreground/70 font-medium max-w-2xl relative z-10">
-            Download or read the unverified past examination-paper references. Use these to analyze high-yield topics and master the exam pattern.
+            Browse previous university papers and answer sets. Available PDFs are free to read and download.
           </p>
         </div>
 
@@ -121,21 +121,7 @@ export default function PreviousPapers() {
 
               {/* DUAL BUTTON LAYOUT: Read & Download */}
               <div className="flex items-center gap-3 w-full xl:w-auto shrink-0 mt-2 xl:mt-0">
-                <a 
-                  href={paper.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 xl:flex-none bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 border border-amber-500/30 font-bold py-2.5 px-4 rounded-sm flex items-center justify-center gap-2 transition-all duration-300"
-                >
-                  <BookOpen className="w-4 h-4" /> Read
-                </a>
-                <a 
-                  href={paper.link}
-                  download
-                  className="flex-1 xl:flex-none bg-foreground/5 hover:bg-amber-500 text-foreground hover:text-white border border-surfaceBorder hover:border-amber-500 font-bold py-2.5 px-4 rounded-sm flex items-center justify-center gap-2 transition-all duration-300"
-                >
-                  <Download className="w-4 h-4" /> Save
-                </a>
+                <PdfActions slug={paper.slug} />
               </div>
 
             </div>

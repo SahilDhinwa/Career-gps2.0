@@ -204,21 +204,21 @@ export default function AyurvedaGlobalMasterPage() {
           </p>
 
           <h1 className="font-heading text-3xl sm:text-5xl font-extrabold text-foreground tracking-tight leading-[1.15] mb-4">
-            Clinical Ayurveda <span className="text-primary">Global Command Center</span>
+            Clinical Ayurveda <span className="text-primaryText">Global Command Center</span>
           </h1>
 
           <p className="text-foreground/80 text-base sm:text-lg max-w-3xl leading-relaxed mb-8">
-            Modern wellness has largely reduced Ayurveda to a &ldquo;spa retreat.&rdquo; This portal restores its true stature as a 5,000-year-old clinical medical science—integrating circadian chronobiology, enteric neurology, reconstructive surgery, and personalized genomics.
+            Explore Ayurveda&apos;s classical concepts, the context in which they developed, and how researchers study specific practices today.
           </p>
 
-          {/* Dual Primary Action Bar: Research Pillars vs. Daily Routine */}
+          {/* Entry points for new and returning learners */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 p-4 sm:p-5 rounded-xl bg-background/90 border border-surfaceBorder items-center">
             <div className="md:col-span-7">
               <p className="font-heading text-sm sm:text-base font-bold text-foreground">
-                Where should you begin your clinical journey?
+                New to Ayurveda?
               </p>
               <p className="text-xs sm:text-sm text-foreground/65 mt-0.5">
-                Start with our <strong>24-Hour Daily Lifestyle Protocol (Dinacharya)</strong> for immediate biological application, or dive into <strong>Pillar 01</strong> for neuro-physiological research.
+                Start with a free English lesson on three terms you&apos;ll encounter throughout Ayurveda.
               </p>
             </div>
             <div className="md:col-span-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
@@ -230,10 +230,10 @@ export default function AyurvedaGlobalMasterPage() {
                 <span>Daily Routine Guide</span>
               </Link>
               <Link
-                href="/atreya/science-vault"
+                href="/atreya/ayurveda-basics"
                 className="bg-primary hover:bg-primaryHover text-white font-bold text-xs sm:text-sm px-4 py-3 rounded-lg transition-all inline-flex items-center justify-center gap-2 shadow-sm"
               >
-                <span>Start Pillar 01</span>
+                <span>Start free lesson</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
               </Link>
             </div>

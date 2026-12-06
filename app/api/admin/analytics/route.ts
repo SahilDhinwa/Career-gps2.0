@@ -15,6 +15,7 @@ import {
   ANALYTICS_CONFIG,
   getAnalyticsDb,
   getAnalyticsSummaryRef,
+  getAyurvedaBasicsFunnel,
   normalizeVisitCount,
 } from "../../../../lib/analytics/server";
 
@@ -62,8 +63,7 @@ export async function GET() {
 
     const database = getAnalyticsDb();
 
-    // Run all three bounded reads in parallel (no full-collection scan).
-    const [summarySnap, dailySnap, recentSnap] =
+    const [summarySnap, dailySnap, recentSnap, ayurvedaBasics] =
       await Promise.all([
         getAnalyticsSummaryRef().get(),
         database
@@ -76,6 +76,10 @@ export async function GET() {
           .orderBy("visitedAt", "desc")
           .limit(ANALYTICS_CONFIG.recentVisitorsLimit)
           .get(),
+        getAyurvedaBasicsFunnel(DAILY_HISTORY_LIMIT).catch((error) => {
+          console.error("Ayurveda Basics analytics unavailable:", error);
+          return null;
+        }),
       ]);
 
     const summary = summarySnap.data();
@@ -147,6 +151,7 @@ export async function GET() {
         ),
         daily,
         recent,
+        ayurvedaBasics,
       },
       { headers: HEADERS }
     );

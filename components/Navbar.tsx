@@ -130,7 +130,7 @@ export default function Navbar() {
                   ? "bg-red-950/40 text-red-500 border-red-500/50 shadow-[0_0_10px_rgba(220,38,38,0.2)]"
                   : "bg-[#141414] text-gray-300 border-red-950/60 hover:text-red-500 hover:border-red-500/50 hover:bg-red-950/20"
                 : pathname.includes("/atreya")
-                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
                 : "bg-surface text-foreground/70 border-surfaceBorder hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-500/30 shadow-sm"
             }`}
           >

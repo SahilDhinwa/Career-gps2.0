@@ -9,6 +9,7 @@ export const PRODUCT_EVENTS = [
   "plan_select",
   "auth_start",
   "auth_complete",
+  "signup_complete",
   "checkout_start",
   "checkout_success",
   "checkout_failure",

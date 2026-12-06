@@ -8,9 +8,9 @@ verified.
 
 | Asset group | Location | Status | Required evidence |
 | --- | --- | --- | --- |
-| BAMS notes (5 PDFs) | `private-content/notepdfs/` | Quarantined | Creator, source files, commercialization permission |
-| University papers/answers (10 PDFs) | `private-content/pdfs/` | Quarantined | Issuing institution, source URL, redistribution permission |
-| Practical templates (5 PDFs) | `private-content/practical_pdfs/` | Quarantined | Creator/institution and reuse permission |
+| BAMS notes (5 PDFs) | `public/notepdfs/` | Published free | Project owner confirmed educational redistribution permission on 7 December 2026. Originals restored from Git snapshot `7882427`. |
+| University papers/answers (10 PDFs) | `public/pdfs/` | Published free | Project owner confirmed educational redistribution permission on 7 December 2026. Originals restored from Git snapshot `7882427`. |
+| Practical templates (5 PDFs) | `public/practical_pdfs/` | Published free | Project owner confirmed educational redistribution permission on 7 December 2026. Originals restored from Git snapshot `7882427`. |
 | Three e-books and three cover images | `rights-quarantine/public/` | Quarantined | Author declaration, contributor releases, source files |
 | Botanical GLB model | `rights-quarantine/public/models/` | Quarantined | Creator, model license and commercial-use terms |
 | Batman-themed textures, SVG and sound | `rights-quarantine/public/` | Quarantined | Trademark/copyright permission; otherwise permanently remove |
@@ -21,8 +21,8 @@ verified.
 ## Takedown process
 
 1. Accept a report at the published legal/support contact and acknowledge it.
-2. Immediately set the manifest status to `unverified` or move the asset to
-   quarantine; do not wait for the investigation to finish.
+2. Set the manifest status to `unverified`. For a public static asset, also
+   remove the deployed file from `public/` in the takedown release.
 3. Preserve the claim, asset checksum and access/audit records.
 4. Verify ownership with the claimant and uploader; obtain professional IP
    advice where disputed.

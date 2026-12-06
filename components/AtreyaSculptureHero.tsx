@@ -18,6 +18,7 @@ const STILL = "/atreya-bust-still.webp";
 const ORBIT_SPEED_RAD_PER_SEC = (Math.PI * 2) / 18;
 // Starts with BAMS Scholar Hub front-center (90 deg)
 const INITIAL_ORBIT_ANGLE = Math.PI / 2;
+const HOVER_SCATTER = 0.42;
 
 // Canvas extends 28% beyond the bust box so dissolved dust never clips at edges
 const CANVAS_BLEED_FACTOR = 1.56;
@@ -30,18 +31,21 @@ const FEATURES = [
     description: "Browse BAMS subjects",
     href: "/bams-scholar",
     icon: GraduationCap,
+    position: "sm:col-span-2 lg:left-0 lg:top-[59%]",
   },
   {
     title: "Handwritten Notes",
     description: "Review subject-wise notes",
     href: "/short-notes",
     icon: BookOpen,
+    position: "lg:right-0 lg:top-[37%]",
   },
   {
     title: "MCQ Practice",
     description: "Practise by chapter",
     href: "/mcq-practice",
     icon: ClipboardList,
+    position: "lg:right-0 lg:top-[74%]",
   },
 ] as const;
 
@@ -94,7 +98,7 @@ const VERTEX_SHADER_SOURCE = `
       if (tp.z > 0.005) {
         vec2 diff = pos.xy - tp.xy;
         float dist = length(diff);
-        float influence = smoothstep(0.42, 0.0, dist) * tp.z;
+        float influence = (1.0 - smoothstep(0.0, 0.42, dist)) * tp.z;
 
         if (influence > 0.0) {
           vec2 dir = dist > 0.001 ? diff / dist : vec2(0.0, 1.0);
@@ -139,7 +143,7 @@ const VERTEX_SHADER_SOURCE = `
     // Slight stardust lift while particles are dispersed
     vec3 highlight = aColor.rgb * 1.12 + vec3(0.04, 0.08, 0.05);
     vColor = mix(aColor.rgb, highlight, scatterAmount * 0.35);
-    vAlpha = aColor.a * mix(1.0, 0.84, scatterAmount * 0.55);
+    vAlpha = aColor.a * min(scatterAmount * 1.1, 0.42);
   }
 `;
 
@@ -154,7 +158,7 @@ const FRAGMENT_SHADER_SOURCE = `
     float dist = length(uv);
     if (dist > 0.5) discard;
 
-    float alpha = smoothstep(0.5, 0.14, dist) * vAlpha;
+    float alpha = (1.0 - smoothstep(0.14, 0.5, dist)) * vAlpha;
     gl_FragColor = vec4(vColor * alpha, alpha);
   }
 `;
@@ -407,12 +411,13 @@ export default function AtreyaSculptureHero() {
 
     // Desktop Mouse -> Full Dissolve + 2.5D Parallax Tilt
     const handlePointerEnter = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
+      if (event.pointerType !== "mouse" || reducedMotion.matches) return;
       bustHoveredRef.current = true;
+      scheduleFrame();
     };
 
     const handlePointerMove = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
+      if (event.pointerType !== "mouse" || reducedMotion.matches) return;
       bustHoveredRef.current = true;
       const rect = bustBox.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
@@ -420,6 +425,7 @@ export default function AtreyaSculptureHero() {
       const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
       targetTiltRef.current.x = Math.max(-1, Math.min(1, nx));
       targetTiltRef.current.y = Math.max(-1, Math.min(1, ny));
+      scheduleFrame();
     };
 
     const handlePointerLeave = (event: PointerEvent) => {
@@ -431,6 +437,7 @@ export default function AtreyaSculptureHero() {
 
     // Mobile Touch -> Passive Touch-Swirl (Never Blocks Page Scroll)
     const pushTouchPoint = (clientX: number, clientY: number, forceNew: boolean) => {
+      if (reducedMotion.matches) return;
       const rect = bustBox.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
 
@@ -456,6 +463,7 @@ export default function AtreyaSculptureHero() {
         current.y = by;
         current.strength = 1.0;
       }
+      scheduleFrame();
     };
 
     const handleTouchStart = (event: TouchEvent) => {
@@ -484,6 +492,7 @@ export default function AtreyaSculptureHero() {
     const startTime = lastTime;
 
     const renderFrame = (now: number) => {
+      rafId = 0;
       if (disposed) return;
 
       const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -492,7 +501,7 @@ export default function AtreyaSculptureHero() {
       if (!document.hidden && particleCount > 0 && buffer) {
         // Smooth Full Dissolve on hover, smooth Reassemble on leave
         const targetDissolve =
-          bustHoveredRef.current && !reducedMotion.matches ? 1 : 0;
+          bustHoveredRef.current && !reducedMotion.matches ? HOVER_SCATTER : 0;
         const dissolveRate = targetDissolve > dissolveRef.current ? 2.4 : 3.2;
         dissolveRef.current +=
           (targetDissolve - dissolveRef.current) *
@@ -545,12 +554,21 @@ export default function AtreyaSculptureHero() {
         gl.drawArrays(gl.POINTS, 0, particleCount);
       }
 
-      rafId = window.requestAnimationFrame(renderFrame);
+      if (!document.hidden && !reducedMotion.matches && (
+        bustHoveredRef.current || dissolveRef.current > 0 || trailRef.current.some((node) => node.strength > 0)
+      )) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      }
     };
+
+    function scheduleFrame() {
+      if (rafId || !buffer) return;
+      lastTime = performance.now();
+      rafId = window.requestAnimationFrame(renderFrame);
+    }
 
     const img = new window.Image();
     img.decoding = "async";
-    img.src = STILL;
 
     img.onload = () => {
       if (disposed) return;
@@ -608,6 +626,7 @@ export default function AtreyaSculptureHero() {
       renderFrame(lastTime);
       setParticlesReady(true);
     };
+    img.src = STILL;
 
     return () => {
       disposed = true;
@@ -623,13 +642,13 @@ export default function AtreyaSculptureHero() {
     };
   }, []);
 
-  // 2. 3D Elliptical Card Orbit Around the Sculpture (Mobile + Desktop)
+  // Orbit the cards on desktop while leaving touch and reduced-motion layouts stable.
   useEffect(() => {
     const container = scene.current;
     if (!container) return;
 
-    const reducedMotionQuery = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
+    const orbitQuery = window.matchMedia(
+      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)"
     );
 
     let rafId = 0;
@@ -648,10 +667,7 @@ export default function AtreyaSculptureHero() {
         width / 2 - (cardWidth * 1.05) / 2 - 4
       );
       const radiusX = Math.min(maxSafeRadiusX, 235);
-      const radiusY = Math.max(
-        28,
-        Math.min(height * 0.155, radiusX * 0.38, 74)
-      );
+      const radiusY = Math.max(24, Math.min(height * 0.115, radiusX * 0.3, 54));
 
       for (let index = 0; index < FEATURES.length; index++) {
         const card = cardRefs.current[index];
@@ -667,6 +683,9 @@ export default function AtreyaSculptureHero() {
         const scale = 0.84 + normalizedDepth * 0.21;
         const opacity = 0.72 + normalizedDepth * 0.28;
 
+        card.style.left = "50%";
+        card.style.right = "auto";
+        card.style.top = "71%";
         card.style.transform = `translate3d(calc(-50% + ${x.toFixed(
           2
         )}px), calc(-50% + ${y.toFixed(2)}px), 0) scale(${scale.toFixed(3)})`;
@@ -680,7 +699,6 @@ export default function AtreyaSculptureHero() {
       lastTimestamp = now;
 
       const shouldHold =
-        reducedMotionQuery.matches ||
         manualPauseRef.current ||
         cardHoveredRef.current ||
         cardFocusedRef.current ||
@@ -701,16 +719,29 @@ export default function AtreyaSculptureHero() {
       rafId = window.requestAnimationFrame(tick);
     };
 
-    applyCardPositions(angleRef.current);
-    rafId = window.requestAnimationFrame(tick);
+    const updateOrbit = () => {
+      window.cancelAnimationFrame(rafId);
+      if (orbitQuery.matches) {
+        lastTimestamp = performance.now();
+        applyCardPositions(angleRef.current);
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
+      for (const card of cardRefs.current) {
+        if (card) card.removeAttribute("style");
+      }
+    };
+    updateOrbit();
+    orbitQuery.addEventListener("change", updateOrbit);
 
     const resizeObserver = new ResizeObserver(() => {
-      applyCardPositions(angleRef.current);
+      if (orbitQuery.matches) applyCardPositions(angleRef.current);
     });
     resizeObserver.observe(container);
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      orbitQuery.removeEventListener("change", updateOrbit);
       resizeObserver.disconnect();
     };
   }, []);
@@ -724,16 +755,16 @@ export default function AtreyaSculptureHero() {
   return (
     <div
       ref={scene}
-      className="relative isolate min-h-[21.5rem] min-w-0 sm:min-h-[25.5rem] lg:min-h-[clamp(26rem,41vw,35rem)]"
+      className="relative isolate min-w-0 lg:min-h-[clamp(26rem,41vw,35rem)]"
     >
       {/* Subtle Elliptical Orbit Track Halo */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[60%] z-[5] h-[28%] w-[82%] max-w-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-[100%] border border-dashed border-primaryText/20"
+        className="pointer-events-none absolute left-1/2 top-[71%] z-[5] hidden h-[20%] w-[82%] max-w-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-[100%] border border-dashed border-primaryText/20 lg:block motion-reduce:!hidden"
       />
 
       {/* Central Sculpture Layer (z-20: back-arc cards pass behind, front-arc pass in front) */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-7 top-0 z-20 mx-auto aspect-square h-[calc(100%-1.75rem)] max-w-full lg:bottom-4 lg:h-[calc(100%-1rem)]">
+      <div className="pointer-events-none relative z-20 mx-auto h-[clamp(15rem,47vw,23rem)] max-w-full lg:absolute lg:inset-x-0 lg:bottom-4 lg:top-0 lg:aspect-square lg:h-[calc(100%-1rem)]">
         <div
           aria-hidden="true"
           className="absolute bottom-[4%] left-1/2 h-[8%] w-[44%] -translate-x-1/2 rounded-[100%] bg-[radial-gradient(ellipse_at_center,#23382355,transparent_70%)] dark:bg-[radial-gradient(ellipse_at_center,#050b0788,transparent_70%)]"
@@ -750,11 +781,7 @@ export default function AtreyaSculptureHero() {
             fill
             loading="eager"
             sizes="(min-width: 1200px) 540px, (min-width: 1024px) 470px, (min-width: 640px) 370px, 300px"
-            className={`object-contain transition-opacity duration-300 ${
-              particlesReady
-                ? "opacity-0 motion-reduce:!opacity-100"
-                : "opacity-100"
-            }`}
+            className="object-contain"
           />
 
           {/* Expanded Bleed WebGL Particle Canvas (pointer-events-none so it never blocks links) */}
@@ -771,17 +798,29 @@ export default function AtreyaSculptureHero() {
             ref={hitZoneRef}
             aria-hidden="true"
             style={{ touchAction: "pan-y" }}
-            className="pointer-events-auto absolute bottom-[8%] left-[18%] right-[18%] top-[7%] rounded-full cursor-pointer"
+            className="pointer-events-auto absolute bottom-[25%] left-[18%] right-[18%] top-[7%] rounded-full"
           />
         </div>
       </div>
 
-      {/* Orbiting Feature Cards */}
+      <div className="pointer-events-none relative z-40 mb-4 flex items-center justify-center gap-2 lg:absolute lg:inset-x-0 lg:bottom-0 lg:mb-0">
+        <p className="text-center text-xs font-medium text-foreground/75">Maharishi Punarvasu Atreya</p>
+        <button
+          type="button"
+          onClick={toggleManualPause}
+          aria-pressed={isPaused}
+          aria-label={isPaused ? "Resume card orbit" : "Pause card orbit"}
+          className="pointer-events-auto hidden h-8 w-8 items-center justify-center rounded-full border border-surfaceBorder bg-surface/85 text-foreground/70 shadow-sm hover:text-primaryText lg:inline-flex motion-reduce:!hidden"
+        >
+          {isPaused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
+        </button>
+      </div>
+
       <nav
         aria-label="Study features"
-        className="pointer-events-none absolute inset-0"
+        className="relative z-30 grid gap-2.5 sm:grid-cols-2 lg:pointer-events-none lg:absolute lg:inset-0 lg:z-auto lg:block"
       >
-        {FEATURES.map(({ title, description, href, icon: Icon }, index) => (
+        {FEATURES.map(({ title, description, href, icon: Icon, position }, index) => (
           <Link
             key={href}
             href={href}
@@ -800,11 +839,7 @@ export default function AtreyaSculptureHero() {
             onBlur={() => {
               cardFocusedRef.current = false;
             }}
-            style={{
-              transform: "translate3d(-50%, -50%, 0)",
-              willChange: "transform, opacity",
-            }}
-            className="group pointer-events-auto absolute left-1/2 top-[60%] flex min-h-[3.5rem] w-[9.75rem] min-w-0 items-center gap-2 rounded-2xl border border-surfaceBorder bg-surface/95 px-2.5 py-2 text-foreground shadow-[0_12px_32px_-14px_rgba(20,43,30,0.55)] backdrop-blur-sm transition-colors hover:border-primaryText sm:min-h-[4.05rem] sm:w-[11.75rem] sm:gap-2.5 sm:px-3 sm:py-2.5 lg:w-[clamp(10.5rem,15.5vw,13rem)]"
+            className={`group pointer-events-auto flex min-h-[3.5rem] min-w-0 items-center gap-2 rounded-2xl border border-surfaceBorder bg-surface/95 px-2.5 py-2 text-foreground shadow-[0_12px_32px_-14px_rgba(20,43,30,0.55)] backdrop-blur-sm transition-colors hover:border-primaryText sm:min-h-[4.05rem] sm:gap-2.5 sm:px-3 sm:py-2.5 lg:absolute lg:w-[clamp(10.5rem,15.5vw,13rem)] ${position}`}
           >
             <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#edf2ea] text-primaryText dark:bg-[#223027] sm:h-8 sm:w-8">
               <Icon size={16} aria-hidden="true" />
@@ -826,25 +861,6 @@ export default function AtreyaSculptureHero() {
         ))}
       </nav>
 
-      {/* Bottom Caption + Accessible Orbit Pause/Resume Button */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 flex items-center justify-center gap-2">
-        <p className="text-center text-xs font-medium text-foreground/75">
-          Maharishi Punarvasu Atreya
-        </p>
-        <button
-          type="button"
-          onClick={toggleManualPause}
-          aria-pressed={isPaused}
-          aria-label={isPaused ? "Resume card orbit" : "Pause card orbit"}
-          className="pointer-events-auto inline-flex h-6 w-6 items-center justify-center rounded-full border border-surfaceBorder bg-surface/85 text-foreground/70 shadow-sm backdrop-blur-sm transition-colors hover:border-primaryText hover:text-primaryText motion-reduce:hidden"
-        >
-          {isPaused ? (
-            <Play size={11} aria-hidden="true" />
-          ) : (
-            <Pause size={11} aria-hidden="true" />
-          )}
-        </button>
-      </div>
     </div>
   );
 }

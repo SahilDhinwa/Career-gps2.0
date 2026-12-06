@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowLeft, FileText, BookOpen, Download, Bookmark, Sparkles } from "lucide-react";
+import PdfActions from "../../../components/bams/PdfActions";
+import { ArrowLeft, FileText, Bookmark } from "lucide-react";
 
 // THE NOTES DATABASE
 const HIGH_YIELD_NOTES = [
@@ -8,35 +9,35 @@ const HIGH_YIELD_NOTES = [
     subject: "Dravyaguna Vigyan", 
     topic: "Pharmacology", 
     type: "Quick Revision",
-    link: "/api/pro-content/notes-pharmacology-revision"
+    slug: "notes-pharmacology-revision"
   },
    { 
     id: 2, 
     subject: "Dravyaguna Vigyan", 
     topic: "Pharmacology Notes", 
     type: "CHAPTER COVERED",
-    link: "/api/pro-content/notes-pharmacology"
+    slug: "notes-pharmacology"
   },
   { 
     id: 3, 
     subject: "Rasa Shastra", 
     topic: "Maharasa Classification", 
     type: "Cheat Sheet",
-    link: "/api/pro-content/notes-maharasa"
+    slug: "notes-maharasa"
   },
   { 
     id: 4, 
     subject: "Rasa Shastra", 
     topic: "Uparasa Classification", 
     type: "Cheat Sheet",
-    link: "/api/pro-content/notes-uparasa"
+    slug: "notes-uparasa"
   },
     { 
     id: 5, 
     subject: "Rasa Shastra", 
     topic: "Sadharanarasa Classification", 
     type: "Cheat Sheet",
-    link: "/api/pro-content/notes-sadharanarasa"
+    slug: "notes-sadharanarasa"
   },
 ];
 
@@ -62,7 +63,7 @@ export default function NotesPage() {
             High-Yield <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-orange-400">Revision Notes</span>
           </h1>
           <p className="text-lg text-foreground/70 font-medium max-w-2xl relative z-10">
-            Streamlined, highly organized study materials designed for rapid revision before university examinations.
+            Browse revision notes by subject. Available PDFs are free to read and download.
           </p>
         </div>
 
@@ -89,21 +90,7 @@ export default function NotesPage() {
 
               {/* DUAL BUTTON LAYOUT: Read & Download */}
               <div className="flex items-center gap-3 w-full mt-auto pt-4 border-t border-surfaceBorder/50">
-                <a 
-                  href={note.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 border border-amber-500/30 font-bold py-2 px-3 rounded-sm flex items-center justify-center gap-2 transition-all duration-300 text-sm"
-                >
-                  <BookOpen className="w-4 h-4" /> Read
-                </a>
-                <a 
-                  href={note.link}
-                  download
-                  className="flex-1 bg-foreground/5 hover:bg-amber-500 text-foreground hover:text-white border border-surfaceBorder hover:border-amber-500 font-bold py-2 px-3 rounded-sm flex items-center justify-center gap-2 transition-all duration-300 text-sm"
-                >
-                  <Download className="w-4 h-4" /> Save
-                </a>
+                <PdfActions slug={note.slug} />
               </div>
             </div>
           ))}

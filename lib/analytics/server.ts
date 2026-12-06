@@ -3,6 +3,8 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { FieldValue } from "firebase-admin/firestore";
 import { getAdminDb } from "../firebase-admin";
+import { AYURVEDA_BASICS_EVENTS, AYURVEDA_BASICS_ID } from "./ayurveda-basics";
+import type { ProductEventName } from "./events";
 
 export const ANALYTICS_COLLECTIONS = {
   visitors: "visitors",
@@ -53,6 +55,26 @@ const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 export function getAnalyticsDb() {
   return getAdminDb();
+}
+
+export function getProductEventDailyRef(date: string, name: ProductEventName, dimension: string) {
+  const key = createHash("sha256").update(dimension).digest("hex").slice(0, 20);
+  return getAnalyticsDb().collection("product_event_daily").doc(`${date}:${name}:${key}`);
+}
+
+export async function getAyurvedaBasicsFunnel(days: number) {
+  const metrics = Object.entries(AYURVEDA_BASICS_EVENTS) as [keyof typeof AYURVEDA_BASICS_EVENTS, ProductEventName][];
+  const today = Date.now();
+  const requests = Array.from({ length: days }, (_, index) => {
+    const date = new Date(today - index * 86_400_000).toISOString().slice(0, 10);
+    return metrics.map(([metric, event]) => ({ metric, ref: getProductEventDailyRef(date, event, AYURVEDA_BASICS_ID) }));
+  }).flat();
+  const snapshots = await getAnalyticsDb().getAll(...requests.map(({ ref }) => ref));
+  const totals = { days, starts: 0, completions: 0, signups: 0 };
+  snapshots.forEach((snapshot, index) => {
+    totals[requests[index].metric] += normalizeVisitCount(snapshot.get("count"));
+  });
+  return totals;
 }
 
 export function getAnalyticsSummaryRef() {

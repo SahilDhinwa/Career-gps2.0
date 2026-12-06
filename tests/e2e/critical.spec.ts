@@ -6,6 +6,7 @@ const publicJourneys = [
   "/pricing",
   "/account/login",
   "/account/signup",
+  "/atreya/ayurveda-basics",
   "/bams-scholar",
   "/diagnosis-hub",
   "/mcq-practice/charaka/test-1",
@@ -18,6 +19,7 @@ const publicJourneys = [
 
 for (const route of publicJourneys) {
   test(`${route} has no serious accessibility or runtime failures`, async ({ page }) => {
+    await page.route("**/api/events", (request) => request.fulfill({ status: 202, json: { accepted: true } }));
     const failures: string[] = [];
     page.on("console", (message) => {
       if (message.type() === "error") failures.push(message.text());
@@ -42,6 +44,43 @@ test("search returns a valid learning destination", async ({ page }, testInfo) =
   await expect(result).toBeVisible();
   await result.click();
   await expect(page).toHaveURL(/charaka/);
+});
+
+test("Ayurveda explorers can finish the public lesson and open the correct signup path", async ({ page }, testInfo) => {
+  const width = testInfo.project.use.viewport?.width ?? 0;
+  test.skip(width !== 375 && width !== 1280, "Canonical mobile and desktop functional viewports.");
+  await page.goto("/atreya");
+  await expect(page.getByRole("link", { name: "Start free lesson" })).toHaveAttribute("href", "/atreya/ayurveda-basics");
+  const lessonEvents: string[] = [];
+  await page.route("**/api/events", async (route) => {
+    const event = route.request().postDataJSON();
+    if (event?.contentId === "ayurveda-basics") lessonEvents.push(event.name);
+    await route.fulfill({ status: 202, json: { accepted: true } });
+  });
+  await page.goto("/");
+  await page.getByRole("link", { name: "New to Ayurveda?" }).click();
+  await expect(page).toHaveURL(/\/atreya\/ayurveda-basics$/);
+  await expect(page.getByRole("heading", { name: "Ayurveda Basics: The Three Doshas" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Check answer" })).toBeDisabled();
+  await page.getByRole("radio", { name: "Vata", exact: true }).check();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await expect(page.getByRole("status")).toHaveText(/Try again/);
+  await page.getByRole("radio", { name: "Pitta", exact: true }).check();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await expect(page.getByRole("status")).toHaveText(/Correct/);
+  await expect.poll(() => lessonEvents).toEqual(["content_open", "quiz_complete"]);
+
+  await page.getByRole("link", { name: "Create an Ayurveda explorer account" }).click();
+  await expect(page).toHaveURL(/\/account\/signup\?/);
+  const signupUrl = new URL(page.url());
+  expect(signupUrl.searchParams.get("redirect")).toBe("/atreya/ayurveda-basics");
+  const accountTypes = page.getByRole("group", { name: "I am joining as" });
+  await expect(accountTypes.getByRole("button")).toHaveCount(4);
+  await expect(accountTypes.getByRole("button", { name: /Ayurveda explorers/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("textbox", { name: "Full name" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Continue to signup" }).click();
+  await expect(page.getByRole("heading", { name: "Complete your signup" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Full name" })).toBeVisible();
 });
 
 test("shared quiz player completes and persists guest result", async ({ page }, testInfo) => {
@@ -99,10 +138,22 @@ test("new short-note subjects use chapter hubs and open exam-focused notes", asy
 
 test("rights-suspended resources cannot expose download links", async ({ page }, testInfo) => {
   test.skip((testInfo.project.use.viewport?.width ?? 0) !== 1280, "Canonical security viewport.");
-  for (const route of ["/e-books", "/bams-hub/notes", "/bams-hub/papers", "/bams-hub/practical"]) {
-    await page.goto(route);
-    await expect(page.getByRole("heading", { name: /under rights review/i })).toBeVisible();
-    await expect(page.locator('a[href^="/api/pro-content/"]')).toHaveCount(0);
+  await page.goto("/e-books");
+  await expect(page.getByRole("heading", { name: /under rights review/i })).toBeVisible();
+  await expect(page.locator('a[href^="/api/pro-content/"]')).toHaveCount(0);
+});
+
+test("signed-out readers can download the restored BAMS papers and notes", async ({ page, request }, testInfo) => {
+  test.skip(testInfo.project.use.viewport?.width !== 1280, "Canonical functional viewport.");
+  await page.goto("/bams-hub/papers");
+  await expect(page.getByRole("link", { name: /^Download / })).toHaveCount(10);
+  await page.goto("/bams-hub/notes");
+  await expect(page.getByRole("link", { name: /^Download / })).toHaveCount(5);
+  for (const route of ["/pdfs/dg-1(2023).pdf", "/notepdfs/maharasa.pdf", "/api/pro-content/practical-market-survey"]) {
+    const response = await request.get(route);
+    expect(response.ok()).toBeTruthy();
+    expect(response.headers()["content-type"]).toContain("application/pdf");
+    expect((await response.body()).subarray(0, 5).toString()).toBe("%PDF-");
   }
 });
 
@@ -112,6 +163,10 @@ test("diagnosis hub is credential-gated for signed-out visitors", async ({ page 
   await expect(page.getByRole("heading", { name: "Verified professionals only" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Apply as doctor" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Apply as intern" })).toBeVisible();
+  const access = await page.request.get("/api/clinical/access");
+  expect(await access.json()).toMatchObject({ authenticated: false, status: "not_authenticated", error: "Sign in to access the clinical research workspace." });
+  const cases = await page.request.get("/api/clinical/cases");
+  expect(cases.status()).toBe(401);
 });
 
 test("verified diagnosis workspace filters findings and renders one candidate", async ({ page }, testInfo) => {
@@ -121,11 +176,20 @@ test("verified diagnosis workspace filters findings and renders one candidate", 
     contentType: "application/json",
     body: JSON.stringify({ authenticated: true, status: "verified", applicantType: "doctor", accessMode: "independent_research" }),
   }));
-  await page.route("**/api/clinical/cases", (route) => route.fulfill({
-    status: 200,
-    contentType: "application/json",
-    body: JSON.stringify({ cases: [] }),
-  }));
+  const fixture = {
+    id: "synthetic-case", caseCode: "TEST-001", patientReference: "TEST-A",
+    suggestedConditionName: "Tension-type headache", fitScore: 94, outcome: "pending", finalDiagnosis: "",
+  };
+  await page.route("**/api/clinical/cases", (route) => {
+    if (route.request().method() === "PATCH") {
+      const update = route.request().postDataJSON();
+      expect(update).toMatchObject({ caseId: fixture.id, outcome: "confirmed", finalDiagnosis: "Tension-type headache" });
+      fixture.outcome = update.outcome;
+      fixture.finalDiagnosis = update.finalDiagnosis;
+      return route.fulfill({ json: { updated: true } });
+    }
+    return route.fulfill({ json: { cases: [fixture] } });
+  });
   await page.route("**/api/clinical/diagnose", (route) => route.fulfill({
     status: 200,
     contentType: "application/json",
@@ -153,9 +217,14 @@ test("verified diagnosis workspace filters findings and renders one candidate", 
   await page.getByRole("button", { name: /Not worsened by routine physical activity/ }).click();
   await page.getByRole("checkbox", { name: /I understand these restrictions/ }).check();
   await page.getByRole("button", { name: "Generate diagnostic candidate" }).click();
-  await expect(page.getByRole("heading", { name: "Tension-type headache" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tension-type headache", level: 2 })).toBeVisible();
   await expect(page.getByText("pattern fit / 100")).toBeVisible();
   await expect(page.getByText(/disease topics|diseases available/i)).toHaveCount(0);
+  await page.getByRole("button", { name: "Record follow-up outcome" }).click();
+  await page.getByPlaceholder("Your independent final diagnosis").fill("Tension-type headache");
+  await page.getByRole("button", { name: "Tick: agrees" }).click();
+  await expect(page.getByText("Clinician-confirmed outcome recorded.")).toBeVisible();
+  await expect(page.locator("#case-queue").getByText("Final diagnosis:", { exact: false })).toBeVisible();
 });
 
 test("signup separates doctor and intern credential applications", async ({ page }, testInfo) => {

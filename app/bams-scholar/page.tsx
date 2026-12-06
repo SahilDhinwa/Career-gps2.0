@@ -59,9 +59,9 @@ export default function BAMSScholarMasterGateway() {
       title: "BAMS 2nd Prof Command Center",
       subjects: "Dravyaguna • Rasa Shastra • Roga Nidana • Agada Tantra • Charaka Purvardha",
       description:
-        "Complete 2nd Prof examination ecosystem with Batch 2021–2023 PYQs, interactive Charaka tests, dual-theme handwritten notes, and solved practical files.",
+        "Free Second Professional study resources with interactive quizzes, handwritten notes, and catalogs for past papers and revision PDFs.",
       href: "/bams-hub",
-      status: "Full Vault Live",
+      status: "Free Study Resources",
       accent: "border-emerald-500/40 hover:border-emerald-500",
     },
     {

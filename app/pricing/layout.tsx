@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { AuthProvider } from "../../context/AuthContext";
 
 export const metadata: Metadata = {
-  title: "Pro Pass Pricing",
-  description: "Compare 30, 180 and 365-day ATREYA Med Pro access passes.",
+  title: "Free Study Resources",
+  description: "Explore the free BAMS Scholar Hub and the introductory Ayurveda Basics lesson.",
   alternates: { canonical: "/pricing" },
-  openGraph: { title: "ATREYA Med Pro Passes", description: "Duration-based access with the same Pro feature set.", url: "/pricing" },
+  openGraph: { title: "Free Study Resources | ATREYA Med", description: "BAMS study tools and beginner Ayurveda lessons.", url: "/pricing" },
 };
 
-export default function PricingLayout({ children }: { children: React.ReactNode }) { return <AuthProvider>{children}</AuthProvider>; }
+export default function PricingLayout({ children }: { children: React.ReactNode }) { return children; }

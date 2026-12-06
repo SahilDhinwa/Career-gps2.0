@@ -24,6 +24,7 @@ import BatmanScrollDashboard from "../components/BatmanScrollDashboard";
 import AtreyaSculptureHero from "../components/AtreyaSculptureHero";
 import GlobalSearchBar from "../components/GlobalSearchBar";
 import LandingReels from "../components/LandingReels";
+import { AYURVEDA_BASICS_PATH } from "../lib/analytics/ayurveda-basics";
 
 const STUDY_TOOLS = [
   { title: "Dinacharya", description: "Interactive daily routine", href: "/dinacharya", icon: Sun },
@@ -121,7 +122,7 @@ export default function LandingPage() {
 
   return (
     <div className="bg-background text-foreground">
-      <section aria-labelledby="home-heading" className="relative z-10 bg-[radial-gradient(ellipse_at_70%_48%,#b5c3ae_0%,#e7ebdc_48%,#f7f7ef_88%)] dark:bg-[radial-gradient(ellipse_at_70%_48%,#425a46_0%,#26362b_47%,#151e18_88%)]">
+      <section aria-labelledby="home-heading" className="relative z-10 overflow-x-clip bg-[radial-gradient(ellipse_at_70%_48%,#b5c3ae_0%,#e7ebdc_48%,#f7f7ef_88%)] dark:bg-[radial-gradient(ellipse_at_70%_48%,#425a46_0%,#26362b_47%,#151e18_88%)]">
         <div className="site-container-wide grid items-center gap-7 pb-8 pt-[clamp(2rem,4.5vw,4rem)] md:grid-cols-[minmax(0,0.91fr)_minmax(0,1.09fr)] md:gap-[clamp(1.25rem,3vw,3rem)] md:pb-11">
           <div className="min-w-0">
             <p className="mb-3 text-sm font-semibold text-primaryText">BAMS, AIAPGET &amp; Ayurveda learning</p>
@@ -135,9 +136,9 @@ export default function LandingPage() {
               <GlobalSearchBar compact />
             </div>
             <div className="mt-5">
-              <a href="#global-discovery-box" className={secondaryAction}>
+              <Link href={AYURVEDA_BASICS_PATH} className={secondaryAction}>
                 <Globe className="h-4 w-4 shrink-0 text-primaryText" aria-hidden="true" /> New to Ayurveda?
-              </a>
+              </Link>
             </div>
           </div>
 

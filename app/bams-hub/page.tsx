@@ -56,7 +56,7 @@ export default function BAMSDashboard() {
               <Leaf className="w-3.5 h-3.5" /> NCISM Curriculum
             </span>
             <span className="inline-flex items-center gap-1.5 bg-surface border border-surfaceBorder text-foreground/70 px-3 py-1.5 rounded-sm text-xs font-mono font-bold uppercase">
-              2 Available · 3 Under Rights Review
+              Free BAMS Study Resources
             </span>
           </div>
           
@@ -65,7 +65,7 @@ export default function BAMSDashboard() {
           </h1>
           
           <p className="text-lg text-foreground/70 font-medium max-w-2xl relative z-10">
-            Use the available MCQ and short-note learning tools. Downloadable papers, compiled notes, and practical records remain unavailable until redistribution rights are verified.
+            Use the MCQs and handwritten notes for free. Browse the paper and revision PDF catalogs for available downloads and review status.
           </p>
         </div>
 

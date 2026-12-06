@@ -26,6 +26,7 @@ test("Batcomputer displays analytics with retired IP metrics and pending totals"
       updatedAt: null,
       daily: [{ date: "2026-12-05", totalVisits: 6, uniqueVisitors: 2 }],
       recent: [{ id: "visitor-1", name: "Example visitor", ip: "Not retained", visits: 3, time: null }],
+      ayurvedaBasics: { days: 14, starts: 19, completions: 12, signups: 4 },
     },
   }));
 
@@ -36,6 +37,13 @@ test("Batcomputer displays analytics with retired IP metrics and pending totals"
   await expect(page.getByRole("cell", { name: "Example visitor" })).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "IP Address" })).toHaveCount(0);
   await expect(page.getByText(/Daily Activity/)).toHaveCount(0);
+  const lessonAnalytics = page.getByRole("region", { name: "Ayurveda Basics" });
+  await expect(lessonAnalytics.getByText("Lesson starts")).toBeVisible();
+  await expect(lessonAnalytics.getByText("19", { exact: true })).toBeVisible();
+  await expect(lessonAnalytics.getByText("Quiz completions")).toBeVisible();
+  await expect(lessonAnalytics.getByText("12", { exact: true })).toBeVisible();
+  await expect(lessonAnalytics.getByText("Explorer signups from the lesson")).toBeVisible();
+  await expect(lessonAnalytics.getByText("4", { exact: true })).toBeVisible();
 
   aggregated = true;
   await page.getByRole("button", { name: "Refresh Analytics" }).click();

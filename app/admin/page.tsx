@@ -82,6 +82,7 @@ type AnalyticsResponse = {
   updatedAt: string | null;
   daily: DailyMetric[];
   recent: Visitor[];
+  ayurvedaBasics?: { days: number; starts: number; completions: number; signups: number } | null;
 };
 
 type CMSKind = "video" | "document";
@@ -1165,6 +1166,22 @@ export default function AdminPage() {
                 title="Analytics Node 2.0"
                 subtitle="Visitor totals, UTC daily activity, and the recent visitor feed."
               />
+
+              {analytics && (
+                <section aria-labelledby="ayurveda-basics-analytics" className="mb-5 rounded-xl border border-zinc-800 p-4">
+                  <h3 id="ayurveda-basics-analytics" className="font-semibold text-zinc-100">Ayurveda Basics</h3>
+                  {analytics.ayurvedaBasics ? (
+                    <>
+                      <p className="mt-1 text-sm text-zinc-400">Activity over the last {analytics.ayurvedaBasics.days} UTC days</p>
+                      <dl className="mt-3 grid gap-3 sm:grid-cols-3">
+                        <div><dt className="text-sm text-zinc-400">Lesson starts</dt><dd className="font-mono text-xl text-zinc-100">{analytics.ayurvedaBasics.starts}</dd></div>
+                        <div><dt className="text-sm text-zinc-400">Quiz completions</dt><dd className="font-mono text-xl text-zinc-100">{analytics.ayurvedaBasics.completions}</dd></div>
+                        <div><dt className="text-sm text-zinc-400">Explorer signups from the lesson</dt><dd className="font-mono text-xl text-zinc-100">{analytics.ayurvedaBasics.signups}</dd></div>
+                      </dl>
+                    </>
+                  ) : <p className="mt-1 text-sm text-zinc-400">Lesson metrics are temporarily unavailable.</p>}
+                </section>
+              )}
 
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 {analytics ? (

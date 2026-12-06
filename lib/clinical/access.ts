@@ -22,7 +22,13 @@ export class ClinicalAccessError extends Error {
 }
 
 export async function getClinicalAccess(request: NextRequest) {
-  const user = await requireAuthenticatedUser(request);
+  const user = await requireAuthenticatedUser(request).catch((error: unknown) => {
+    if (!(error instanceof PaymentAuthError)) throw error;
+    throw new ClinicalAccessError(
+      error.status,
+      error.status === 401 ? "Sign in to access the clinical research workspace." : "Clinical access is unavailable for this account."
+    );
+  });
   if (user.isAdmin) {
     return {
       user,
@@ -77,27 +83,19 @@ export async function getClinicalAccess(request: NextRequest) {
 export async function requireVerifiedClinician(
   request: NextRequest
 ): Promise<VerifiedClinician> {
-  try {
-    const access = await getClinicalAccess(request);
-    if (access.status !== "verified" || !access.applicantType) {
-      throw new ClinicalAccessError(
-        403,
-        "Verified professional credentials are required for the diagnostic research workspace."
-      );
-    }
-    return {
-      uid: access.user.uid,
-      email: access.user.email,
-      name: access.user.name,
-      applicantType: access.applicantType,
-      accessMode: access.accessMode,
-      isAdmin: access.user.isAdmin,
-    };
-  } catch (error) {
-    if (error instanceof ClinicalAccessError) throw error;
-    if (error instanceof PaymentAuthError) {
-      throw new ClinicalAccessError(error.status, error.message);
-    }
-    throw error;
+  const access = await getClinicalAccess(request);
+  if (access.status !== "verified" || !access.applicantType) {
+    throw new ClinicalAccessError(
+      403,
+      "Verified professional credentials are required for the diagnostic research workspace."
+    );
   }
+  return {
+    uid: access.user.uid,
+    email: access.user.email,
+    name: access.user.name,
+    applicantType: access.applicantType,
+    accessMode: access.accessMode,
+    isAdmin: access.user.isAdmin,
+  };
 }

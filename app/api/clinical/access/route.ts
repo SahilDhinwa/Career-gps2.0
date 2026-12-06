@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ClinicalAccessError, getClinicalAccess } from "../../../../lib/clinical/access";
-import { PaymentAuthError } from "../../../../lib/auth/payment-user";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,7 +19,7 @@ export async function GET(request: NextRequest) {
       displayName: access.user.name,
     }, { headers });
   } catch (error) {
-    if (error instanceof PaymentAuthError || error instanceof ClinicalAccessError) {
+    if (error instanceof ClinicalAccessError) {
       return NextResponse.json(
         { authenticated: false, status: "not_authenticated", error: error.message },
         { status: error.status === 401 ? 200 : error.status, headers }

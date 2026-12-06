@@ -18,6 +18,7 @@ import type {
 
 import {
   createUserWithEmailAndPassword,
+  getAdditionalUserInfo,
   signInWithPopup,
   signOut,
   updateProfile,
@@ -61,7 +62,8 @@ import {
 } from "../../../lib/auth/createServerSession";
 
 import CinematicIntro from "../../../components/CinematicIntro";
-import { trackProductEvent } from "../../../lib/analytics/client";
+import { trackAyurvedaBasics, trackProductEvent } from "../../../lib/analytics/client";
+import { AYURVEDA_BASICS_PATH } from "../../../lib/analytics/ayurveda-basics";
 import {
   ACCOUNT_AUDIENCES,
   isAccountAudience,
@@ -186,7 +188,8 @@ function SignupForm() {
   const completeSignup = useCallback(
     async (
       user: FirebaseUser,
-      preferredName?: string
+      preferredName: string | undefined,
+      isNewAccount: boolean
     ) => {
       if (finishingRef.current) {
         return;
@@ -226,6 +229,9 @@ function SignupForm() {
           audience ?? undefined,
           getCredential()
         );
+        if (isNewAccount && audience === "explorer" && redirectUrl === AYURVEDA_BASICS_PATH) {
+          trackAyurvedaBasics("signups");
+        }
       } catch (profileError) {
         console.warn(
           "Scholar profile synchronization pending.",
@@ -323,7 +329,8 @@ function SignupForm() {
 
       await completeSignup(
         result.user,
-        trimmedName
+        trimmedName,
+        true
       );
     } catch (signupError) {
       console.error(
@@ -374,7 +381,7 @@ function SignupForm() {
           googleProvider
         );
 
-      await completeSignup(result.user);
+      await completeSignup(result.user, undefined, getAdditionalUserInfo(result)?.isNewUser === true);
     } catch (googleError) {
       const code =
         getAuthErrorCode(googleError);

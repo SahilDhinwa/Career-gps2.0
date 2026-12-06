@@ -91,6 +91,9 @@ export default function PrivacyPolicyPage() {
                 abuse controls and aggregate uniqueness. Raw IP addresses and
                 GPS coordinates are not stored by the application.
               </li>
+              <li>
+                <strong>Ayurveda Basics Activity:</strong> We count lesson opens, correct quiz completions, and new Explorer signups from the lesson in daily totals. These totals contain no names, email addresses, or account identifiers.
+              </li>
             </ul>
           </section>
 

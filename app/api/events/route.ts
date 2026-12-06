@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
-import { createHash } from "node:crypto";
 import { isProductEvent } from "../../../lib/analytics/events";
-import { getAdminDb } from "../../../lib/firebase-admin";
+import { getProductEventDailyRef } from "../../../lib/analytics/server";
 import { BodyLimitError, readBoundedJson } from "../../../lib/http/bounded-body";
 import { consumeRateLimit, trustedClientSignal } from "../../../lib/http/rate-limit";
 
@@ -42,8 +41,7 @@ export async function POST(request: NextRequest) {
 
   const date = new Date().toISOString().slice(0, 10);
   const dimension = body.planId || body.contentId || body.route || "all";
-  const dimensionKey = createHash("sha256").update(dimension).digest("hex").slice(0, 20);
-  const aggregate = getAdminDb().collection("product_event_daily").doc(`${date}:${body.name}:${dimensionKey}`);
+  const aggregate = getProductEventDailyRef(date, body.name, dimension);
   await aggregate.set({
     date,
     event: body.name,
