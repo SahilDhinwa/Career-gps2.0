@@ -37,6 +37,8 @@ export default function Navbar() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const isLandingPage = pathname === "/";
+  const compactHome = isLandingPage && (!mounted || theme !== "batman");
+  const homeLinkClass = "inline-flex min-h-11 items-center rounded-lg px-2 text-foreground/80 transition-colors hover:bg-background hover:text-primaryText xl:px-2.5";
 
   useEffect(() => {
     setMounted(true);
@@ -97,29 +99,32 @@ export default function Navbar() {
 
   return (
     <nav
+      aria-label="Main navigation"
       className={`sticky top-0 left-0 w-full z-50 transition-all duration-300 ${
-        isLandingPage && !isScrolled && !isMobileMenuOpen
+        compactHome
+          ? "border-b border-surfaceBorder bg-surface/95 backdrop-blur-xl"
+          : isLandingPage && !isScrolled && !isMobileMenuOpen
           ? "bg-transparent border-b-transparent py-3"
           : "bg-surface/95 backdrop-blur-xl border-b border-surfaceBorder shadow-sm py-2"
       }`}
     >
-      <div className="site-container-wide flex min-h-[3.75rem] items-center justify-between gap-4">
-        <Logo />
+      <div className={`site-container-wide flex items-center justify-between ${compactHome ? "min-h-[3.875rem] gap-3 lg:min-h-[4.25rem] min-[1100px]:grid min-[1100px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] min-[1100px]:justify-items-start" : "min-h-[3.75rem] gap-4"}`}>
+        <Logo compact={compactHome} className={compactHome ? "h-9 w-9 sm:h-10 sm:w-10" : undefined} />
 
         {/* =========================================================
             DESKTOP NAV (Hidden strictly on screens smaller than lg)
             ========================================================= */}
-        <div className="hidden min-[1100px]:flex items-center gap-3 font-medium text-sm xl:gap-5">
-          <Link href="/e-books" className={getLinkStyle("/e-books")}>
+        <div className={`hidden items-center text-sm min-[1100px]:flex ${compactHome ? "gap-1 font-semibold xl:gap-2" : "gap-3 font-medium xl:gap-5"}`}>
+          <Link href="/e-books" className={compactHome ? homeLinkClass : getLinkStyle("/e-books")}>
             E-Books
           </Link>
-          <Link href="/dinacharya" className={getLinkStyle("/dinacharya")}>
-            Dinacharya Palan
+          <Link href="/dinacharya" className={compactHome ? homeLinkClass : getLinkStyle("/dinacharya")}>
+            {compactHome ? "Dinacharya" : "Dinacharya Palan"}
           </Link>
 
           <Link
             href="/atreya"
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition-all duration-300 border ${
+            className={compactHome ? homeLinkClass : `flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition-all duration-300 border ${
               mounted && theme === "batman"
                 ? pathname.includes("/atreya")
                   ? "bg-red-950/40 text-red-500 border-red-500/50 shadow-[0_0_10px_rgba(220,38,38,0.2)]"
@@ -129,12 +134,12 @@ export default function Navbar() {
                 : "bg-surface text-foreground/70 border-surfaceBorder hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-500/30 shadow-sm"
             }`}
           >
-            <Globe className="w-3.5 h-3.5" /> Ayurveda Global
+            {!compactHome && <Globe className="w-3.5 h-3.5" />} Ayurveda Global
           </Link>
 
           <Link
             href="/interactive-topics"
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition-all duration-300 border ${
+            className={compactHome ? homeLinkClass : `flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition-all duration-300 border ${
               mounted && theme === "batman"
                 ? pathname.includes("/interactive-topics")
                   ? "bg-red-950/40 text-red-500 border-red-500/50 shadow-[0_0_10px_rgba(220,38,38,0.2)]"
@@ -144,12 +149,12 @@ export default function Navbar() {
                 : "bg-surface text-foreground/70 border-surfaceBorder hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-500/30 shadow-sm"
             }`}
           >
-            <Activity className="w-3.5 h-3.5" /> Clinical Modules
+            {!compactHome && <Activity className="w-3.5 h-3.5" />} Clinical Modules
           </Link>
 
           <Link
             href="/bams-scholar"
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition-all duration-300 border ${
+            className={compactHome ? homeLinkClass : `flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition-all duration-300 border ${
               mounted && theme === "batman"
                 ? pathname.includes("/bams-scholar") ||
                   pathname.includes("/bams-hub") ||
@@ -163,7 +168,7 @@ export default function Navbar() {
                 : "bg-surface text-foreground/70 border-surfaceBorder hover:text-amber-800 dark:hover:text-amber-300 hover:border-amber-500/30 shadow-sm"
             }`}
           >
-            <Stethoscope className="w-3.5 h-3.5" /> BAMS Hub
+            {!compactHome && <Stethoscope className="w-3.5 h-3.5" />} BAMS Hub
           </Link>
 
           {mounted && (
@@ -179,7 +184,7 @@ export default function Navbar() {
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 100 60"
-                className="w-[3.5rem] h-[1.75rem] drop-shadow-[0_0_6px_rgba(255,26,26,0.4)]"
+                className={compactHome ? "h-[1.375rem] w-9" : "w-[3.5rem] h-[1.75rem] drop-shadow-[0_0_6px_rgba(255,26,26,0.4)]"}
               >
                 <path
                   d="M 50 52 Q 42 38 32 42 Q 20 28 5 32 Q 24 16 44 22 L 46 10 L 48 16 L 50 18 L 52 16 L 54 10 L 56 22 Q 76 16 95 32 Q 80 28 68 42 Q 58 38 50 52 Z"
@@ -200,7 +205,7 @@ export default function Navbar() {
         {/* =========================================================
             RIGHT ACTIONS (Skippable Intro + Mobile Menu + Auth/Theme)
             ========================================================= */}
-        <div className="flex items-center gap-3 shrink-0 z-50">
+        <div className={`z-50 flex shrink-0 items-center gap-3 ${compactHome ? "min-[1100px]:justify-self-end" : ""}`}>
           {mounted && isSwitchingToBatman && (
             <CinematicIntro
               isActive={true}

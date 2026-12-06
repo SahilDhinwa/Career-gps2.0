@@ -6,11 +6,13 @@ import AtreyaWordmark from "./AtreyaWordmark";
 interface LogoProps {
   className?: string;
   showTagline?: boolean;
+  compact?: boolean;
 }
 
 export default function Logo({
   className = "h-12 w-12 sm:h-14 sm:w-14",
   showTagline = true,
+  compact = false,
 }: LogoProps) {
   return (
     <Link
@@ -40,21 +42,13 @@ export default function Logo({
       {/* Vertical divider */}
       <span
         aria-hidden="true"
-        className="
-          h-10 w-px shrink-0
-          bg-[#59615F]
-          sm:h-12
-          dark:bg-[#9CA6A2]
-        "
+        className={`w-px shrink-0 bg-[#59615F] dark:bg-[#9CA6A2] ${compact ? "h-8" : "h-10 sm:h-12"}`}
       />
 
       {/* Wordmark and tagline */}
       <div className="flex min-w-0 flex-col justify-center">
         <AtreyaWordmark
-          className="
-            block h-auto
-            w-[145px] sm:w-[205px]
-          "
+          className={`block h-auto ${compact ? "w-[116px] sm:w-[144px]" : "w-[145px] sm:w-[205px]"}`}
         />
 
         {showTagline && (
