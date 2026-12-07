@@ -30,6 +30,7 @@ test("the book shelf and page-turn reader support keyboard reading and expose th
   await expect(next).toHaveCSS("background-color", "rgb(249, 223, 174)");
   await next.click();
   await expect(reader.getByText("Page 2 of 10")).toBeVisible();
+  await expect(reader.getByTestId("turning-leaf")).toHaveCount(0);
   await reader.press("ArrowRight");
   await expect(reader.getByText("Page 3 of 10")).toBeVisible();
   await expect(reader.locator('img[src$="/unspoken-aura/3.webp"]')).toBeVisible();
@@ -63,17 +64,24 @@ test("the book shelf and page-turn reader support keyboard reading and expose th
 
 test("a real mobile swipe browses the shelf and turns an original page", async ({ browser, baseURL }, testInfo) => {
   test.skip(testInfo.project.use.viewport?.width !== 375);
-  const context = await browser.newContext({ baseURL, viewport: { width: 375, height: 720 }, hasTouch: true, isMobile: true });
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 375, height: 720 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: "no-preference",
+  });
   try {
     const page = await context.newPage();
     await page.goto("/e-books");
     const input = await context.newCDPSession(page);
-    async function swipe(startX: number, endX: number, y: number) {
+    async function swipe(startX: number, endX: number, y: number, beforeRelease?: () => Promise<void>) {
       await input.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: startX, y }] });
       for (let step = 1; step <= 5; step++) {
         const x = Math.round(startX + (endX - startX) * step / 5);
         await input.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] });
       }
+      await beforeRelease?.();
       await input.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     }
 
@@ -95,9 +103,20 @@ test("a real mobile swipe browses the shelf and turns an original page", async (
     expect(bounds).not.toBeNull();
     if (!bounds) throw new Error("The page did not render.");
     const y = bounds.y + 90;
-    await swipe(bounds.x + bounds.width - 25, bounds.x + 25, y);
+    const right = bounds.x + bounds.width - 25;
+    const turningLeaf = reader.getByTestId("turning-leaf");
+    await swipe(right, right - 25, y, async () => {
+      await expect(turningLeaf).toHaveAttribute("data-phase", "drag");
+      const rotate = await turningLeaf.evaluate((element) => element.style.transform);
+      expect(rotate).toMatch(/^rotateY\(-\d/);
+      await expect(turningLeaf.getByTestId("leaf-front")).toHaveCSS("backface-visibility", "hidden");
+      await expect(turningLeaf.getByTestId("leaf-back")).toHaveCSS("backface-visibility", "hidden");
+    });
+    await expect(turningLeaf).toHaveCount(0);
+    await expect(reader.getByText("Page 1 of 16")).toBeVisible();
+    await swipe(right, bounds.x + 25, y);
     await expect(reader.getByText("Page 2 of 16")).toBeVisible();
-    await swipe(bounds.x + 25, bounds.x + bounds.width - 25, y);
+    await swipe(bounds.x + 25, right, y);
     await expect(reader.getByText("Page 1 of 16")).toBeVisible();
     await reader.getByRole("button", { name: "Next", exact: true }).tap();
     await expect(reader.getByText("Page 2 of 16")).toBeVisible();

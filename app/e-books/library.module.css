@@ -474,10 +474,11 @@
   max-width: 42rem;
   margin-inline: auto;
   overflow: hidden;
+  overflow: clip;
   border-radius: 0.25rem;
   background: #f6efdf;
   touch-action: pan-y pinch-zoom;
-  perspective: 70rem;
+  perspective: 2200px;
 }
 
 .leftPage { display: none; }
@@ -487,11 +488,41 @@
   min-width: 0;
   width: 100%;
   margin: auto;
-  transform-origin: left center;
 }
 
-.rightPage[data-turn="next"] { animation: turnForward 250ms ease-out; }
-.rightPage[data-turn="previous"] { animation: turnBack 250ms ease-out; }
+.turningLeaf {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 0 auto;
+  width: 100%;
+  pointer-events: none;
+  transform-origin: center;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.leafFace {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.frontFace {
+  background: #f6efdf;
+  box-shadow: -12px 0 25px #0000002e;
+}
+
+.backFace {
+  background: #e7dec8;
+  box-shadow: 12px 0 25px #00000038;
+  transform: rotateY(180deg);
+}
+
+.desktopBack { display: none; }
 
 .printedPage {
   display: block;
@@ -536,6 +567,9 @@
   .toolbar { padding: 0.75rem 1rem; }
   .readerContent { padding: 0.65rem; }
   .spread { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 54rem; }
+  .turningLeaf { width: 50%; transform-origin: left center; }
+  .desktopBack { display: block; }
+  .mobileBack { display: none; }
   .leftPage {
     display: block;
     position: relative;
@@ -569,18 +603,4 @@
     font: 700 clamp(1.2rem, 2.3vw, 2rem)/1.2 Georgia, serif;
     text-align: center;
   }
-}
-
-@keyframes turnForward {
-  from { transform: rotateY(-24deg); filter: brightness(0.78); }
-  to { transform: rotateY(0); filter: brightness(1); }
-}
-
-@keyframes turnBack {
-  from { transform: rotateY(22deg); filter: brightness(0.86); }
-  to { transform: rotateY(0); filter: brightness(1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rightPage[data-turn] { animation: none; }
 }
