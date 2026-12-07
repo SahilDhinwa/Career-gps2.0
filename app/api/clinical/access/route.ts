@@ -16,6 +16,7 @@ export async function GET(request: NextRequest) {
       researchAuthorization: access.researchAuthorization,
       applicantType: access.applicantType,
       accessMode: access.accessMode,
+      isAdmin: access.user.isAdmin,
       displayName: access.user.name,
     }, { headers });
   } catch (error) {

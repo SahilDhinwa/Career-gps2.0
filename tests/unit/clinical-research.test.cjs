@@ -81,3 +81,29 @@ test("evidence records and filter references remain internally valid", async () 
   const { SYMPTOM_FILTERS } = await import("../../data/diagnosisDatabase.ts");
   assert.deepEqual(validateEvidenceBackedConditions(SYMPTOM_FILTERS), []);
 });
+
+test("a symptom and a distinct trigger reach each newly added research pattern", async () => {
+  const { runDiagnosisEngine } = await import("../../lib/clinical/diagnosis-engine.ts");
+  const scenarios = [
+    ["head", "sym-brief-spinning-vertigo", "upa-vertigo-head-position", "evidence-posterior-canal-bppv"],
+    ["respiratory", "sym-itchy-nose-clear-discharge", "upa-nasal-symptoms-allergen-exposure", "evidence-allergic-rhinitis"],
+    ["joints", "sym-medial-plantar-heel-pain", "upa-heel-pain-first-steps", "evidence-plantar-fasciitis"],
+  ];
+  for (const [cluster, symptom, trigger, condition] of scenarios) {
+    const result = runDiagnosisEngine({ cluster, selectedFilterIds: [symptom, trigger] });
+    assert.equal(result.candidate?.id, condition);
+    assert.deepEqual(result.candidate?.matchedFilterIds, [symptom, trigger]);
+    assert.equal(runDiagnosisEngine({ cluster, selectedFilterIds: [symptom, symptom] }).candidate, null);
+  }
+
+  assert.equal(runDiagnosisEngine({
+    cluster: "head",
+    selectedFilterIds: ["sym-brief-spinning-vertigo", "upa-worse-routine-activity"],
+  }).candidate, null);
+});
+
+test("current written references accept study codes and initials and reject plain names and phone numbers", async () => {
+  const { isCodedPatientReference } = await import("../../lib/clinical/patient-reference.ts");
+  for (const reference of ["OPD-2026-014", "  QA07 ", "AB"]) assert.equal(isCodedPatientReference(reference), true);
+  for (const reference of ["", "Full Patient Name", "9990000123", "name@example.test"]) assert.equal(isCodedPatientReference(reference), false);
+});

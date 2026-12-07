@@ -10,6 +10,7 @@ import type { SystemClusterId } from "../../data/diagnosisDatabase";
 import type { PublicDiseaseProfile } from "../../data/diagnosis/publicDatabase";
 import { CLINICAL_SAFETY_ALERTS } from "../../data/diagnosis/clinicalSafety";
 import { CLINICAL_LEGAL_NOTICE_VERSION, CLINICAL_RESEARCH_BOUNDARIES } from "../../lib/clinical/legal";
+import { isCodedPatientReference } from "../../lib/clinical/patient-reference";
 
 type PublicFilter = {
   id: string; label: string; hindi: string; cluster: SystemClusterId;
@@ -22,6 +23,7 @@ type PublicReference = {
 type Candidate = {
   id: string; name: string; hindiName: string; fitScore: number;
   matchedFilterIds: string[]; rationale: string[]; redFlags: string[];
+  unmatchedSelectedFilterIds: string[];
   engineVersion: string;
 };
 type ResearchCase = {
@@ -32,8 +34,9 @@ type ResearchCase = {
 };
 type AccessState = {
   authenticated: boolean; status: string; applicantType?: string | null;
-  accessMode?: string; displayName?: string | null; error?: string;
+  accessMode?: string; displayName?: string | null; error?: string; isAdmin?: boolean;
 };
+type EngineResponse = { candidate: Candidate | null; insufficientReason: string | null };
 
 interface Props {
   evidenceConditions: PublicDiseaseProfile[];
@@ -42,11 +45,11 @@ interface Props {
 }
 
 const CLUSTERS: { id: Exclude<SystemClusterId, "all">; label: string }[] = [
-  { id: "joints", label: "Joints, spine & nerves" },
+  { id: "joints", label: "Joints, spine, feet & nerves" },
   { id: "gi", label: "Stomach, digestion & bowel" },
   { id: "fever", label: "Fever & systemic illness" },
-  { id: "respiratory", label: "Breathing & chest" },
-  { id: "head", label: "Headache & neurology" },
+  { id: "respiratory", label: "Nose, breathing & chest" },
+  { id: "head", label: "Headache, dizziness & neurology" },
   { id: "skin", label: "Skin & nails" },
   { id: "urinary", label: "Urinary system" },
   { id: "cardiometabolic", label: "Heart & metabolic" },
@@ -68,20 +71,27 @@ export default function DiagnosisHubClient({ evidenceConditions, filters, refere
   const [cluster, setCluster] = useState<Exclude<SystemClusterId, "all"> | "">("");
   const [selectedFilters, setSelectedFilters] = useState<string[]>([]);
   const [optionSearch, setOptionSearch] = useState("");
-  const [candidate, setCandidate] = useState<Candidate | null>(null);
-  const [engineMessage, setEngineMessage] = useState("");
-  const [isRunning, setIsRunning] = useState(false);
+  const [lookup, setLookup] = useState<{ key: string; result?: EngineResponse; error?: string } | null>(null);
+  const [retry, setRetry] = useState(0);
   const [patientReference, setPatientReference] = useState("");
+  const [caseStarted, setCaseStarted] = useState(false);
   const [researchConsent, setResearchConsent] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [caseMessage, setCaseMessage] = useState("");
+  const [queueError, setQueueError] = useState("");
   const [expandedEvidence, setExpandedEvidence] = useState(false);
   const [resolvingCase, setResolvingCase] = useState<string | null>(null);
   const [outcomeDraft, setOutcomeDraft] = useState({ finalDiagnosis: "", testsPerformed: "", confirmationBasis: "test_results" });
   const [researchAttestation, setResearchAttestation] = useState(false);
 
   const loadCases = useCallback(async () => {
-    const result = await requestJson<{ cases: ResearchCase[] }>("/api/clinical/cases");
-    setCases(result.cases);
+    setQueueError("");
+    try {
+      const result = await requestJson<{ cases: ResearchCase[] }>("/api/clinical/cases");
+      setCases(result.cases);
+    } catch (error) {
+      setQueueError(error instanceof Error ? error.message : "Unable to load research cards.");
+    }
   }, []);
 
   useEffect(() => {
@@ -95,52 +105,73 @@ export default function DiagnosisHubClient({ evidenceConditions, filters, refere
 
   const available = useMemo(() => {
     if (!cluster) return [];
-    const query = optionSearch.trim().toLowerCase();
-    return filters.filter((filter) =>
-      (filter.cluster === cluster || filter.cluster === "all") &&
-      (!query || `${filter.label} ${filter.hindi}`.toLowerCase().includes(query))
-    );
-  }, [cluster, filters, optionSearch]);
+    const supportedIds = new Set(evidenceConditions
+      .filter((record) => record.cluster === cluster && record.matchingFilterIds.length >= 2)
+      .flatMap((record) => record.matchingFilterIds));
+    return filters.filter((filter) => supportedIds.has(filter.id) && (filter.cluster === cluster || filter.cluster === "all"));
+  }, [cluster, evidenceConditions, filters]);
   const symptoms = available.filter((item) => item.category === "symptom");
   const signs = available.filter((item) => item.category !== "symptom");
+  const query = optionSearch.trim().toLowerCase();
+  const matchesSearch = (filter: PublicFilter) => `${filter.label} ${filter.hindi}`.toLowerCase().includes(query);
+  const hasSymptom = symptoms.some((item) => selectedFilters.includes(item.id));
+  const ready = caseStarted && access?.status === "verified" && researchAttestation && Boolean(cluster) && hasSymptom && selectedFilters.length >= 2;
+  const lookupKey = ready ? `${cluster}:${selectedFilters.join(",")}:${retry}` : "";
+  const currentLookup = lookupKey && lookup?.key === lookupKey ? lookup : null;
+  const candidate = currentLookup?.result?.candidate ?? null;
+  const engineMessage = !caseStarted ? "Start a coded case first."
+    : !cluster ? "Choose a body area or system."
+    : !hasSymptom ? "Add a main symptom to start matching."
+    : selectedFilters.length < 2 ? "Add another observed symptom, trigger, relief factor or sign."
+    : !currentLookup ? "Checking the selected findings…"
+    : currentLookup.error || currentLookup.result?.insufficientReason || "";
   const candidateProfile = evidenceConditions.find((item) => item.id === candidate?.id);
   const pendingCases = cases.filter((item) => item.outcome === "pending");
   const resolvedCases = cases.filter((item) => item.outcome !== "pending");
 
+  useEffect(() => {
+    if (!lookupKey) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      requestJson<EngineResponse>("/api/clinical/diagnose", {
+        method: "POST",
+        signal: controller.signal,
+        body: JSON.stringify({ cluster, selectedFilterIds: selectedFilters, researchAttestation, legalNoticeVersion: CLINICAL_LEGAL_NOTICE_VERSION }),
+      }).then((result) => {
+        if (!controller.signal.aborted) setLookup({ key: lookupKey, result });
+      }).catch((error) => {
+        if (!controller.signal.aborted) setLookup({ key: lookupKey, error: error.message });
+      });
+    }, 400);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [cluster, lookupKey, researchAttestation, selectedFilters]);
+
   const toggle = (id: string) => {
+    if (!caseStarted || isSaving || (selectedFilters.length >= 30 && !selectedFilters.includes(id))) return;
     setSelectedFilters((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]);
-    setCandidate(null); setEngineMessage(""); setCaseMessage("");
+    setLookup(null); setCaseMessage(""); setExpandedEvidence(false);
   };
   const selectCluster = (value: Exclude<SystemClusterId, "all"> | "") => {
+    if (!caseStarted || isSaving || cluster === value) return;
     setCluster(value);
     setSelectedFilters([]);
     setOptionSearch("");
-    setCandidate(null);
-    setEngineMessage("");
+    setLookup(null);
     setCaseMessage("");
+    setExpandedEvidence(false);
   };
   const reset = () => {
-    setCluster(""); setSelectedFilters([]); setOptionSearch(""); setCandidate(null);
-    setEngineMessage(""); setCaseMessage(""); setExpandedEvidence(false);
-  };
-
-  const runEngine = async () => {
-    if (!cluster) return setEngineMessage("Choose a body area first.");
-    setIsRunning(true); setCandidate(null); setEngineMessage(""); setCaseMessage("");
-    try {
-      const result = await requestJson<{ candidate: Candidate | null; insufficientReason: string | null }>(
-        "/api/clinical/diagnose",
-        { method: "POST", body: JSON.stringify({ cluster, selectedFilterIds: selectedFilters, researchAttestation, legalNoticeVersion: CLINICAL_LEGAL_NOTICE_VERSION }) }
-      );
-      setCandidate(result.candidate);
-      setEngineMessage(result.insufficientReason || "");
-    } catch (error) {
-      setEngineMessage(error instanceof Error ? error.message : "Unable to run the research engine.");
-    } finally { setIsRunning(false); }
+    setCluster(""); setSelectedFilters([]); setOptionSearch(""); setLookup(null);
+    setCaseStarted(false); setPatientReference(""); setResearchConsent(false);
+    setCaseMessage(""); setExpandedEvidence(false);
   };
 
   const saveCase = async () => {
-    if (!candidate || !cluster) return;
+    if (!candidate || !cluster || !researchConsent || isSaving) return;
+    setIsSaving(true);
     setCaseMessage("");
     try {
       const result = await requestJson<{ case: ResearchCase }>("/api/clinical/cases", {
@@ -152,9 +183,10 @@ export default function DiagnosisHubClient({ evidenceConditions, filters, refere
         }),
       });
       setCases((items) => [result.case, ...items]);
+      reset();
       setCaseMessage(`Saved ${result.case.caseCode} to the pending confirmation queue.`);
-      setPatientReference(""); setResearchConsent(false);
     } catch (error) { setCaseMessage(error instanceof Error ? error.message : "Unable to save case."); }
+    finally { setIsSaving(false); }
   };
 
   const recordOutcome = async (caseId: string, outcome: "confirmed" | "rejected") => {
@@ -184,8 +216,55 @@ export default function DiagnosisHubClient({ evidenceConditions, filters, refere
 
         <section role="note" className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/20 dark:text-amber-200"><div className="flex gap-3"><ShieldAlert className="mt-0.5 h-5 w-5 shrink-0"/><div><strong>Research safeguard:</strong> Do not change normal clinical decisions because of this output. Escalate emergency features immediately. <details className="mt-2"><summary className="cursor-pointer font-bold">Critical warning signs</summary><ul className="mt-2 space-y-1">{CLINICAL_SAFETY_ALERTS.map((alert) => <li key={alert.id}>{alert.title}: {alert.description}</li>)}</ul></details></div></div></section>
 
-        <section className="mt-8 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0D1915] sm:p-7">
-          <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="flex items-center gap-2 text-sm font-black"><Filter className="h-4 w-4 text-emerald-700"/>Clinical findings</p><p className="mt-1 text-sm text-slate-500">Options change with the selected body area. Use the dropdowns or the independent finding buttons.</p></div><button type="button" onClick={reset} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold dark:border-slate-700"><RotateCcw className="h-4 w-4"/>Reset</button></div>
+        <section aria-labelledby="case-start-heading" className="mt-8 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0D1915] sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="case-start-heading" className="text-xl font-black">Start with the patient reference</h2>
+            {access.isAdmin && <p className="text-sm font-bold text-emerald-800 dark:text-emerald-300">Admin access verified</p>}
+          </div>
+          {caseStarted ? (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm font-semibold">Current case <strong className="ml-1">{patientReference.trim()}</strong></p>
+              <button type="button" disabled={isSaving} onClick={reset} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-bold dark:border-slate-700">
+                <RotateCcw className="h-4 w-4" aria-hidden="true" /> Start a different case
+              </button>
+            </div>
+          ) : (
+            <form className="mt-4 space-y-4" onSubmit={(event) => {
+              event.preventDefault();
+              if (!isCodedPatientReference(patientReference) || !researchAttestation) return;
+              setCaseStarted(true);
+              setCaseMessage("");
+            }}>
+              <label htmlFor="patient-reference" className="block text-sm font-bold">Coded patient reference</label>
+              <input id="patient-reference" value={patientReference} onChange={(event) => setPatientReference(event.target.value)} maxLength={40}
+                required autoComplete="off" spellCheck={false} aria-describedby="patient-reference-help" placeholder="e.g. OPD-2026-014"
+                className="w-full max-w-md rounded-xl border border-slate-300 bg-white px-3 py-3 text-base dark:border-slate-700 dark:bg-slate-950" />
+              <p id="patient-reference-help" className="text-sm text-slate-600 dark:text-slate-300">Use a study code that starts with a letter and includes a number, or 2–4 uppercase initials. Use synthetic references for testing.</p>
+              <details className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/20 dark:text-amber-100">
+                <summary className="cursor-pointer font-bold">Research restrictions</summary>
+                <ul className="mt-2 list-disc space-y-1 pl-5">{CLINICAL_RESEARCH_BOUNDARIES.map((item) => <li key={item}>{item}</li>)}</ul>
+              </details>
+              <label className="flex items-start gap-3 text-sm font-semibold">
+                <input type="checkbox" checked={researchAttestation} onChange={(event) => setResearchAttestation(event.target.checked)} className="mt-1" />
+                <span>I understand the research restrictions and will use an approved protocol or synthetic cases for testing.</span>
+              </label>
+              <button type="submit" disabled={!isCodedPatientReference(patientReference) || !researchAttestation}
+                className="min-h-11 rounded-xl bg-emerald-700 px-5 py-2 text-sm font-black text-white disabled:opacity-50">Start case</button>
+            </form>
+          )}
+        </section>
+
+        <section id="clinical-findings" aria-labelledby="findings-heading" className="mt-8 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0D1915] sm:p-7">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div><h2 id="findings-heading" className="flex items-center gap-2 text-xl font-black"><Filter className="h-4 w-4 text-emerald-700" aria-hidden="true" />Clinical findings</h2>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Choose the body area and enter observed findings. The research match updates as you add them.</p>
+            </div>
+            {cluster && <button type="button" disabled={isSaving} onClick={() => selectCluster("")} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold dark:border-slate-700">
+              <RotateCcw className="h-4 w-4" aria-hidden="true" /> Clear findings
+            </button>}
+          </div>
+          <fieldset disabled={!caseStarted || isSaving} className="min-w-0">
+            <legend className="sr-only">Findings for the current case</legend>
           <fieldset className="mt-6 rounded-2xl border border-emerald-900/15 bg-emerald-50/60 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/15">
             <legend className="px-2 text-sm font-black text-emerald-950 dark:text-emerald-100">Choose body area or system</legend>
             <p className="mb-4 text-sm text-slate-600 dark:text-slate-300">Body areas remain available as their own list. Selecting one changes the symptom and observed-sign choices below.</p>
@@ -201,15 +280,41 @@ export default function DiagnosisHubClient({ evidenceConditions, filters, refere
             <Select label="Main symptom" value="" onChange={(value) => value && toggle(value)} options={symptoms.filter((item) => !selectedFilters.includes(item.id)).map((item) => ({ value: item.id, label: item.label }))} placeholder="Add a symptom" disabled={!cluster}/>
             <Select label="Relief, trigger or observed sign" value="" onChange={(value) => value && toggle(value)} options={signs.filter((item) => !selectedFilters.includes(item.id)).map((item) => ({ value: item.id, label: item.label }))} placeholder="Add a pattern or sign" disabled={!cluster}/>
           </div>
-          {cluster && <><label className="mt-5 block max-w-xl text-sm font-bold">Find a symptom or sign<span className="relative mt-2 flex items-center"><Search className="pointer-events-none absolute left-3 h-4 w-4 text-slate-400"/><input type="search" value={optionSearch} onChange={(event) => setOptionSearch(event.target.value)} placeholder="Search within this body area" className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-3 text-base dark:border-slate-700 dark:bg-slate-950"/></span></label><FindingGroup title="Symptoms" items={symptoms} selected={selectedFilters} onToggle={toggle}/><FindingGroup title="Relief, triggers & observed signs" items={signs} selected={selectedFilters} onToggle={toggle}/></>}
-          {selectedFilters.length > 0 && <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-200 pt-5 dark:border-slate-800">{selectedFilters.map((id) => { const item = filters.find((filter) => filter.id === id); return item ? <button key={id} onClick={() => toggle(id)} className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-3 py-2 text-sm font-bold text-white">{item.label}<X className="h-4 w-4"/></button> : null; })}</div>}
-          <div className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/20 dark:text-amber-100"><ul className="list-disc space-y-1 pl-5">{CLINICAL_RESEARCH_BOUNDARIES.map((item) => <li key={item}>{item}</li>)}</ul><label className="mt-3 flex items-start gap-3 font-semibold"><input type="checkbox" checked={researchAttestation} onChange={(event) => setResearchAttestation(event.target.checked)} className="mt-1"/><span>I understand these restrictions and am working under the approved protocol shown in my access authorization.</span></label></div><div className="mt-6 flex flex-wrap items-center gap-4"><button type="button" disabled={isRunning || !cluster || !researchAttestation} onClick={() => void runEngine()} className="rounded-xl bg-emerald-700 px-6 py-3 text-base font-black text-white disabled:cursor-not-allowed disabled:opacity-50">{isRunning ? "Running pattern engine…" : "Generate diagnostic candidate"}</button><p className="max-w-xl text-xs leading-relaxed text-slate-500">Pattern fit is not diagnostic probability. The engine records its version, matched findings and later clinician outcome for validation.</p></div>
-          {engineMessage && <p role="status" className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/20 dark:text-amber-200">{engineMessage}</p>}
+          <div className="mt-5 rounded-xl border border-emerald-900/15 bg-emerald-50/60 p-4 text-sm leading-relaxed text-slate-700 dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-slate-200">
+            <p role="status">
+              {candidate ? <a href="#research-result" className="font-bold text-emerald-800 underline dark:text-emerald-300">View research candidate · {candidate.name}</a> : engineMessage}
+            </p>
+            {currentLookup?.error && <button type="button" onClick={() => setRetry((value) => value + 1)} className="mt-2 font-bold underline">Retry matching</button>}
+          </div>
+          {cluster && <>
+            <label className="mt-5 block max-w-xl text-sm font-bold">Find a symptom or sign
+              <span className="relative mt-2 flex items-center">
+                <Search className="pointer-events-none absolute left-3 h-4 w-4 text-slate-400" aria-hidden="true" />
+                <input type="search" value={optionSearch} onChange={(event) => setOptionSearch(event.target.value)}
+                  placeholder="Search the finding buttons" className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-3 text-base dark:border-slate-700 dark:bg-slate-950" />
+              </span>
+            </label>
+            <FindingGroup title="Symptoms" items={symptoms.filter(matchesSearch)} selected={selectedFilters} onToggle={toggle} />
+            <FindingGroup title="Relief, triggers & observed signs" items={signs.filter(matchesSearch)} selected={selectedFilters} onToggle={toggle} />
+          </>}
+          {selectedFilters.length > 0 && (
+            <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-200 pt-5 dark:border-slate-800">
+              {selectedFilters.map((id) => {
+                const item = available.find((filter) => filter.id === id);
+                return item && <button key={id} type="button" aria-label={`Remove ${item.label}`} onClick={() => toggle(id)}
+                  className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-3 py-2 text-sm font-bold text-white">
+                  {item.label}<X className="h-4 w-4" aria-hidden="true" />
+                </button>;
+              })}
+            </div>
+          )}
+          {selectedFilters.length >= 30 && <p className="mt-3 text-sm">Remove a finding before adding another. This assessment accepts up to 30 findings.</p>}
+          </fieldset>
         </section>
 
-        {candidate && candidateProfile && <section className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px]"><article className="rounded-3xl border-2 border-emerald-600 bg-white p-6 shadow-lg dark:bg-[#0D1915]"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-300">Research candidate</p><h2 className="mt-2 text-3xl font-black">{candidate.name}</h2><p className="mt-1 text-sm text-slate-500">{candidate.hindiName}</p></div><div className="rounded-2xl bg-emerald-700 p-4 text-center text-white"><strong className="block text-3xl">{candidate.fitScore}</strong><span className="text-xs">pattern fit / 100</span></div></div><p className="mt-5 text-base leading-relaxed text-slate-600 dark:text-slate-300">{candidateProfile.summary}</p><h3 className="mt-5 text-sm font-black">Matched findings</h3><ul className="mt-2 grid gap-2 sm:grid-cols-2">{candidate.rationale.map((item) => <li key={item} className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-950 dark:bg-emerald-950/30 dark:text-emerald-200">{item}</li>)}</ul>{candidate.redFlags.length > 0 && <div className="mt-5 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-950 dark:border-red-900 dark:bg-red-950/20 dark:text-red-200"><strong>Safety check:</strong> {candidate.redFlags.join(" ")}</div>}<button type="button" onClick={() => setExpandedEvidence((value) => !value)} className="mt-5 flex w-full items-center justify-between rounded-xl border border-slate-300 px-4 py-3 text-left text-sm font-bold dark:border-slate-700">Evidence and engine record{expandedEvidence ? <ChevronUp className="h-4 w-4"/> : <ChevronDown className="h-4 w-4"/>}</button>{expandedEvidence && <div className="mt-3 space-y-3">{(references[candidate.id] || []).map((reference) => <article key={reference.id} className="rounded-xl border border-slate-200 p-4 text-sm dark:border-slate-800"><a href={reference.sourceUrl} target="_blank" rel="noreferrer" className="font-bold text-emerald-700 hover:underline dark:text-emerald-300">{reference.sourceTitle}</a><p className="mt-2 text-slate-600 dark:text-slate-300">{reference.finding}</p><p className="mt-2 text-xs text-slate-500">{reference.locator} · {reference.safetyNote}</p></article>)}<p className="text-xs text-slate-500">Engine version: {candidate.engineVersion}</p></div>}</article><aside className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0D1915]"><h2 className="flex items-center gap-2 text-lg font-black"><ClipboardCheck className="h-5 w-5 text-emerald-700"/>Create research patient card</h2><p className="mt-2 text-sm leading-relaxed text-slate-500">Use a study code or initials only. Do not enter the patient’s full name, phone number, address, report image or other direct identifier.</p><label className="mt-5 block text-sm font-bold">Coded patient reference<input value={patientReference} onChange={(event) => setPatientReference(event.target.value)} maxLength={40} placeholder="e.g. OPD-2026-014 or initials" className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-3 text-base dark:border-slate-700 dark:bg-slate-950"/></label><label className="mt-4 flex items-start gap-3 text-sm leading-relaxed"><input type="checkbox" checked={researchConsent} onChange={(event) => setResearchConsent(event.target.checked)} className="mt-1"/><span>I recorded the approved research consent/waiver process and will continue normal independent clinical care.</span></label><button type="button" onClick={() => void saveCase()} className="mt-5 w-full rounded-xl bg-slate-950 px-4 py-3 font-black text-white dark:bg-white dark:text-slate-950">Add to pending confirmation queue</button>{caseMessage && <p role="status" className="mt-3 text-sm text-emerald-700 dark:text-emerald-300">{caseMessage}</p>}</aside></section>}
+        {candidate && candidateProfile && <section id="research-result" className="mt-8 grid scroll-mt-24 gap-6 lg:grid-cols-[1fr_380px]"><article className="rounded-3xl border-2 border-emerald-600 bg-white p-6 shadow-lg dark:bg-[#0D1915]"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-300">Research candidate</p><h2 className="mt-2 text-3xl font-black">{candidate.name}</h2><p className="mt-1 text-sm text-slate-500">{candidate.hindiName}</p></div><div className="rounded-2xl bg-emerald-700 p-4 text-center text-white"><strong className="block text-3xl">{candidate.fitScore}</strong><span className="text-xs">rules match / 100</span></div></div><p className="mt-5 text-base leading-relaxed text-slate-600 dark:text-slate-300">{candidateProfile.summary}</p><h3 className="mt-5 text-sm font-black">Matched findings</h3><ul className="mt-2 grid gap-2 sm:grid-cols-2">{candidate.rationale.map((item) => <li key={item} className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-950 dark:bg-emerald-950/30 dark:text-emerald-200">{item}</li>)}</ul>{candidate.unmatchedSelectedFilterIds.length > 0 && <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">Some selected findings were outside this pattern and still need independent review.</p>}{candidate.redFlags.length > 0 && <div className="mt-5 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-950 dark:border-red-900 dark:bg-red-950/20 dark:text-red-200"><strong>Safety check:</strong> {candidate.redFlags.join(" ")}</div>}<button type="button" onClick={() => setExpandedEvidence((value) => !value)} className="mt-5 flex w-full items-center justify-between rounded-xl border border-slate-300 px-4 py-3 text-left text-sm font-bold dark:border-slate-700">Evidence and engine record{expandedEvidence ? <ChevronUp className="h-4 w-4"/> : <ChevronDown className="h-4 w-4"/>}</button>{expandedEvidence && <div className="mt-3 space-y-3">{(references[candidate.id] || []).map((reference) => <article key={reference.id} className="rounded-xl border border-slate-200 p-4 text-sm dark:border-slate-800"><a href={reference.sourceUrl} target="_blank" rel="noreferrer" className="font-bold text-emerald-700 hover:underline dark:text-emerald-300">{reference.sourceTitle}</a><p className="mt-2 text-slate-600 dark:text-slate-300">{reference.finding}</p><p className="mt-2 text-xs text-slate-500">{reference.locator} · {reference.safetyNote}</p></article>)}<p className="text-xs text-slate-500">Engine version: {candidate.engineVersion}</p></div>}</article><aside className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0D1915]"><h2 className="flex items-center gap-2 text-lg font-black"><ClipboardCheck className="h-5 w-5 text-emerald-700"/>Create research patient card</h2><p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Save to case <strong>{patientReference.trim()}</strong>.</p><label className="mt-4 flex items-start gap-3 text-sm leading-relaxed"><input type="checkbox" checked={researchConsent} onChange={(event) => setResearchConsent(event.target.checked)} className="mt-1"/><span>I recorded the approved research consent/waiver process and will continue normal independent clinical care.</span></label><button type="button" disabled={!researchConsent || isSaving} onClick={() => void saveCase()} className="mt-5 w-full rounded-xl bg-slate-950 px-4 py-3 font-black text-white disabled:opacity-50 dark:bg-white dark:text-slate-950">{isSaving ? "Saving research card…" : "Add to pending confirmation queue"}</button>{caseMessage && <p role="status" className="mt-3 text-sm text-emerald-700 dark:text-emerald-300">{caseMessage}</p>}</aside></section>}
 
-        <section id="case-queue" className="mt-10"><div className="flex items-center gap-2"><Clock3 className="h-5 w-5 text-amber-600"/><h2 className="text-2xl font-black">Patient outcome cards</h2></div><p className="mt-2 text-sm text-slate-500">Tick only when your independent final diagnosis agrees with the system candidate. Cross when it does not, and record the corrected diagnosis and evidence basis.</p><div className="mt-5 grid gap-4 lg:grid-cols-2">{cases.map((item) => <article key={item.id} className={`rounded-2xl border bg-white p-5 dark:bg-[#0D1915] ${item.outcome === "confirmed" ? "border-emerald-500" : item.outcome === "rejected" ? "border-red-500" : "border-amber-300 dark:border-amber-900"}`}><div className="flex justify-between gap-3"><div><p className="text-xs font-bold text-slate-500">{item.caseCode} · {item.patientReference}</p><h3 className="mt-1 text-lg font-black">{item.suggestedConditionName}</h3><p className="text-xs text-slate-500">Pattern fit {item.fitScore}/100</p></div>{item.outcome === "confirmed" ? <CheckCircle2 className="h-7 w-7 text-emerald-600"/> : item.outcome === "rejected" ? <XCircle className="h-7 w-7 text-red-600"/> : <Clock3 className="h-7 w-7 text-amber-600"/>}</div>{item.outcome === "pending" && <>{resolvingCase === item.id ? <div className="mt-4 space-y-3"><input value={outcomeDraft.finalDiagnosis} onChange={(event) => setOutcomeDraft((value) => ({ ...value, finalDiagnosis: event.target.value }))} placeholder="Your independent final diagnosis" className="w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-950"/><select value={outcomeDraft.confirmationBasis} onChange={(event) => setOutcomeDraft((value) => ({ ...value, confirmationBasis: event.target.value }))} className="w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-950"><option value="test_results">Test results</option><option value="clinical_followup">Clinical follow-up</option><option value="specialist_review">Specialist review</option><option value="other">Other documented basis</option></select><textarea value={outcomeDraft.testsPerformed} onChange={(event) => setOutcomeDraft((value) => ({ ...value, testsPerformed: event.target.value }))} placeholder="Tests/findings used for confirmation; do not paste identifiers or full reports" className="w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-950"/><div className="grid grid-cols-2 gap-2"><button onClick={() => void recordOutcome(item.id, "confirmed")} className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-700 px-3 py-2 font-bold text-white"><CheckCircle2 className="h-4 w-4"/>Tick: agrees</button><button onClick={() => void recordOutcome(item.id, "rejected")} className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-700 px-3 py-2 font-bold text-white"><XCircle className="h-4 w-4"/>Cross: differs</button></div></div> : <button onClick={() => setResolvingCase(item.id)} className="mt-4 rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold dark:border-slate-700">Record follow-up outcome</button>}</>}{item.outcome !== "pending" && <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">Final diagnosis: <strong>{item.finalDiagnosis}</strong>{item.testsPerformed ? ` · ${item.testsPerformed}` : ""}</p>}</article>)}</div>{cases.length === 0 && <p className="mt-5 rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">No research cards yet.</p>}{caseMessage && !candidate && <p role="status" className="mt-4 text-sm text-emerald-700 dark:text-emerald-300">{caseMessage}</p>}</section>
+        <section id="case-queue" className="mt-10 scroll-mt-24"><div className="flex items-center gap-2"><Clock3 className="h-5 w-5 text-amber-600"/><h2 className="text-2xl font-black">Patient outcome cards</h2></div><p className="mt-2 text-sm text-slate-500">Tick only when your independent final diagnosis agrees with the system candidate. Cross when it does not, and record the corrected diagnosis and evidence basis.</p><div className="mt-5 grid gap-4 lg:grid-cols-2">{cases.map((item) => <article key={item.id} className={`rounded-2xl border bg-white p-5 dark:bg-[#0D1915] ${item.outcome === "confirmed" ? "border-emerald-500" : item.outcome === "rejected" ? "border-red-500" : "border-amber-300 dark:border-amber-900"}`}><div className="flex justify-between gap-3"><div><p className="text-xs font-bold text-slate-500">{item.caseCode} · {item.patientReference}</p><h3 className="mt-1 text-lg font-black">{item.suggestedConditionName}</h3><p className="text-xs text-slate-500">Pattern fit {item.fitScore}/100</p></div>{item.outcome === "confirmed" ? <CheckCircle2 className="h-7 w-7 text-emerald-600"/> : item.outcome === "rejected" ? <XCircle className="h-7 w-7 text-red-600"/> : <Clock3 className="h-7 w-7 text-amber-600"/>}</div>{item.outcome === "pending" && <>{resolvingCase === item.id ? <div className="mt-4 space-y-3"><input value={outcomeDraft.finalDiagnosis} onChange={(event) => setOutcomeDraft((value) => ({ ...value, finalDiagnosis: event.target.value }))} placeholder="Your independent final diagnosis" className="w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-950"/><select value={outcomeDraft.confirmationBasis} onChange={(event) => setOutcomeDraft((value) => ({ ...value, confirmationBasis: event.target.value }))} className="w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-950"><option value="test_results">Test results</option><option value="clinical_followup">Clinical follow-up</option><option value="specialist_review">Specialist review</option><option value="other">Other documented basis</option></select><textarea value={outcomeDraft.testsPerformed} onChange={(event) => setOutcomeDraft((value) => ({ ...value, testsPerformed: event.target.value }))} placeholder="Tests/findings used for confirmation; do not paste identifiers or full reports" className="w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-950"/><div className="grid grid-cols-2 gap-2"><button onClick={() => void recordOutcome(item.id, "confirmed")} className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-700 px-3 py-2 font-bold text-white"><CheckCircle2 className="h-4 w-4"/>Tick: agrees</button><button onClick={() => void recordOutcome(item.id, "rejected")} className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-700 px-3 py-2 font-bold text-white"><XCircle className="h-4 w-4"/>Cross: differs</button></div></div> : <button onClick={() => setResolvingCase(item.id)} className="mt-4 rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold dark:border-slate-700">Record follow-up outcome</button>}</>}{item.outcome !== "pending" && <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">Final diagnosis: <strong>{item.finalDiagnosis}</strong>{item.testsPerformed ? ` · ${item.testsPerformed}` : ""}</p>}</article>)}</div>{queueError && <div role="status" className="mt-4 rounded-xl border border-amber-300 p-4 text-sm">{queueError} <button type="button" onClick={() => void loadCases()} className="font-bold underline">Retry case queue</button></div>}{!queueError && cases.length === 0 && <p className="mt-5 rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">No research cards yet.</p>}{caseMessage && !candidate && <p role="status" className="mt-4 text-sm text-emerald-700 dark:text-emerald-300">{caseMessage}</p>}</section>
       </div>
     </div>
   );

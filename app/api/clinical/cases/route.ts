@@ -8,6 +8,7 @@ import { COLLECTIONS, DATA_SCHEMA_VERSION } from "../../../../lib/data/ownership
 import { consumeRateLimit } from "../../../../lib/http/rate-limit";
 import type { SystemClusterId } from "../../../../data/diagnosisDatabase";
 import { CLINICAL_LEGAL_NOTICE_VERSION } from "../../../../lib/clinical/legal";
+import { isCodedPatientReference } from "../../../../lib/clinical/patient-reference";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -85,10 +86,10 @@ export async function POST(request: NextRequest) {
     const selectedFilterIds = Array.isArray(data.selectedFilterIds)
       ? data.selectedFilterIds.filter((item): item is string => typeof item === "string").slice(0, 30)
       : [];
-    const patientReference = clean(data.patientReference, 40);
+    const patientReference = typeof data.patientReference === "string" ? data.patientReference.trim() : "";
     if (
       !validClusters.has(cluster) ||
-      patientReference.length < 2 ||
+      !isCodedPatientReference(patientReference) ||
       data.researchConsent !== true ||
       data.researchAttestation !== true ||
       data.legalNoticeVersion !== CLINICAL_LEGAL_NOTICE_VERSION

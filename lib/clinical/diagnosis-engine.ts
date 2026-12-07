@@ -1,7 +1,7 @@
 import { EVIDENCE_BACKED_CONDITIONS } from "../../data/diagnosis/evidenceBackedConditions";
 import { SYMPTOM_FILTERS, type SystemClusterId } from "../../data/diagnosisDatabase";
 
-export const DIAGNOSIS_ENGINE_VERSION = "research-rules-2026.12.2";
+export const DIAGNOSIS_ENGINE_VERSION = "research-rules-2026.12.7";
 
 const WEIGHTS = {
   symptom: 4,
@@ -86,16 +86,18 @@ export function runDiagnosisEngine(
         condition,
         matched,
         unmatched,
+        symptomMatch,
         fitScore: Math.max(0, Math.min(100, Math.round(raw * 100))),
       };
     })
+    .filter((item) => item.symptomMatch && item.matched.length >= 2 && item.fitScore >= 42)
     .sort((a, b) => b.fitScore - a.fitScore || b.matched.length - a.matched.length);
 
   const best = scored[0];
-  if (!best || best.fitScore < 42 || best.matched.length < 2) {
+  if (!best) {
     return {
       candidate: null,
-      runnerUpIds: scored.slice(0, 3).map((item) => item.condition.id),
+      runnerUpIds: [],
       insufficientReason:
         "The selected findings do not reach the research threshold for a candidate. Continue independent clinical assessment.",
     };

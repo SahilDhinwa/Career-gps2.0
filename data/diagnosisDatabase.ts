@@ -94,6 +94,15 @@ export const SYSTEM_CLUSTERS = [
 // CLINICAL FILTERS (Symptoms, Upashaya-Anupashaya Triggers & Bedside Pariksha)
 // ============================================================================
 export const SYMPTOM_FILTERS: SymptomFilter[] = [
+  { id: "sym-medial-plantar-heel-pain", label: "Pain under the inner heel", hindi: "एड़ी के अंदरूनी तल में दर्द", category: "symptom", cluster: "joints" },
+  { id: "upa-heel-pain-first-steps", label: "Heel pain worse on the first steps after rest", hindi: "आराम के बाद शुरुआती कदमों में एड़ी का दर्द बढ़ना", category: "upashaya", cluster: "joints" },
+  { id: "par-medial-calcaneal-tenderness", label: "Focal tenderness at the inner heel on examination", hindi: "जाँच में एड़ी के अंदरूनी भाग को दबाने पर दर्द", category: "pariksha", cluster: "joints" },
+  { id: "sym-brief-spinning-vertigo", label: "Brief episodes of spinning vertigo", hindi: "थोड़ी देर के लिए घूमने जैसा चक्कर", category: "symptom", cluster: "head" },
+  { id: "upa-vertigo-head-position", label: "Spinning triggered by rolling over or changing head position", hindi: "करवट लेने या सिर की स्थिति बदलने पर चक्कर", category: "upashaya", cluster: "head" },
+  { id: "par-positional-torsional-upbeating-nystagmus", label: "Clinician documented torsional, upbeating positional nystagmus", hindi: "जाँच में स्थिति बदलने पर आँखों की घूर्णी और ऊपर की ओर गति", category: "pariksha", cluster: "head" },
+  { id: "sym-itchy-nose-clear-discharge", label: "Itchy nose with clear watery discharge", hindi: "नाक में खुजली और पानी जैसा साफ स्राव", category: "symptom", cluster: "respiratory" },
+  { id: "sym-repeated-sneezing", label: "Repeated bouts of sneezing", hindi: "बार-बार छींक आना", category: "symptom", cluster: "respiratory" },
+  { id: "upa-nasal-symptoms-allergen-exposure", label: "Nasal symptoms recur after suspected allergen exposure", hindi: "संभावित एलर्जी कारक के संपर्क पर नाक के लक्षण फिर होना", category: "upashaya", cluster: "respiratory" },
   // --- JOINT & NEUROMUSCULAR FILTERS ---
   {
     id: "sym-morning-stiffness",
