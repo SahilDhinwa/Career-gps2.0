@@ -6,25 +6,13 @@ import { NText, NAccent } from "@/components/NoteElements";
 export default function NaturopathyPart2() {
   return (
     <HandwrittenCanvas>
-      {/* 
-        =========================================================
-        NOTEBOOK PAPER WRAPPER (Perfect 32px alignment)
-        =========================================================
-      */}
       <div
         className="w-full min-h-screen relative overflow-hidden"
         style={{
           fontFamily: "var(--font-kalam), 'Patrick Hand', cursive, sans-serif",
-          backgroundImage: `
-            linear-gradient(90deg, transparent 56px, rgba(239, 68, 68, 0.45) 56px, rgba(239, 68, 68, 0.45) 58px, transparent 58px),
-            linear-gradient(transparent 31px, var(--theme-border) 31px, var(--theme-border) 32px)
-          `,
-          backgroundSize: "100% 100%, 100% 32px",
-          backgroundAttachment: "local",
-          backgroundPosition: "0 0, 0 6px", 
         }}
       >
-        <div className="pl-[72px] sm:pl-[84px] pr-4 sm:pr-8 py-[32px] w-full relative">
+        <div className="px-4 sm:px-8 py-[32px] w-full relative">
           
           {/* FIXED BADGE */}
           <div 

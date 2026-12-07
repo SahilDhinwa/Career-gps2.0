@@ -6,28 +6,13 @@ import { NText, NAccent } from "@/components/NoteElements";
 export default function SwasthVrittaChapter3() {
   return (
     <HandwrittenCanvas>
-      {/* 
-        =========================================================
-        NOTEBOOK PAPER WRAPPER (Strict 32px Ruled Grid + 56px Margin)
-        =========================================================
-      */}
       <div
         className="w-full min-h-screen relative overflow-hidden"
         style={{
           fontFamily: "var(--font-kalam), 'Patrick Hand', cursive, sans-serif",
-          backgroundImage: `
-            linear-gradient(90deg, transparent 54px, rgba(239, 68, 68, 0.5) 54px, rgba(239, 68, 68, 0.5) 56px, transparent 56px, transparent 58px, rgba(239, 68, 68, 0.25) 58px, rgba(239, 68, 68, 0.25) 59px, transparent 59px),
-            repeating-linear-gradient(transparent, transparent 31px, var(--theme-border) 31px, var(--theme-border) 32px)
-          `,
-          backgroundAttachment: "local",
-          backgroundPosition: "0 0",
         }}
       >
-        {/* 
-          CONTENT CONTAINER 
-          pl-[72px] aligns all content neatly to the right of the double red margin line.
-        */}
-        <div className="pl-[72px] sm:pl-[80px] pr-4 sm:pr-8 py-[32px] w-full relative text-[var(--theme-text)]">
+        <div className="px-4 sm:px-8 py-[32px] w-full relative text-[var(--theme-text)]">
           
           {/* Pinned Subject Badge */}
           <div 

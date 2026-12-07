@@ -122,8 +122,9 @@ export function HandwrittenCanvas({ children }: { children: ReactNode }) {
 
   return (
     <div 
+      data-handwritten-canvas=""
       // FLUID PADDING: Adapts perfectly from mobile screens up to ultrawide monitors
-      className="min-h-screen px-[clamp(0.5rem,3vw,3rem)] py-[clamp(1rem,4vw,4rem)] flex flex-col items-center transition-colors duration-500 relative overflow-x-hidden"
+      className="min-h-screen px-[var(--page-gutter)] py-[clamp(2rem,4.5vw,4rem)] flex flex-col items-center transition-colors duration-500 relative overflow-x-hidden"
       style={cssVariables as React.CSSProperties}
     >
       {/* Background Image (Standard Dark Mode Only) */}

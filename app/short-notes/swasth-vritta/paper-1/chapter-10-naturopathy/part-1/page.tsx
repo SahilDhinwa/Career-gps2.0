@@ -6,29 +6,13 @@ import { NText, NAccent } from "@/components/NoteElements";
 export default function SwasthVrittaNaturopathyPart1() {
   return (
     <HandwrittenCanvas>
-      {/* 
-        =========================================================
-        NOTEBOOK PAPER WRAPPER (Restored your favorite alignment)
-        =========================================================
-      */}
       <div
         className="w-full min-h-screen relative overflow-hidden"
         style={{
-          fontFamily: "var(--font-kalam), 'Patrick Hand', cursive, sans-serif", // FIXED: Handwriting is strictly enforced!
-          // Red Margin Line at 56px + Horizontal Ruled Lines every 32px
-          backgroundImage: `
-            linear-gradient(90deg, transparent 56px, rgba(239, 68, 68, 0.45) 56px, rgba(239, 68, 68, 0.45) 58px, transparent 58px),
-            repeating-linear-gradient(transparent, transparent 31px, var(--theme-border) 31px, var(--theme-border) 32px)
-          `,
-          backgroundAttachment: "local",
-          backgroundPosition: "0 0", // FIXED: Restored the exact line placement you loved!
+          fontFamily: "var(--font-kalam), 'Patrick Hand', cursive, sans-serif",
         }}
       >
-        {/* 
-          CONTENT START 
-          Padding left (72px) keeps the text safely to the right of the red margin.
-        */}
-        <div className="pl-[72px] sm:pl-[84px] pr-4 sm:pr-8 py-[32px] w-full relative">
+        <div className="px-4 sm:px-8 py-[32px] w-full relative">
           
           {/* FIXED BADGE: Pinned safely to the top right of the page padding so it NEVER overlaps the text! */}
           <div 

@@ -1,0 +1,113 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+test("the book shelf and page-turn reader support keyboard reading and expose the original PDF", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.use.viewport?.width !== 1280);
+  await page.goto("/e-books");
+  const shelf = page.getByTestId("ebook-shelf");
+  const open = shelf.getByRole("button", { name: /^The Unspoken Aura ·/ });
+  await open.click();
+  const reader = page.getByRole("dialog", { name: "The Unspoken Aura" });
+  await expect(reader).toBeVisible();
+  await expect(reader.getByText("Page 1 of 10")).toBeVisible();
+  await expect(reader.getByRole("button", { name: "Close" })).toBeFocused();
+  await expect(reader.getByRole("button", { name: /^Previous$/ })).toBeDisabled();
+  const next = reader.getByRole("button", { name: "Next", exact: true });
+  await next.hover();
+  await expect(next).toHaveCSS("background-color", "rgb(249, 223, 174)");
+  await next.click();
+  await expect(reader.getByText("Page 2 of 10")).toBeVisible();
+  await reader.press("ArrowRight");
+  await expect(reader.getByText("Page 3 of 10")).toBeVisible();
+  await expect(reader.locator('img[src$="/unspoken-aura/3.webp"]')).toBeVisible();
+  await reader.getByRole("button", { name: "Show page text" }).click();
+  await expect(reader.locator('img[src$="/unspoken-aura/3.webp"]')).toHaveCount(0);
+  await reader.getByRole("button", { name: "Show printed page" }).click();
+  await expect(reader.locator('img[src$="/unspoken-aura/3.webp"]')).toBeVisible();
+  await expect(reader.getByRole("link", { name: "PDF opens in a new tab" })).toHaveAttribute("href", "/e-books/pdfs/The%20Unspoken%20Aura.pdf");
+  await reader.getByRole("button", { name: "Page 1", exact: true }).click();
+  await expect(reader.getByText("Page 1 of 10")).toBeVisible();
+  const a11y = await new AxeBuilder({ page }).analyze();
+  expect(a11y.violations.filter(({ impact }) => impact === "serious" || impact === "critical")).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(reader).toHaveCount(0);
+  await expect(open).toBeFocused();
+
+  await page.getByRole("button", { name: "Read book Nitu Bhaiya Ke Pohe" }).click();
+  const singlePage = page.getByRole("dialog", { name: "Nitu Bhaiya Ke Pohe" });
+  await expect(singlePage.getByText("Page 1 of 1")).toBeVisible();
+  await expect(singlePage.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
+  await singlePage.getByRole("button", { name: "Close" }).click();
+  await expect(singlePage).toHaveCount(0);
+});
+
+test("a real mobile swipe browses the shelf and turns an original page", async ({ browser, baseURL }, testInfo) => {
+  test.skip(testInfo.project.use.viewport?.width !== 375);
+  const context = await browser.newContext({ baseURL, viewport: { width: 375, height: 720 }, hasTouch: true, isMobile: true });
+  try {
+    const page = await context.newPage();
+    await page.goto("/e-books");
+    const input = await context.newCDPSession(page);
+    async function swipe(startX: number, endX: number, y: number) {
+      await input.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: startX, y }] });
+      for (let step = 1; step <= 5; step++) {
+        const x = Math.round(startX + (endX - startX) * step / 5);
+        await input.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] });
+      }
+      await input.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    }
+
+    const shelf = page.getByTestId("ebook-shelf");
+    await shelf.scrollIntoViewIfNeeded();
+    const shelfBounds = await shelf.boundingBox();
+    expect(shelfBounds).not.toBeNull();
+    if (!shelfBounds) throw new Error("The bookshelf did not render.");
+    await swipe(shelfBounds.x + shelfBounds.width - 24, shelfBounds.x + 24, shelfBounds.y + 55);
+    await expect.poll(() => shelf.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+    await shelf.getByRole("button", { name: /^3-Second Pause ·/ }).tap();
+    const reader = page.getByRole("dialog", { name: "The Invisible Art of Speaking" });
+    await expect(reader.getByText("Page 1 of 16")).toBeVisible();
+    const paper = reader.getByTestId("reader-pages");
+    await expect(paper).toBeInViewport();
+    const bounds = await paper.boundingBox();
+    expect(bounds).not.toBeNull();
+    if (!bounds) throw new Error("The page did not render.");
+    const y = bounds.y + 90;
+    await swipe(bounds.x + bounds.width - 25, bounds.x + 25, y);
+    await expect(reader.getByText("Page 2 of 16")).toBeVisible();
+    await swipe(bounds.x + 25, bounds.x + bounds.width - 25, y);
+    await expect(reader.getByText("Page 1 of 16")).toBeVisible();
+    await reader.getByRole("button", { name: "Next", exact: true }).tap();
+    await expect(reader.getByText("Page 2 of 16")).toBeVisible();
+    await expect(reader.getByRole("button", { name: "Close" })).toBeInViewport();
+    await reader.getByRole("button", { name: "Close" }).tap();
+    await expect(reader).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+  } finally {
+    await context.close();
+  }
+});
+
+test("interior navbars use the homepage dimensions and handwritten pages retain their script", async ({ page }, testInfo) => {
+  test.skip(![375, 1280].includes(testInfo.project.use.viewport?.width ?? 0));
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  await expect(nav).not.toHaveAttribute("data-site-page");
+  const dashboardBox = await nav.locator(".site-container-wide").boundingBox();
+  expect(dashboardBox).not.toBeNull();
+
+  for (const path of ["/dinacharya", "/e-books", "/bams-scholar", "/diagnosis-hub", "/account/signup"]) {
+    await page.goto(path);
+    await expect(nav).toHaveAttribute("data-site-page", "interior");
+    const box = await nav.locator(".site-container-wide").boundingBox();
+    expect(box?.height).toBe(dashboardBox?.height);
+    expect(box?.width).toBe(dashboardBox?.width);
+    expect(box?.x).toBe(dashboardBox?.x);
+  }
+
+  await page.goto("/short-notes/swasth-vritta/paper-1/chapter-2");
+  const notebook = page.locator("[data-handwritten-canvas]");
+  await expect(notebook).toBeVisible();
+  expect(await notebook.locator('[style*="var(--font-kalam)"]').first().evaluate((element) => getComputedStyle(element).fontFamily)).toMatch(/Kalam/i);
+  await expect(notebook.locator('[style*="31px"], [style*="repeating-linear-gradient"]')).toHaveCount(0);
+});

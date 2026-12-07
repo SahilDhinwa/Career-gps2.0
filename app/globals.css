@@ -155,6 +155,27 @@
   }
 }
 
+/* Interior pages use the dashboard scale and retain narrower reading and form columns. */
+body:has(nav[data-site-page="interior"]) #main-content {
+  --page-display-size: clamp(2.2rem, 5.25vw, 4.85rem);
+  --page-section-title-size: clamp(1.65rem, 3.25vw, 2.65rem);
+}
+
+body:has(nav[data-site-page="interior"]) #main-content h1.font-heading:not(:where([data-handwritten-canvas] *, dialog *)) {
+  font-size: var(--page-display-size);
+  line-height: 1.07;
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+}
+
+body:has(nav[data-site-page="interior"]) #main-content :where(.max-w-sm, .max-w-md, .max-w-lg) h1.font-heading:not(:where([data-handwritten-canvas] *, dialog *)) {
+  font-size: var(--page-section-title-size);
+}
+
+body:has(nav[data-site-page="interior"]) #main-content :is(.mx-auto.max-w-6xl, .mx-auto.max-w-7xl, .mx-auto.max-w-screen-xl):not(:where([data-handwritten-canvas] *, dialog *)) {
+  max-width: var(--content-wide);
+}
+
 /* Global Keyframes for the VG Zoom and Bat Zoom so they never fail to animate */
 @keyframes vg-zoom {
   0% { opacity: 0; transform: scale(0.5); filter: blur(10px); }
