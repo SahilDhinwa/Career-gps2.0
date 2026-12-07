@@ -140,7 +140,7 @@ test("signed-out readers can open and download every restored e-book", async ({ 
   const width = testInfo.project.use.viewport?.width;
   test.skip(width !== 375 && width !== 1280, "Canonical desktop and mobile functional viewports.");
   await page.goto("/e-books");
-  await expect(page.getByRole("heading", { name: "E-book Library" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Exclusive Vault Editions" })).toBeVisible();
   const books = [
     ["The Unspoken Aura", "/The%20Glass%20World.pdf"],
     ["The Invisible Art of Speaking", "/The_Invisible_Art_of_Speaking.pdf"],
@@ -148,7 +148,7 @@ test("signed-out readers can open and download every restored e-book", async ({ 
   ] as const;
   for (const [title, oldPdf] of books) {
     const pdf = `/e-books/pdfs/${encodeURIComponent(`${title}.pdf`)}`;
-    const read = page.getByRole("link", { name: `Read PDF for ${title} (opens in a new tab)` });
+    const read = page.getByRole("link", { name: `Open PDF for ${title} (opens in a new tab)` });
     const download = page.getByRole("link", { name: `Download ${title} PDF` });
     await expect(read).toHaveAttribute("href", pdf);
     await expect(download).toHaveAttribute("href", pdf);
