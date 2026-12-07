@@ -31,21 +31,21 @@ const FEATURES = [
     description: "Browse BAMS subjects",
     href: "/bams-scholar",
     icon: GraduationCap,
-    position: "sm:col-span-2 lg:left-0 lg:top-[59%]",
+    position: "sm:col-span-2 lg:left-0 lg:top-[59%] max-lg:motion-safe:left-[28%] max-lg:motion-safe:top-[78%]",
   },
   {
     title: "Handwritten Notes",
     description: "Review subject-wise notes",
     href: "/short-notes",
     icon: BookOpen,
-    position: "lg:right-0 lg:top-[37%]",
+    position: "lg:right-0 lg:top-[37%] max-lg:motion-safe:left-1 max-lg:motion-safe:top-[57%]",
   },
   {
     title: "MCQ Practice",
     description: "Practise by chapter",
     href: "/mcq-practice",
     icon: ClipboardList,
-    position: "lg:right-0 lg:top-[74%]",
+    position: "lg:right-0 lg:top-[74%] max-lg:motion-safe:right-1 max-lg:motion-safe:top-[57%]",
   },
 ] as const;
 
@@ -317,6 +317,7 @@ export default function AtreyaSculptureHero() {
   const angleRef = useRef(INITIAL_ORBIT_ANGLE);
   const cardHoveredRef = useRef(false);
   const cardFocusedRef = useRef(false);
+  const touchingCardRef = useRef(false);
   const manualPauseRef = useRef(false);
   const speedFactorRef = useRef(1);
 
@@ -683,33 +684,23 @@ export default function AtreyaSculptureHero() {
     };
   }, []);
 
-  // Orbit the cards on desktop while leaving touch and reduced-motion layouts stable.
+  // The compact orbit gives touch targets more vertical separation at the base of the bust.
   useEffect(() => {
     const container = scene.current;
-    if (!container) return;
+    const bust = bustBoxRef.current;
+    if (!container || !bust) return;
 
-    const orbitQuery = window.matchMedia(
-      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)"
-    );
+    const orbitQuery = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    const desktopQuery = window.matchMedia("(min-width: 1024px)");
 
     let rafId = 0;
     let lastTimestamp = performance.now();
+    let compact = !desktopQuery.matches;
+    let radiusX = 0;
+    let radiusY = 0;
+    let orbitCenter = "";
 
     const applyCardPositions = (baseAngle: number) => {
-      const width = container.clientWidth;
-      const height = container.clientHeight;
-      if (!width || !height) return;
-
-      const sampleCard = cardRefs.current[0];
-      const cardWidth = sampleCard?.offsetWidth || (width < 640 ? 156 : 196);
-
-      const maxSafeRadiusX = Math.max(
-        56,
-        width / 2 - (cardWidth * 1.05) / 2 - 4
-      );
-      const radiusX = Math.min(maxSafeRadiusX, 235);
-      const radiusY = Math.max(24, Math.min(height * 0.115, radiusX * 0.3, 54));
-
       for (let index = 0; index < FEATURES.length; index++) {
         const card = cardRefs.current[index];
         if (!card) continue;
@@ -721,18 +712,33 @@ export default function AtreyaSculptureHero() {
         const depth = Math.sin(theta);
         const normalizedDepth = (depth + 1) / 2;
 
-        const scale = 0.84 + normalizedDepth * 0.21;
-        const opacity = 0.72 + normalizedDepth * 0.28;
+        const scale = compact ? 0.92 + normalizedDepth * 0.13 : 0.84 + normalizedDepth * 0.21;
+        const opacity = compact ? 0.93 + normalizedDepth * 0.07 : 0.72 + normalizedDepth * 0.28;
 
         card.style.left = "50%";
         card.style.right = "auto";
-        card.style.top = "71%";
+        card.style.top = orbitCenter;
         card.style.transform = `translate3d(calc(-50% + ${x.toFixed(
           2
         )}px), calc(-50% + ${y.toFixed(2)}px), 0) scale(${scale.toFixed(3)})`;
         card.style.opacity = opacity.toFixed(3);
-        card.style.zIndex = depth >= -0.05 ? "30" : "10";
+        card.style.zIndex = compact ? String(30 + Math.round(normalizedDepth * 7)) : depth >= -0.05 ? "30" : "10";
       }
+    };
+
+    const updateLayout = () => {
+      if (!orbitQuery.matches) return;
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      if (!width || !height) return;
+
+      compact = !desktopQuery.matches;
+      const cardWidth = cardRefs.current[0]?.offsetWidth || 156;
+      const maxSafeRadiusX = width / 2 - (cardWidth * 1.05) / 2 - 4;
+      radiusX = compact ? Math.max(0, Math.min(maxSafeRadiusX, 155)) : Math.max(56, Math.min(maxSafeRadiusX, 235));
+      radiusY = compact ? 60 : Math.max(24, Math.min(height * 0.115, radiusX * 0.3, 54));
+      orbitCenter = compact ? `${bust.clientHeight + 8}px` : "71%";
+      applyCardPositions(angleRef.current);
     };
 
     const tick = (now: number) => {
@@ -745,7 +751,8 @@ export default function AtreyaSculptureHero() {
         cardFocusedRef.current ||
         document.hidden;
 
-      const targetFactor = shouldHold ? 0 : 1;
+      const targetFactor = shouldHold || touchingCardRef.current ? 0 : 1;
+      if (touchingCardRef.current) speedFactorRef.current = 0;
       speedFactorRef.current +=
         (targetFactor - speedFactorRef.current) * Math.min(1, dt * 7);
 
@@ -754,9 +761,9 @@ export default function AtreyaSculptureHero() {
           (angleRef.current +
             ORBIT_SPEED_RAD_PER_SEC * dt * speedFactorRef.current) %
           (Math.PI * 2);
+        applyCardPositions(angleRef.current);
       }
 
-      applyCardPositions(angleRef.current);
       rafId = window.requestAnimationFrame(tick);
     };
 
@@ -764,7 +771,7 @@ export default function AtreyaSculptureHero() {
       window.cancelAnimationFrame(rafId);
       if (orbitQuery.matches) {
         lastTimestamp = performance.now();
-        applyCardPositions(angleRef.current);
+        updateLayout();
         rafId = window.requestAnimationFrame(tick);
         return;
       }
@@ -774,15 +781,15 @@ export default function AtreyaSculptureHero() {
     };
     updateOrbit();
     orbitQuery.addEventListener("change", updateOrbit);
+    desktopQuery.addEventListener("change", updateLayout);
 
-    const resizeObserver = new ResizeObserver(() => {
-      if (orbitQuery.matches) applyCardPositions(angleRef.current);
-    });
+    const resizeObserver = new ResizeObserver(updateLayout);
     resizeObserver.observe(container);
 
     return () => {
       window.cancelAnimationFrame(rafId);
       orbitQuery.removeEventListener("change", updateOrbit);
+      desktopQuery.removeEventListener("change", updateLayout);
       resizeObserver.disconnect();
     };
   }, []);
@@ -845,14 +852,14 @@ export default function AtreyaSculptureHero() {
         </div>
       </div>
 
-      <div className="pointer-events-none relative z-40 mb-4 flex items-center justify-center gap-2 lg:absolute lg:inset-x-0 lg:bottom-0 lg:mb-0">
+      <div className="pointer-events-none relative z-40 mb-4 flex items-center justify-center gap-2 max-lg:motion-safe:mb-0 max-lg:motion-safe:mt-28 lg:absolute lg:inset-x-0 lg:bottom-0 lg:mb-0">
         <p className="text-center text-xs font-medium text-foreground/75">Maharishi Punarvasu Atreya</p>
         <button
           type="button"
           onClick={toggleManualPause}
           aria-pressed={isPaused}
           aria-label={isPaused ? "Resume card orbit" : "Pause card orbit"}
-          className="pointer-events-auto hidden h-8 w-8 items-center justify-center rounded-full border border-surfaceBorder bg-surface/85 text-foreground/70 shadow-sm hover:text-primaryText lg:inline-flex motion-reduce:!hidden"
+          className="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-surfaceBorder bg-surface/85 text-foreground/70 shadow-sm hover:text-primaryText lg:h-8 lg:w-8 motion-reduce:!hidden"
         >
           {isPaused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
         </button>
@@ -860,7 +867,12 @@ export default function AtreyaSculptureHero() {
 
       <nav
         aria-label="Study features"
-        className="relative z-30 grid gap-2.5 sm:grid-cols-2 lg:pointer-events-none lg:absolute lg:inset-0 lg:z-auto lg:block"
+        className="relative z-30 grid gap-2.5 sm:grid-cols-2 max-lg:motion-safe:pointer-events-none max-lg:motion-safe:absolute max-lg:motion-safe:inset-0 max-lg:motion-safe:z-auto max-lg:motion-safe:block lg:pointer-events-none lg:absolute lg:inset-0 lg:z-auto lg:block"
+        onPointerDown={(event) => {
+          if (event.pointerType === "touch") touchingCardRef.current = true;
+        }}
+        onPointerUp={() => { touchingCardRef.current = false; }}
+        onPointerCancel={() => { touchingCardRef.current = false; }}
       >
         {FEATURES.map(({ title, description, href, icon: Icon, position }, index) => (
           <Link
@@ -881,13 +893,13 @@ export default function AtreyaSculptureHero() {
             onBlur={() => {
               cardFocusedRef.current = false;
             }}
-            className={`group pointer-events-auto flex min-h-[3.5rem] min-w-0 items-center gap-2 rounded-2xl border border-surfaceBorder bg-surface/95 px-2.5 py-2 text-foreground shadow-[0_12px_32px_-14px_rgba(20,43,30,0.55)] backdrop-blur-sm transition-colors hover:border-primaryText sm:min-h-[4.05rem] sm:gap-2.5 sm:px-3 sm:py-2.5 lg:absolute lg:w-[clamp(10.5rem,15.5vw,13rem)] ${position}`}
+            className={`group pointer-events-auto flex min-h-[3.5rem] min-w-0 items-center gap-2 rounded-2xl border border-surfaceBorder bg-surface/95 px-2.5 py-2 text-foreground shadow-[0_12px_32px_-14px_rgba(20,43,30,0.55)] backdrop-blur-sm transition-colors hover:border-primaryText focus-visible:!z-[39] sm:min-h-[4.05rem] sm:gap-2.5 sm:px-3 sm:py-2.5 max-lg:motion-safe:absolute max-lg:motion-safe:w-[clamp(8.25rem,40%,11.5rem)] max-lg:motion-safe:gap-1.5 lg:absolute lg:w-[clamp(10.5rem,15.5vw,13rem)] ${position}`}
           >
             <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#edf2ea] text-primaryText dark:bg-[#223027] sm:h-8 sm:w-8">
               <Icon size={16} aria-hidden="true" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-xs font-bold leading-tight sm:text-sm">
+              <span className="block truncate text-xs font-bold leading-tight sm:text-sm max-lg:motion-safe:whitespace-normal">
                 {title}
               </span>
               <span className="mt-0.5 block truncate text-[11px] leading-tight text-foreground/75 sm:mt-1 sm:text-xs">
@@ -896,7 +908,7 @@ export default function AtreyaSculptureHero() {
             </span>
             <ArrowUpRight
               size={14}
-              className="shrink-0 text-primaryText"
+              className="shrink-0 text-primaryText max-lg:motion-safe:hidden"
               aria-hidden="true"
             />
           </Link>
