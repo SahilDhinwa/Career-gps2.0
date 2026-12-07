@@ -8,6 +8,7 @@ test("new second-professional subjects publish complete chapter question banks",
   assert.deepEqual(subjects.map((subject) => subject.id).sort(), ["rasa-shastra", "roga-nidana"]);
   for (const subject of subjects) {
     assert.equal(subject.chapters.length, 3, `${subject.id} should publish three chapters`);
+    assert.equal(subject.papers.length, 2);
     assert.match(subject.sourceUrl, /^https:\/\/(www\.)?ncismindia\.org\//);
 
     const slugs = new Set();
@@ -20,6 +21,9 @@ test("new second-professional subjects publish complete chapter question banks",
         assert.equal(question.options.length, 4);
         assert.ok(question.correctAnswerIndex >= 0 && question.correctAnswerIndex < question.options.length);
         assert.ok(question.questionText.trim().length > 12);
+        assert.ok(question.explanation.trim().length > 12);
+        assert.ok(question.reference.trim());
+        assert.equal(new URL(question.referenceUrl).protocol, "https:");
       }
     }
   }

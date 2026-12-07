@@ -1,3 +1,4 @@
+import { DRAVYAGUNA_CHAPTERS } from "@/data/shortNotesChapters";
 import { ExamNotePage } from "@/components/short-notes/ExamNotePage";
 import { NAccent, NCard, NList, NText } from "@/components/NoteElements";
 
@@ -8,7 +9,7 @@ export default function PharmacologyNotes() {
     <ExamNotePage
       subject="Dravyaguna"
       subjectCode="AyUG-DG"
-      title="Principles of General Pharmacology"
+      chapter={DRAVYAGUNA_CHAPTERS["pharmacology"]}
       hindiTitle="औषध-गतिकी एवं औषध-क्रिया के मूल सिद्धान्त"
       backHref="/short-notes/dravyaguna"
       sourceUrl={SOURCE}

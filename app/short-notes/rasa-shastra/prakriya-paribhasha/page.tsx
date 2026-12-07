@@ -1,3 +1,4 @@
+import { RASA_SHASTRA_CHAPTERS } from "@/data/shortNotesChapters";
 import { ExamNotePage } from "@/components/short-notes/ExamNotePage";
 import { NCard, NList, NText } from "@/components/NoteElements";
 
@@ -19,7 +20,7 @@ export default function PrakriyaParibhashaNotes() {
     <ExamNotePage
       subject="Rasashastra"
       subjectCode="AyUG-RB"
-      title="Prakriya Paribhasha"
+      chapter={RASA_SHASTRA_CHAPTERS["prakriya-paribhasha"]}
       hindiTitle="शोधन, मारण एवं प्रमुख प्रक्रिया-परिभाषाएँ"
       backHref="/short-notes/rasa-shastra"
       sourceUrl={SOURCE}

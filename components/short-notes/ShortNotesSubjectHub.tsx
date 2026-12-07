@@ -2,13 +2,7 @@ import Link from "next/link";
 import { BookOpen, FileText } from "lucide-react";
 import { HandwrittenCanvas, HandwrittenTitle } from "@/components/HandwrittenCanvas";
 import { NCard, NText } from "@/components/NoteElements";
-
-export type ShortNoteChapterLink = {
-  title: string;
-  subtitle: string;
-  href: string;
-  paper: string;
-};
+import type { ShortNoteChapter } from "@/data/shortNotesChapters";
 
 type ShortNotesSubjectHubProps = {
   title: string;
@@ -16,7 +10,7 @@ type ShortNotesSubjectHubProps = {
   subjectCode: string;
   description: string;
   sourceUrl: string;
-  chapters: readonly ShortNoteChapterLink[];
+  chapters: readonly ShortNoteChapter[];
 };
 
 export function ShortNotesSubjectHub({
@@ -47,18 +41,19 @@ export function ShortNotesSubjectHub({
           <h2 id={`${subjectCode}-chapters`} className="text-2xl font-bold text-[var(--theme-text)]">Exam-focused chapters</h2>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-2">
+        <ol className="grid gap-4">
           {chapters.map((chapter) => (
-            <Link key={chapter.href} href={chapter.href} className="group block transition-transform hover:-translate-y-1">
-              <NCard className="h-full transition-colors group-hover:border-[var(--theme-accent)]">
-                <span className="font-sans text-sm font-black uppercase tracking-wider text-[var(--theme-accent)]">{chapter.paper}</span>
-                <h3 className="mt-2 text-xl font-bold text-[var(--theme-text)]">{chapter.title}</h3>
-                <p className="mt-2 font-sans text-base font-medium leading-relaxed text-[var(--theme-text)]">{chapter.subtitle}</p>
-                <span className="mt-5 inline-flex font-sans text-base font-bold text-[var(--theme-accent)]">Open handwritten notes</span>
-              </NCard>
-            </Link>
+            <li key={chapter.href}>
+              <Link href={chapter.href} className="group block transition-transform hover:-translate-y-1">
+                <NCard className="transition-colors group-hover:border-[var(--theme-accent)]">
+                  <span className="font-sans text-sm font-black uppercase tracking-wider text-[var(--theme-accent)]">{chapter.paper}</span>
+                  <h3 className="mt-2 text-xl font-bold text-[var(--theme-text)]">Chapter {chapter.number} · {chapter.title}</h3>
+                  <p className="mt-2 font-sans text-base font-medium leading-relaxed text-[var(--theme-text)]">{chapter.subtitle}</p>
+                </NCard>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
       <aside className="mx-auto mt-10 max-w-5xl">

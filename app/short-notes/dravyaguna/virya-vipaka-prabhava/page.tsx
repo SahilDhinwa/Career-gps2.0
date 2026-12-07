@@ -1,3 +1,4 @@
+import { DRAVYAGUNA_CHAPTERS } from "@/data/shortNotesChapters";
 import { ExamNotePage } from "@/components/short-notes/ExamNotePage";
 import { NAccent, NCard, NList, NText } from "@/components/NoteElements";
 
@@ -8,7 +9,7 @@ export default function ViryaVipakaPrabhavaNotes() {
     <ExamNotePage
       subject="Dravyaguna"
       subjectCode="AyUG-DG"
-      title="Virya, Vipaka & Prabhava"
+      chapter={DRAVYAGUNA_CHAPTERS["virya-vipaka-prabhava"]}
       hindiTitle="वीर्य, विपाक एवं प्रभाव"
       backHref="/short-notes/dravyaguna"
       sourceUrl={SOURCE}

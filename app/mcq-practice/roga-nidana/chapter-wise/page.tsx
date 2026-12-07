@@ -1,6 +1,5 @@
-import { SecondProfessionalChapterDirectory } from "../../../../components/quiz/SecondProfessionalPractice";
-import { getSecondProfessionalSubject } from "../../../../data/mcq/secondProfessionalBanks";
+import { permanentRedirect } from "next/navigation";
 
-export default function RogaNidanaChapterDirectory() {
-  return <SecondProfessionalChapterDirectory subject={getSecondProfessionalSubject("roga-nidana")} />;
+export default function LegacyChapterDirectory() {
+  permanentRedirect("/mcq-practice/roga-nidana/paper-1/chapter-wise");
 }

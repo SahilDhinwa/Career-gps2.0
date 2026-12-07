@@ -1,14 +1,17 @@
 import Link from "next/link";
 import {
+  Award,
   BookOpen,
+  ChevronRight,
   FileText,
   FlaskConical,
-  FolderOpen,
   ScrollText,
   ShieldAlert,
   Stethoscope,
 } from "lucide-react";
 import type { SecondProfessionalSubject } from "../../data/mcq/secondProfessionalBanks";
+
+const folderClass = "group block rounded-sm border border-surfaceBorder bg-surface/40 p-5 transition hover:border-amber-500/50 hover:shadow-xl md:p-6";
 
 function SubjectIcon({ id, className }: { id: SecondProfessionalSubject["id"]; className?: string }) {
   return id === "rasa-shastra"
@@ -39,41 +42,41 @@ export function SecondProfessionalSubjectHub({ subject }: { subject: SecondProfe
           <p className="relative z-10 mt-5 max-w-3xl text-base font-medium leading-relaxed text-foreground/70">{subject.description}</p>
         </header>
 
-        <section aria-labelledby={`${subject.id}-directory-heading`} className="mb-12">
-          <div className="mb-8 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-sm border border-amber-500/20 bg-amber-500/10">
-              <FileText aria-hidden="true" className="h-5 w-5 text-amber-500" />
+        {subject.papers.map((paper, index) => (
+          <section key={paper.label} aria-labelledby={`paper-${index + 1}-heading`} className="mb-12">
+            <div className="mb-6 flex items-center gap-3">
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-sm border border-amber-500/20 bg-amber-500/10">
+                <FileText aria-hidden="true" className="h-5 w-5 text-amber-500" />
+              </div>
+              <h2 id={`paper-${index + 1}-heading`} className="font-heading text-2xl font-bold md:text-3xl">
+                Paper {index + 1}
+                <span className="block text-sm font-medium text-foreground/70 sm:ml-2 sm:inline md:text-lg">{paper.label}</span>
+              </h2>
             </div>
-            <div>
-              <h2 id={`${subject.id}-directory-heading`} className="font-heading text-2xl font-bold md:text-3xl">Subject Directory</h2>
-              <p className="mt-1 text-sm font-medium text-foreground/60">Choose a folder before opening an individual test.</p>
+
+            <div className="grid gap-4 md:grid-cols-3">
+              {paper.previousPaperSlug && (
+                <Link href={`/bams-hub/papers#${paper.previousPaperSlug}`} className={folderClass}>
+                  <Award aria-hidden="true" className="mb-4 h-6 w-6 text-amber-600 dark:text-amber-300" />
+                  <h3 className="text-lg font-bold">University Papers</h3>
+                  <p className="mt-2 text-sm text-foreground/70">Open the previous exam in the BAMS paper archive.</p>
+                </Link>
+              )}
+              {index === 0 && (
+                <Link href={`${base}/paper-1/chapter-wise`} className={folderClass}>
+                  <BookOpen aria-hidden="true" className="mb-4 h-6 w-6 text-emerald-600 dark:text-emerald-300" />
+                  <h3 className="text-lg font-bold">Chapter-wise Practice</h3>
+                  <p className="mt-2 text-sm text-foreground/70">Practise by topic and see the explanation and reference after each answer.</p>
+                </Link>
+              )}
+              <a href={`${subject.sourceUrl}#page=${paper.curriculumPage}`} target="_blank" rel="noreferrer" className={folderClass}>
+                <ScrollText aria-hidden="true" className="mb-4 h-6 w-6 text-amber-600 dark:text-amber-300" />
+                <h3 className="text-lg font-bold">Official Curriculum</h3>
+                <p className="mt-2 text-sm text-foreground/70">Open the NCISM topic list for Paper {index + 1}.</p>
+              </a>
             </div>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <Link href={`${base}/chapter-wise`} className="group flex flex-col rounded-sm border border-surfaceBorder bg-surface/40 p-5 backdrop-blur-sm transition-all duration-300 hover:border-emerald-500/50 hover:shadow-xl md:p-6">
-              <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-sm border border-emerald-500/20 bg-emerald-500/10">
-                <BookOpen aria-hidden="true" className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
-              </div>
-              <h3 className="text-lg font-bold">Chapter-wise Practice</h3>
-              <p className="mt-2 flex-grow text-sm font-medium leading-relaxed text-foreground/60">Targeted MCQ tests arranged by syllabus topic, with immediate answer feedback.</p>
-              <div className="mt-6 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                <FolderOpen aria-hidden="true" className="h-4 w-4" /> Open chapter directory
-              </div>
-            </Link>
-
-            <a href={subject.sourceUrl} target="_blank" rel="noreferrer" className="group flex flex-col rounded-sm border border-surfaceBorder bg-surface/40 p-5 backdrop-blur-sm transition-all duration-300 hover:border-amber-500/50 hover:shadow-xl md:p-6">
-              <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-sm border border-amber-500/20 bg-amber-500/10">
-                <ScrollText aria-hidden="true" className="h-6 w-6 text-amber-700 dark:text-amber-300" />
-              </div>
-              <h3 className="text-lg font-bold">Official Curriculum</h3>
-              <p className="mt-2 flex-grow text-sm font-medium leading-relaxed text-foreground/60">Review the NCISM curriculum used to define the scope of these practice modules.</p>
-              <div className="mt-6 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-                <FileText aria-hidden="true" className="h-4 w-4" /> View NCISM source
-              </div>
-            </a>
-          </div>
-        </section>
+          </section>
+        ))}
 
         <aside className="rounded-sm border border-amber-300 bg-amber-50 p-5 text-amber-950 dark:border-amber-900 dark:bg-amber-950/20 dark:text-amber-100">
           <div className="flex items-start gap-3">
@@ -105,14 +108,14 @@ export function SecondProfessionalChapterDirectory({ subject }: { subject: Secon
             <SubjectIcon id={subject.id} className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
           </div>
           <div>
-            <h1 className="font-heading text-3xl font-bold md:text-4xl">Chapter-wise Practice</h1>
+            <h1 className="font-heading text-3xl font-bold md:text-4xl">Paper 1 Chapter-wise Practice</h1>
             <p className="mt-2 text-base font-medium text-foreground/60">{subject.title} • {subject.subjectCode}</p>
           </div>
         </header>
 
         <div className="space-y-4">
           {subject.chapters.map((chapter) => (
-            <Link key={chapter.slug} href={`${base}/chapter-wise/${chapter.slug}`} className="group flex items-center justify-between rounded-sm border border-surfaceBorder bg-surface/40 p-4 backdrop-blur-sm transition-all duration-300 hover:border-emerald-500/50 hover:shadow-lg md:p-6">
+            <Link key={chapter.slug} href={`${base}/paper-1/chapter-wise/${chapter.slug}`} className="group flex items-center justify-between rounded-sm border border-surfaceBorder bg-surface/40 p-4 backdrop-blur-sm transition-all duration-300 hover:border-emerald-500/50 hover:shadow-lg md:p-6">
               <div className="flex min-w-0 items-center gap-4 pr-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-emerald-500/20 bg-emerald-500/10 transition-colors group-hover:bg-emerald-500/20 md:h-12 md:w-12">
                   <BookOpen aria-hidden="true" className="h-5 w-5 text-emerald-600 dark:text-emerald-400 md:h-6 md:w-6" />
@@ -123,7 +126,7 @@ export function SecondProfessionalChapterDirectory({ subject }: { subject: Secon
                   <p className="mt-2 text-sm leading-relaxed text-foreground/70">{chapter.syllabusTopic}</p>
                 </div>
               </div>
-              <span className="shrink-0 rounded-sm border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-sm font-bold text-emerald-800 dark:text-emerald-200">Open test</span>
+              <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300" />
             </Link>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import { RASA_SHASTRA_CHAPTERS } from "@/data/shortNotesChapters";
 import { ExamNotePage } from "@/components/short-notes/ExamNotePage";
 import { NCard, NList } from "@/components/NoteElements";
 
@@ -8,7 +9,7 @@ export default function BhasmaParikshaNotes() {
     <ExamNotePage
       subject="Rasashastra"
       subjectCode="AyUG-RB"
-      title="Bhasma Pariksha"
+      chapter={RASA_SHASTRA_CHAPTERS["bhasma-pariksha"]}
       hindiTitle="भस्म की शास्त्रीय परीक्षाएँ"
       backHref="/short-notes/rasa-shastra"
       sourceUrl={SOURCE}

@@ -1,3 +1,4 @@
+import { RASA_SHASTRA_CHAPTERS } from "@/data/shortNotesChapters";
 import { ExamNotePage } from "@/components/short-notes/ExamNotePage";
 import { NCard, NList, NText } from "@/components/NoteElements";
 
@@ -16,7 +17,7 @@ export default function PanchavidhaKashayaNotes() {
     <ExamNotePage
       subject="Rasashastra"
       subjectCode="AyUG-RB"
-      title="Panchavidha Kashaya Kalpana"
+      chapter={RASA_SHASTRA_CHAPTERS["panchavidha-kashaya-kalpana"]}
       hindiTitle="स्वरस, कल्क, क्वाथ, हिम एवं फाण्ट"
       backHref="/short-notes/rasa-shastra"
       sourceUrl={SOURCE}

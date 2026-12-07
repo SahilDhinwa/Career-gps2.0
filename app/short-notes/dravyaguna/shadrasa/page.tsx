@@ -1,3 +1,4 @@
+import { DRAVYAGUNA_CHAPTERS } from "@/data/shortNotesChapters";
 import { ExamNotePage } from "@/components/short-notes/ExamNotePage";
 import { NCard, NList, NText } from "@/components/NoteElements";
 
@@ -17,7 +18,7 @@ export default function ShadrasaNotes() {
     <ExamNotePage
       subject="Dravyaguna"
       subjectCode="AyUG-DG"
-      title="Shadrasa: Six Tastes"
+      chapter={DRAVYAGUNA_CHAPTERS["shadrasa"]}
       hindiTitle="षड्रस — महाभूत एवं दोष प्रभाव"
       backHref="/short-notes/dravyaguna"
       sourceUrl={SOURCE}

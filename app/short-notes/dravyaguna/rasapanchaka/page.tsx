@@ -1,3 +1,4 @@
+import { DRAVYAGUNA_CHAPTERS } from "@/data/shortNotesChapters";
 import { ExamNotePage } from "@/components/short-notes/ExamNotePage";
 import { NAccent, NCard, NList, NText } from "@/components/NoteElements";
 
@@ -8,7 +9,7 @@ export default function RasapanchakaNotes() {
     <ExamNotePage
       subject="Dravyaguna"
       subjectCode="AyUG-DG"
-      title="Rasapanchaka: Complete Framework"
+      chapter={DRAVYAGUNA_CHAPTERS["rasapanchaka"]}
       hindiTitle="रस, गुण, वीर्य, विपाक एवं प्रभाव"
       backHref="/short-notes/dravyaguna"
       sourceUrl={SOURCE}

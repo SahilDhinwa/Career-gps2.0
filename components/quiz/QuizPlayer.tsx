@@ -1,23 +1,33 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, CheckCircle2, RefreshCcw, XCircle } from "lucide-react";
 import { useLearnerProgress } from "../../lib/progress/client";
 import { trackProductEvent } from "../../lib/analytics/client";
 
-export type QuizQuestion = { questionText: string; options: string[]; correctAnswerIndex: number };
+export type QuizQuestion = {
+  questionText: string;
+  options: string[];
+  correctAnswerIndex: number;
+  explanation?: ReactNode;
+  reference?: string;
+  referenceUrl?: string;
+  ncismRef?: string;
+};
 
 export default function QuizPlayer({
   id,
   title,
   questions,
   backHref = "/mcq-practice",
+  showAnswerDetails = false,
 }: {
   id: string;
   title: string;
   questions: readonly QuizQuestion[];
   backHref?: string;
+  showAnswerDetails?: boolean;
 }) {
   const [current, setCurrent] = useState(0);
   const [score, setScore] = useState(0);
@@ -77,6 +87,27 @@ export default function QuizPlayer({
                 );
               })}
             </div>
+            {showAnswerDetails && selected !== null && (question.explanation || question.reference || question.ncismRef) && (
+              <div role="status" className="mt-6 space-y-3 rounded-lg border border-surfaceBorder bg-background p-4 text-sm leading-relaxed sm:text-base">
+                {question.explanation && (
+                  <div>
+                    <h2 className="font-bold">Answer explanation</h2>
+                    <div className="mt-1">{question.explanation}</div>
+                  </div>
+                )}
+                {question.reference && (
+                  <p>
+                    <strong className="mr-2">Reference</strong>
+                    {question.referenceUrl ? (
+                      <a className="break-words text-primaryText underline underline-offset-4" href={question.referenceUrl} target="_blank" rel="noreferrer">
+                        {question.reference}
+                      </a>
+                    ) : question.reference}
+                  </p>
+                )}
+                {question.ncismRef && <p className="text-foreground/75">{question.ncismRef}</p>}
+              </div>
+            )}
             {selected !== null && (
               <div className="mt-8 flex justify-end">
                 <button type="button" onClick={next} className="rounded-lg bg-primary px-6 py-3 font-bold text-white">

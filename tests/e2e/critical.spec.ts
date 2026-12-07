@@ -95,45 +95,56 @@ test("shared quiz player completes and persists guest result", async ({ page }, 
   expect(stored).toContain("quiz:charaka-test-1");
 });
 
-test("new second-professional subjects expose chapter-wise practice", async ({ page }, testInfo) => {
-  test.skip((testInfo.project.use.viewport?.width ?? 0) !== 1280, "Canonical functional viewport.");
+test("second-professional papers link to chapter quizzes and reveal cited answers", async ({ page }, testInfo) => {
+  test.skip(![375, 1280].includes(testInfo.project.use.viewport?.width ?? 0));
 
   await page.goto("/mcq-practice");
   await page.getByRole("link", { name: /Rasa Shastra & B\.K\./ }).click();
   await expect(page).toHaveURL(/\/mcq-practice\/rasa-shastra$/);
   await expect(page.getByRole("heading", { name: "Rasa Shastra & Bhaishajya Kalpana" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Subject Directory" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Paper 1/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Paper 2/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /University Papers/ }).last()).toHaveAttribute("href", "/bams-hub/papers#papers-2023-rasa-2");
   await page.getByRole("link", { name: /Chapter-wise Practice/ }).click();
-  await expect(page).toHaveURL(/\/mcq-practice\/rasa-shastra\/chapter-wise$/);
-  await expect(page.getByRole("heading", { name: "Chapter-wise Practice" })).toBeVisible();
+  await expect(page).toHaveURL(/\/mcq-practice\/rasa-shastra\/paper-1\/chapter-wise$/);
+  await expect(page.getByRole("heading", { name: "Paper 1 Chapter-wise Practice" })).toBeVisible();
   await page.getByRole("link", { name: /Paribhasha & Bhasma Pariksha/ }).click();
-  await expect(page).toHaveURL(/\/mcq-practice\/rasa-shastra\/chapter-wise\/paribhasha-bhasma-pariksha$/);
+  await expect(page).toHaveURL(/\/mcq-practice\/rasa-shastra\/paper-1\/chapter-wise\/paribhasha-bhasma-pariksha$/);
   await expect(page.getByText("Question 1 / 10")).toBeVisible();
+  await expect(page.getByText("Answer explanation")).toHaveCount(0);
   await page.locator("button").filter({ has: page.locator("span[lang='hi']") }).first().click();
+  await expect(page.getByText("Answer explanation")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Prakriya Paribhasha/ })).toHaveAttribute("href", /ncismindia\.org/);
   await expect(page.getByRole("button", { name: "Next Question" })).toBeVisible();
+  await page.getByRole("button", { name: "Next Question" }).click();
+  await expect(page.getByText("Answer explanation")).toHaveCount(0);
 
   await page.goto("/mcq-practice/roga-nidana");
   await expect(page.getByRole("heading", { name: "Roga Nidana & Vikriti Vigyana" })).toBeVisible();
   await page.getByRole("link", { name: /Chapter-wise Practice/ }).click();
-  await expect(page).toHaveURL(/\/mcq-practice\/roga-nidana\/chapter-wise$/);
+  await expect(page).toHaveURL(/\/mcq-practice\/roga-nidana\/paper-1\/chapter-wise$/);
   await expect(page.getByRole("link", { name: /Nidana Panchaka/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Rogi & Roga Pariksha/ })).toBeVisible();
+
+  await page.goto("/mcq-practice/roga-nidana/chapter-wise/nidana-panchaka");
+  await expect(page).toHaveURL(/\/roga-nidana\/paper-1\/chapter-wise\/nidana-panchaka$/);
+  await expect(page.getByRole("link", { name: "Back to Test Directory" })).toHaveAttribute("href", "/mcq-practice/roga-nidana/paper-1/chapter-wise");
 });
 
 test("new short-note subjects use chapter hubs and open exam-focused notes", async ({ page }, testInfo) => {
-  test.skip((testInfo.project.use.viewport?.width ?? 0) !== 1280, "Canonical functional viewport.");
+  test.skip(![375, 1280].includes(testInfo.project.use.viewport?.width ?? 0));
 
   await page.goto("/short-notes/dravyaguna");
   await expect(page.getByRole("heading", { name: "Dravyaguna Vigyan" })).toBeVisible();
   await page.getByRole("link", { name: /Rasapanchaka: Complete Framework/ }).click();
   await expect(page).toHaveURL(/\/short-notes\/dravyaguna\/rasapanchaka$/);
-  await expect(page.getByRole("heading", { name: "Rasapanchaka: Complete Framework" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Chapter 1 · Rasapanchaka: Complete Framework" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Open the NCISM curriculum" })).toBeVisible();
 
   await page.goto("/short-notes/rasa-shastra");
   await expect(page.getByRole("heading", { name: "Rasashastra & Bhaishajya Kalpana" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Bhasma Pariksha/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Panchavidha Kashaya Kalpana/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Chapter 2 · Bhasma Pariksha/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Chapter 4 · Panchavidha Kashaya Kalpana/ })).toBeVisible();
 });
 
 test("signed-out readers can open and download every restored e-book", async ({ page, request }, testInfo) => {

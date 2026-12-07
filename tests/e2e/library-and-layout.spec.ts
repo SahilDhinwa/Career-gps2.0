@@ -75,7 +75,7 @@ test("a real mobile swipe browses the shelf and turns an original page", async (
     const page = await context.newPage();
     await page.goto("/e-books");
     const input = await context.newCDPSession(page);
-    async function swipe(startX: number, endX: number, y: number, beforeRelease?: () => Promise<void>) {
+    const swipe = async (startX: number, endX: number, y: number, beforeRelease?: () => Promise<void>) => {
       await input.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: startX, y }] });
       for (let step = 1; step <= 5; step++) {
         const x = Math.round(startX + (endX - startX) * step / 5);
@@ -83,7 +83,7 @@ test("a real mobile swipe browses the shelf and turns an original page", async (
       }
       await beforeRelease?.();
       await input.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    }
+    };
 
     const shelf = page.getByTestId("ebook-shelf");
     await expect(shelf.getByRole("button", { name: "The Unspoken Aura", exact: true })).toHaveCSS("height", "310px");

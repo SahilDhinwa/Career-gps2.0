@@ -104,7 +104,7 @@ export default function PreviousPapers() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {PREVIOUS_PAPERS.map((paper) => (
-            <div key={paper.id} className="group bg-surface/80 backdrop-blur-sm border border-surfaceBorder rounded-sm p-6 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-6 hover:border-amber-500/50 hover:shadow-lg transition-all duration-300">
+            <div id={paper.slug} key={paper.id} className="group scroll-mt-24 bg-surface/80 backdrop-blur-sm border border-surfaceBorder rounded-sm p-6 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-6 hover:border-amber-500/50 hover:shadow-lg transition-all duration-300">
               
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 bg-amber-500/10 rounded-sm flex items-center justify-center shrink-0 border border-amber-500/20 group-hover:bg-amber-500/20 transition-colors">

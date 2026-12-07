@@ -2,11 +2,12 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { HandwrittenCanvas, HandwrittenTitle } from "@/components/HandwrittenCanvas";
 import { NAccent, NCard, NList, NText } from "@/components/NoteElements";
+import type { ShortNoteChapter } from "@/data/shortNotesChapters";
 
 type ExamNotePageProps = {
   subject: string;
   subjectCode: string;
-  title: string;
+  chapter: ShortNoteChapter;
   hindiTitle?: string;
   backHref: string;
   sourceUrl: string;
@@ -18,7 +19,7 @@ type ExamNotePageProps = {
 export function ExamNotePage({
   subject,
   subjectCode,
-  title,
+  chapter,
   hindiTitle,
   backHref,
   sourceUrl,
@@ -35,7 +36,7 @@ export function ExamNotePage({
       </nav>
 
       <HandwrittenTitle badge={<>{subjectCode}<br /><NAccent>High Yield</NAccent></>}>
-        {title}
+        Chapter {chapter.number} · {chapter.title}
       </HandwrittenTitle>
       {hindiTitle && <p lang="hi" className="mx-auto -mt-5 mb-10 max-w-3xl text-center text-xl font-bold text-[var(--theme-text)] opacity-75">{hindiTitle}</p>}
 

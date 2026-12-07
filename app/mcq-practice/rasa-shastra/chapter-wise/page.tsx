@@ -1,6 +1,5 @@
-import { SecondProfessionalChapterDirectory } from "../../../../components/quiz/SecondProfessionalPractice";
-import { getSecondProfessionalSubject } from "../../../../data/mcq/secondProfessionalBanks";
+import { permanentRedirect } from "next/navigation";
 
-export default function RasaShastraChapterDirectory() {
-  return <SecondProfessionalChapterDirectory subject={getSecondProfessionalSubject("rasa-shastra")} />;
+export default function LegacyChapterDirectory() {
+  permanentRedirect("/mcq-practice/rasa-shastra/paper-1/chapter-wise");
 }
