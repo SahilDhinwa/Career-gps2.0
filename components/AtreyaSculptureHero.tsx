@@ -722,7 +722,7 @@ export default function AtreyaSculptureHero() {
           2
         )}px), calc(-50% + ${y.toFixed(2)}px), 0) scale(${scale.toFixed(3)})`;
         card.style.opacity = opacity.toFixed(3);
-        card.style.zIndex = compact ? String(30 + Math.round(normalizedDepth * 7)) : depth >= -0.05 ? "30" : "10";
+        card.style.zIndex = depth >= -0.05 ? "30" : "10";
       }
     };
 
@@ -736,8 +736,8 @@ export default function AtreyaSculptureHero() {
       const cardWidth = cardRefs.current[0]?.offsetWidth || 156;
       const maxSafeRadiusX = width / 2 - (cardWidth * 1.05) / 2 - 4;
       radiusX = compact ? Math.max(0, Math.min(maxSafeRadiusX, 155)) : Math.max(56, Math.min(maxSafeRadiusX, 235));
-      radiusY = compact ? 60 : Math.max(24, Math.min(height * 0.115, radiusX * 0.3, 54));
-      orbitCenter = compact ? `${bust.clientHeight + 8}px` : "71%";
+      radiusY = compact ? Math.min(46, bust.clientHeight * 0.16) : Math.max(24, Math.min(height * 0.115, radiusX * 0.3, 54));
+      orbitCenter = compact ? `${bust.clientHeight * 0.73}px` : "71%";
       applyCardPositions(angleRef.current);
     };
 
@@ -852,7 +852,7 @@ export default function AtreyaSculptureHero() {
         </div>
       </div>
 
-      <div className="pointer-events-none relative z-40 mb-4 flex items-center justify-center gap-2 max-lg:motion-safe:mb-0 max-lg:motion-safe:mt-28 lg:absolute lg:inset-x-0 lg:bottom-0 lg:mb-0">
+      <div className="pointer-events-none relative z-40 mb-4 flex items-center justify-center gap-2 max-lg:motion-safe:mb-0 max-lg:motion-safe:mt-12 lg:absolute lg:inset-x-0 lg:bottom-0 lg:mb-0">
         <p className="text-center text-xs font-medium text-foreground/75">Maharishi Punarvasu Atreya</p>
         <button
           type="button"

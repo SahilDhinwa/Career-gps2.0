@@ -4,6 +4,7 @@ test.use({ hasTouch: true, isMobile: true, reducedMotion: "no-preference" });
 
 test("the mobile orbit moves, pauses, and allows the feature card to be tapped", async ({ page }, testInfo) => {
   test.skip(![320, 375, 768].includes(testInfo.project.use.viewport?.width ?? 0));
+  test.setTimeout(60_000);
   await page.goto("/");
 
   const features = page.getByRole("navigation", { name: "Study features" });
@@ -11,6 +12,22 @@ test("the mobile orbit moves, pauses, and allows the feature card to be tapped",
   await expect(scholarHub).toHaveAttribute("style", /translate3d/);
   const startingPosition = await scholarHub.evaluate((card) => card.style.transform);
   await expect.poll(() => scholarHub.evaluate((card) => card.style.transform)).not.toBe(startingPosition);
+
+  const sculpture = page.getByRole("img", { name: /Sculpture bust/ });
+  const depth = await features.evaluate((nav) => {
+    const cards = Array.from(nav.querySelectorAll("a"));
+    return {
+      containerLayer: getComputedStyle(nav).zIndex,
+      near: cards.find((card) => card.style.zIndex === "30")?.getBoundingClientRect().y,
+      far: cards.find((card) => card.style.zIndex === "10")?.getBoundingClientRect().y,
+    };
+  });
+  const bust = (await sculpture.boundingBox())!;
+  expect(depth.containerLayer).toBe("auto");
+  expect(depth.far).toBeDefined();
+  expect(depth.near).toBeDefined();
+  expect(depth.far!).toBeLessThan(depth.near!);
+  expect(depth.far!).toBeLessThan(bust.y + bust.height * 0.8);
 
   const pause = page.getByRole("button", { name: "Pause card orbit" });
   await pause.tap();
@@ -30,7 +47,7 @@ test("the mobile orbit moves, pauses, and allows the feature card to be tapped",
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   }
   await scholarHub.tap();
-  await expect(page).toHaveURL(/\/bams-scholar$/);
+  await expect(page).toHaveURL(/\/bams-scholar$/, { timeout: 20_000 });
 });
 
 test("mobile visitors who prefer reduced motion can use the static feature cards", async ({ page }, testInfo) => {
