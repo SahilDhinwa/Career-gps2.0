@@ -53,7 +53,7 @@ export default function ClinicalResearchLegalPage() {
             Each site must use its approved protocol, participant information and consent or documented ethics-approved waiver. Participation, withdrawal, adverse events, deviations and amendments must follow the ethics approval and applicable rules.
           </Card>
           <Card icon={<ShieldCheck />} title="Patient data and confidentiality">
-            Enter coded references only. Do not enter names, phone numbers, addresses, report images or direct identifiers. Use data only for the stated study, restrict access, maintain audit/security controls, define retention and support applicable data-principal rights and breach response.
+            The doctor&apos;s private name field is held in the open page and clears on refresh or exit. Research records use a coded patient reference. Keep names, contact details, full reports and other direct identifiers out of submitted fields. Use data only for the stated study, restrict access, maintain audit/security controls, define retention and support applicable data-principal rights and breach response.
           </Card>
         </section>
 
