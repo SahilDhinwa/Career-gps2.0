@@ -25,7 +25,7 @@ export default function PillarTopNav({ activeSlug }: { activeSlug: string }) {
           </Link>
           <span className="text-foreground/30">•</span>
           <Link
-            href="/atreya/daily-regimen"
+            href="/dinacharya"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline"
           >
             <Sun className="w-3.5 h-3.5" /> Daily Routine (Dinacharya)

@@ -5,6 +5,7 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      { source: "/dincharya", destination: "/dinacharya", permanent: true },
       {
         source: "/The%20Glass%20World.pdf",
         destination: "/e-books/pdfs/The%20Unspoken%20Aura.pdf",

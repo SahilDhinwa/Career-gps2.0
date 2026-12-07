@@ -223,11 +223,11 @@ export default function AyurvedaGlobalMasterPage() {
             </div>
             <div className="md:col-span-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
               <Link
-                href="/atreya/daily-regimen"
+                href="/dinacharya"
                 className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm px-4 py-3 rounded-lg transition-all inline-flex items-center justify-center gap-2 shadow-sm"
               >
                 <Sun className="w-4 h-4 shrink-0" />
-                <span>Daily Routine Guide</span>
+                <span>Daily Routine Planner</span>
               </Link>
               <Link
                 href="/atreya/ayurveda-basics"
@@ -255,26 +255,23 @@ export default function AyurvedaGlobalMasterPage() {
                 <CalendarClock className="w-3.5 h-3.5" /> Practical Day-to-Day Living • Applied Chronobiology
               </div>
               <h2 className="font-heading text-2xl sm:text-3xl md:text-4xl font-extrabold text-foreground mb-2">
-                Dinacharya: The 24-Hour Daily Lifestyle &amp; Biological Schedule
+                Dinacharya daily routine
               </h2>
               <p className="text-sm sm:text-base text-foreground/80 leading-relaxed">
-                Before prescribing complex herbs, Ayurveda optimizes your daily biological rhythm. Explore our complete global masterclass on <strong>how to structure your day from waking to sleep</strong>—correlating 17 classical morning, sensory, and physical habits with modern circadian biology and toxicology.
+                Use the planner to organize your day from waking to sleep, set reminders, and study classical Ayurveda references alongside your checklist.
               </p>
             </div>
 
             {/* Dedicated High-Contrast Launch Button */}
             <div className="shrink-0 flex flex-col sm:flex-row lg:flex-col gap-3">
               <Link
-                href="/atreya/daily-regimen"
+                href="/dinacharya"
                 className="px-6 py-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm uppercase tracking-wider transition-all inline-flex items-center justify-center gap-2.5 shadow-lg hover:shadow-amber-500/20"
               >
                 <Clock className="w-4 h-4" />
-                <span>Launch Daily Lifestyle Guide</span>
+                <span>Open daily routine planner</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
-              <span className="text-[11px] text-center text-foreground/60 font-medium">
-                Includes Prakriti Exercise Selector &amp; Cosmetic Toxicology
-              </span>
             </div>
           </div>
 

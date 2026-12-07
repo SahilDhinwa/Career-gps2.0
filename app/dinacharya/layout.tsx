@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Dinacharya Learning Guide",
-  description: "An educational daily-routine learning and checklist tool.",
+  title: "Dinacharya Planner",
+  description: "Plan your daily routine, track activities and study the classical Ayurvedic references.",
+  alternates: { canonical: "/dinacharya" },
 };
 
 export default function DinacharyaLayout({ children }: { children: React.ReactNode }) {

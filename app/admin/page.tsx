@@ -22,6 +22,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Compass,
   Crown,
   Database,
   FileText,
@@ -828,6 +829,10 @@ export default function AdminPage() {
           </div>
 
           <div className="flex flex-wrap gap-2">
+            <Link href="/admin/explore" className={buttonClass}>
+              <Compass size={16} aria-hidden="true" />
+              Site explorer
+            </Link>
             <Link href="/admin/clinical-research" className={buttonClass}>
               <ShieldCheck size={16} />
               Clinical research

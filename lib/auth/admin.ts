@@ -30,3 +30,13 @@ export async function requireAdmin(): Promise<VerifiedAdmin> {
     throw error;
   }
 }
+
+export async function canPreviewAsAdmin(): Promise<boolean> {
+  try {
+    await requireAdmin();
+    return true;
+  } catch (error) {
+    if (error instanceof AdminAuthError) return false;
+    throw error;
+  }
+}

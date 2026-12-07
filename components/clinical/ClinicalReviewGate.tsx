@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { AlertTriangle, ArrowLeft } from "lucide-react";
+import { canPreviewAsAdmin } from "../../lib/auth/admin";
 import {
   CLINICAL_REVIEWS,
   isClinicallyApproved,
   type ClinicalModuleId,
 } from "../../lib/clinical/review-status";
 
-export default function ClinicalReviewGate({
+export default async function ClinicalReviewGate({
   moduleId,
   children,
 }: {
@@ -15,6 +16,19 @@ export default function ClinicalReviewGate({
 }) {
   if (isClinicallyApproved(moduleId)) return children;
   const review = CLINICAL_REVIEWS[moduleId];
+  if (await canPreviewAsAdmin()) {
+    return (
+      <>
+        <aside aria-label="Clinical review status" className="border-b border-amber-500/40 bg-amber-500/10 py-3 text-sm">
+          <div className="site-container-wide flex flex-wrap items-center justify-between gap-2">
+            <p><strong>Admin preview.</strong> Pending clinical review. For editorial review only.</p>
+            <Link href="/admin/explore" className="font-bold underline">Back to site explorer</Link>
+          </div>
+        </aside>
+        {children}
+      </>
+    );
+  }
 
   return (
     <div data-page-main="" className="min-h-[70vh] bg-background px-6 py-20 text-foreground">

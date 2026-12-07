@@ -88,7 +88,7 @@ const LEARNING_MODULES = [
     title: "Daily Regimen",
     description:
       "Explore Dinacharya and its classical foundations.",
-    href: "/atreya/daily-regimen",
+    href: "/dinacharya",
     icon: BookOpen,
     tag: "AYURVEDA",
   },

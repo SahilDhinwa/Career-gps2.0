@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { canPreviewAsAdmin } from "../../lib/auth/admin";
 
 export const metadata: Metadata = {
   robots: {
@@ -8,12 +9,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ExperimentalLayout({
+export default async function ExperimentalLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  if (process.env.ENABLE_EXPERIMENTAL_LAB !== "true") {
+  if (process.env.ENABLE_EXPERIMENTAL_LAB !== "true" && !(await canPreviewAsAdmin())) {
     notFound();
   }
 

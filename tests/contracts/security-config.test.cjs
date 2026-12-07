@@ -18,11 +18,10 @@ test("global browser security headers are release-strength", async () => {
   assert.match(headers["permissions-policy"], /geolocation=\(\)/);
 });
 
-test("canonical legacy pages redirect and experimental routes are gated", () => {
+test("canonical legacy pages redirect and experimental routes are gated", async () => {
   const root = join(__dirname, "../..");
   const redirects = new Map([
     ["app/diagnosis-hub-server/page.tsx", "/diagnosis-hub"],
-    ["app/dincharya/page.tsx", "/dinacharya"],
     ["app/about-later/page.tsx", "/about"],
     ["app/interactive-topics/terrarium/page.tsx", "/interactive-topics/sketchfab"],
   ]);
@@ -31,6 +30,11 @@ test("canonical legacy pages redirect and experimental routes are gated", () => 
     const source = readFileSync(join(root, file), "utf8");
     assert.match(source, new RegExp(`redirect\\([\"']${destination.replaceAll("/", "\\/")}[\"']\\)`));
   }
+
+  const siteRedirects = await config.redirects();
+  assert.deepEqual(siteRedirects.find(({ source }) => source === "/dincharya"), {
+    source: "/dincharya", destination: "/dinacharya", permanent: true,
+  });
 
   const experimental = readFileSync(join(root, "app/experimental/layout.tsx"), "utf8");
   assert.match(experimental, /ENABLE_EXPERIMENTAL_LAB/);
