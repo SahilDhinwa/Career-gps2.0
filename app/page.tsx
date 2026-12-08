@@ -25,6 +25,7 @@ import AtreyaSculptureHero from "../components/AtreyaSculptureHero";
 import GlobalSearchBar from "../components/GlobalSearchBar";
 import LandingReels from "../components/LandingReels";
 import { AYURVEDA_BASICS_PATH } from "../lib/analytics/ayurveda-basics";
+import { ASK_ATREYA_PATH } from "../lib/ask-atreya/contract";
 
 const STUDY_TOOLS = [
   { title: "Dinacharya", description: "Interactive daily routine", href: "/dinacharya", icon: Sun },
@@ -135,9 +136,12 @@ export default function LandingPage() {
             <div className="mt-6 max-w-xl md:mt-7">
               <GlobalSearchBar compact />
             </div>
-            <div className="mt-5">
+            <div className="mt-5 flex flex-wrap gap-2.5">
               <Link href={AYURVEDA_BASICS_PATH} className={secondaryAction}>
                 <Globe className="h-4 w-4 shrink-0 text-primaryText" aria-hidden="true" /> New to Ayurveda?
+              </Link>
+              <Link href={ASK_ATREYA_PATH} className={secondaryAction}>
+                <BookOpen className="h-4 w-4 shrink-0 text-primaryText" aria-hidden="true" /> Ask Atreya
               </Link>
             </div>
           </div>

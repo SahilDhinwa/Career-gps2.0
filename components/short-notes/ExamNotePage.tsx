@@ -3,6 +3,8 @@ import Link from "next/link";
 import { HandwrittenCanvas, HandwrittenTitle } from "@/components/HandwrittenCanvas";
 import { NAccent, NCard, NList, NText } from "@/components/NoteElements";
 import type { ShortNoteChapter } from "@/data/shortNotesChapters";
+import { ASK_ATREYA_PATH } from "@/lib/ask-atreya/contract";
+import { getStudyTopicForPath } from "@/lib/ask-atreya/guide";
 
 type ExamNotePageProps = {
   subject: string;
@@ -29,10 +31,16 @@ export function ExamNotePage({
 }: ExamNotePageProps) {
   return (
     <HandwrittenCanvas>
-      <nav aria-label="Breadcrumb" className="mb-8 pt-2">
+      <nav aria-label="Chapter navigation" className="mb-8 flex flex-wrap gap-2 pt-2">
         <Link href={backHref} className="inline-flex rounded-lg border border-[var(--theme-border)]/50 bg-[var(--theme-accent-bg)]/70 px-4 py-2 font-sans text-base font-bold text-[var(--theme-text)] transition-colors hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)]">
           Back to {subject} chapters
         </Link>
+        {getStudyTopicForPath(chapter.href) && (
+          <Link href={{ pathname: ASK_ATREYA_PATH, query: { chapter: chapter.href } }}
+            className="inline-flex items-center rounded-lg border border-[var(--theme-border)]/50 px-4 py-2 font-sans text-base font-bold text-[var(--theme-text)] transition-colors hover:border-[var(--theme-accent)]">
+            Ask about this chapter
+          </Link>
+        )}
       </nav>
 
       <HandwrittenTitle badge={<>{subjectCode}<br /><NAccent>High Yield</NAccent></>}>

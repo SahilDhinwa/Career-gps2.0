@@ -18,6 +18,7 @@ import {
   Stethoscope,
   LogIn,
   UserPlus,
+  Terminal,
 } from "lucide-react";
 import Logo from "./Logo";
 import CinematicIntro from "./CinematicIntro";
@@ -26,6 +27,7 @@ export default function Navbar() {
   const { session, isLoading } = useSessionSummary();
   const user = session.profile;
   const userData = session.profile;
+  const isAdmin = !isLoading && session.authenticated && session.role === "admin";
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
@@ -210,7 +212,7 @@ export default function Navbar() {
         {/* =========================================================
             RIGHT ACTIONS (Skippable Intro + Mobile Menu + Auth/Theme)
             ========================================================= */}
-        <div className={`z-50 flex shrink-0 items-center gap-3 ${compactLayout ? "min-[1100px]:justify-self-end" : ""}`}>
+        <div className={`z-50 flex shrink-0 items-center ${isAdmin ? "gap-2 sm:gap-3" : "gap-3"} ${compactLayout ? "min-[1100px]:justify-self-end" : ""}`}>
           {mounted && isSwitchingToBatman && (
             <CinematicIntro
               isActive={true}
@@ -275,7 +277,20 @@ export default function Navbar() {
             </div>
           )}
 
-          {/* Mobile Clean Framed Menu Button (Visible < lg) */}
+          {isAdmin && (
+            <Link
+              href="/admin"
+              aria-label="Batcomputer"
+              aria-current={pathname === "/admin" ? "page" : undefined}
+              title="Batcomputer"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-surfaceBorder bg-surface text-primaryText shadow-sm transition-colors hover:border-primaryText focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary min-[420px]:w-auto min-[420px]:gap-2 min-[420px]:px-3 min-[1100px]:hidden"
+            >
+              <Terminal className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span className="hidden text-sm font-bold min-[420px]:inline">Batcomputer</span>
+            </Link>
+          )}
+
+          {/* Mobile menu button */}
           <button
             ref={menuButtonRef}
             className="min-[1100px]:hidden w-11 h-11 rounded-xl bg-surface border border-surfaceBorder flex items-center justify-center text-foreground/80 hover:text-primary hover:border-primary/40 transition-all shadow-sm cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -301,6 +316,16 @@ export default function Navbar() {
         className="min-[1100px]:hidden absolute top-full left-0 w-full max-h-[85vh] bg-surface border-b border-t border-surfaceBorder shadow-2xl overflow-y-auto"
       >
         <div className="flex flex-col px-6 py-6 space-y-2 font-medium text-base">
+          {isAdmin && (
+            <Link
+              href="/admin"
+              aria-current={pathname === "/admin" ? "page" : undefined}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex min-h-11 items-center gap-2.5 rounded-lg bg-background px-3 font-bold text-primaryText hover:underline"
+            >
+              <Terminal className="h-5 w-5" aria-hidden="true" /> Batcomputer
+            </Link>
+          )}
           <Link
             href="/e-books"
             className={`py-3 font-bold ${getLinkStyle("/e-books")}`}
