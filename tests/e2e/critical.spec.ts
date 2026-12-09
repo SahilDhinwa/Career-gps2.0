@@ -8,6 +8,8 @@ const publicJourneys = [
   "/account/login",
   "/account/signup",
   "/atreya/ayurveda-basics",
+  "/blog",
+  "/blog/dinacharya-for-beginners",
   "/bams-scholar",
   "/diagnosis-hub",
   "/mcq-practice/charaka/test-1",
@@ -82,6 +84,53 @@ test("Ayurveda explorers can finish the public lesson and open the correct signu
   await page.getByRole("button", { name: "Continue to signup" }).click();
   await expect(page.getByRole("heading", { name: "Complete your signup" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Full name" })).toBeVisible();
+});
+
+test("tagged lesson records course interest after the quiz and carries attribution into signup", async ({ page }, testInfo) => {
+  test.skip(![375, 1280].includes(testInfo.project.use.viewport?.width ?? 0));
+  const events: { name: string; campaign?: string }[] = [];
+  let firstInterestAttempt = true;
+  await page.route("**/api/events", async (route) => {
+    const event = route.request().postDataJSON();
+    if (event?.contentId === "ayurveda-basics") events.push(event);
+    if (event?.name === "course_interest" && firstInterestAttempt) {
+      firstInterestAttempt = false;
+      await route.fulfill({ status: 503, json: { accepted: false } });
+      return;
+    }
+    await route.fulfill({ status: 202, json: { accepted: true } });
+  });
+
+  await page.goto("/atreya/ayurveda-basics?campaign=dinacharya-intl&unused=not-a-dimension");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/atreya\/ayurveda-basics$/);
+  const interest = page.getByRole("button", { name: "I’m interested in a Dinacharya course" });
+  await expect(interest).toHaveCount(0);
+  await page.getByRole("radio", { name: "Pitta", exact: true }).check();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await interest.click();
+  await expect(page.getByRole("alert").filter({ hasText: "We couldn’t record your interest." })).toBeVisible();
+  await interest.click();
+  await expect(page.getByRole("button", { name: "Interest recorded" })).toBeDisabled();
+  await expect.poll(() => events.map(({ name, campaign }) => [name, campaign])).toEqual([
+    ["content_open", "dinacharya-intl"], ["quiz_complete", "dinacharya-intl"],
+    ["course_interest", "dinacharya-intl"], ["course_interest", "dinacharya-intl"],
+  ]);
+  await page.getByRole("link", { name: "Create an Ayurveda explorer account" }).click();
+  await expect(page).toHaveURL(/\/account\/signup\?/);
+  expect(new URL(page.url()).searchParams.get("campaign")).toBe("dinacharya-intl");
+});
+
+test("Blog is reachable from the desktop and mobile navigation and links to the free lesson", async ({ page }, testInfo) => {
+  const width = testInfo.project.use.viewport?.width ?? 0;
+  test.skip(![375, 1100, 1280].includes(width));
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  if (width < 1100) await nav.getByRole("button", { name: "Open navigation menu" }).click();
+  await nav.getByRole("link", { name: "Blog", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Ayurveda Blog" })).toBeVisible();
+  await page.getByRole("link", { name: "Read the Dinacharya guide" }).click();
+  await expect(page.getByRole("heading", { name: /Dinacharya for Beginners/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Take the free Ayurveda Basics lesson" })).toHaveAttribute("href", "/atreya/ayurveda-basics");
 });
 
 test("shared quiz player completes and persists guest result", async ({ page }, testInfo) => {

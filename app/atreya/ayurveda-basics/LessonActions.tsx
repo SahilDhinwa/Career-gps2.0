@@ -2,24 +2,29 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useSessionSummary } from "../../../context/SessionContext";
-import { trackAyurvedaBasics } from "../../../lib/analytics/client";
-import { AYURVEDA_BASICS_PATH } from "../../../lib/analytics/ayurveda-basics";
+import { ayurvedaBasicsMetricsEnabled, recordDinacharyaInterest, trackAyurvedaBasics } from "../../../lib/analytics/client";
+import { AYURVEDA_BASICS_PATH, LESSON_CAMPAIGN_PARAM, parseLessonCampaign } from "../../../lib/analytics/ayurveda-basics";
 
 const answers = ["Vata", "Pitta", "Kapha"];
 
 export default function LessonActions() {
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState<"correct" | "retry" | null>(null);
+  const [interest, setInterest] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const { session, isLoading } = useSessionSummary();
+  const params = useSearchParams();
+  const campaign = parseLessonCampaign(params.get(LESSON_CAMPAIGN_PARAM));
   const started = useRef(false);
   const completed = useRef(false);
+  const submittingInterest = useRef(false);
 
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    trackAyurvedaBasics("starts");
-  }, []);
+    trackAyurvedaBasics("starts", campaign);
+  }, [campaign]);
 
   function checkAnswer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,8 +34,17 @@ export default function LessonActions() {
     setResult(correct ? "correct" : "retry");
     if (correct) {
       completed.current = true;
-      trackAyurvedaBasics("completions");
+      trackAyurvedaBasics("completions", campaign);
     }
+  }
+
+  async function submitInterest() {
+    if (submittingInterest.current || interest === "saved") return;
+    submittingInterest.current = true;
+    setInterest("saving");
+    const saved = await recordDinacharyaInterest(campaign);
+    submittingInterest.current = false;
+    setInterest(saved ? "saved" : "error");
   }
 
   return (
@@ -66,12 +80,31 @@ export default function LessonActions() {
         </form>
       </section>
 
+      {result === "correct" && ayurvedaBasicsMetricsEnabled && (
+        <section aria-labelledby="course-heading" className="mt-6 rounded-xl border border-primary/30 bg-primary/5 p-5 sm:p-6">
+          <h2 id="course-heading" className="font-heading text-xl font-bold">Interested in a beginner Dinacharya course?</h2>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-foreground/80">
+            We’re exploring a guided course on using the daily routine planner. Your click adds to an anonymous interest count.
+          </p>
+          <button
+            type="button"
+            onClick={submitInterest}
+            disabled={interest === "saving" || interest === "saved"}
+            className="mt-4 min-h-11 rounded-lg bg-surface px-4 py-2 text-sm font-bold text-primaryText ring-1 ring-primary/40 hover:ring-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-70"
+          >
+            {interest === "saving" ? "Recording interest…" : interest === "saved" ? "Interest recorded" : "I’m interested in a Dinacharya course"}
+          </button>
+          {interest === "saved" && <p role="status" className="mt-2 text-sm text-foreground/80">Thanks for helping us plan the course.</p>}
+          {interest === "error" && <p role="alert" className="mt-2 text-sm text-foreground/80">We couldn’t record your interest. You can try again.</p>}
+        </section>
+      )}
+
       <section aria-labelledby="account-heading" className="mt-8 border-t border-surfaceBorder pt-6">
         <h2 id="account-heading" className="font-heading text-xl font-bold">Continue with ATREYA Med</h2>
         {!isLoading && (session.authenticated ? (
           <Link href="/profile" className="mt-3 inline-flex min-h-11 items-center font-semibold text-primaryText underline underline-offset-4">Go to your profile</Link>
         ) : (
-          <Link href={{ pathname: "/account/signup", query: { audience: "explorer", redirect: AYURVEDA_BASICS_PATH } }} className="mt-3 inline-flex min-h-11 items-center font-semibold text-primaryText underline underline-offset-4">
+          <Link href={{ pathname: "/account/signup", query: { audience: "explorer", redirect: AYURVEDA_BASICS_PATH, ...(campaign && { [LESSON_CAMPAIGN_PARAM]: campaign }) } }} className="mt-3 inline-flex min-h-11 items-center font-semibold text-primaryText underline underline-offset-4">
             Create an Ayurveda explorer account
           </Link>
         ))}

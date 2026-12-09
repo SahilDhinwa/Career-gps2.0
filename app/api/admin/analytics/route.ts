@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 
 import {
-  FieldPath,
   Timestamp,
 } from "firebase-admin/firestore";
 
@@ -68,7 +67,7 @@ export async function GET() {
         getAnalyticsSummaryRef().get(),
         database
           .collection(ANALYTICS_COLLECTIONS.daily)
-          .orderBy(FieldPath.documentId(), "desc")
+          .orderBy("date", "desc")
           .limit(DAILY_HISTORY_LIMIT)
           .get(),
         database

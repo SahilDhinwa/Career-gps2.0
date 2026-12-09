@@ -63,7 +63,7 @@ import {
 
 import CinematicIntro from "../../../components/CinematicIntro";
 import { trackAyurvedaBasics, trackProductEvent } from "../../../lib/analytics/client";
-import { AYURVEDA_BASICS_PATH } from "../../../lib/analytics/ayurveda-basics";
+import { AYURVEDA_BASICS_PATH, LESSON_CAMPAIGN_PARAM, parseLessonCampaign } from "../../../lib/analytics/ayurveda-basics";
 import {
   ACCOUNT_AUDIENCES,
   isAccountAudience,
@@ -126,6 +126,7 @@ function SignupForm() {
   const redirectUrl = getSafeRedirect(
     params.get("redirect")
   );
+  const lessonCampaign = parseLessonCampaign(params.get(LESSON_CAMPAIGN_PARAM));
 
   const isBatmanMode =
     params.get("mode") === "batman";
@@ -230,7 +231,7 @@ function SignupForm() {
           getCredential()
         );
         if (isNewAccount && audience === "explorer" && redirectUrl === AYURVEDA_BASICS_PATH) {
-          trackAyurvedaBasics("signups");
+          trackAyurvedaBasics("signups", lessonCampaign);
         }
       } catch (profileError) {
         console.warn(
@@ -260,6 +261,7 @@ function SignupForm() {
     [
       isBatmanMode,
       redirectUrl,
+      lessonCampaign,
       setTheme,
       finishAuthentication,
       audience,

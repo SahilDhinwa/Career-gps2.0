@@ -3,7 +3,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { FieldValue } from "firebase-admin/firestore";
 import { getAdminDb } from "../firebase-admin";
-import { AYURVEDA_BASICS_EVENTS, AYURVEDA_BASICS_ID } from "./ayurveda-basics";
+import { AYURVEDA_BASICS_EVENTS, AYURVEDA_BASICS_ID, DINACHARYA_CAMPAIGN_DIMENSION, type AyurvedaBasicsFunnel, type AyurvedaBasicsMetric } from "./ayurveda-basics";
 import type { ProductEventName } from "./events";
 
 export const ANALYTICS_COLLECTIONS = {
@@ -62,17 +62,22 @@ export function getProductEventDailyRef(date: string, name: ProductEventName, di
   return getAnalyticsDb().collection("product_event_daily").doc(`${date}:${name}:${key}`);
 }
 
-export async function getAyurvedaBasicsFunnel(days: number) {
-  const metrics = Object.entries(AYURVEDA_BASICS_EVENTS) as [keyof typeof AYURVEDA_BASICS_EVENTS, ProductEventName][];
+export async function getAyurvedaBasicsFunnel(days: number): Promise<AyurvedaBasicsFunnel> {
+  const metrics = Object.entries(AYURVEDA_BASICS_EVENTS) as [AyurvedaBasicsMetric, ProductEventName][];
   const today = Date.now();
   const requests = Array.from({ length: days }, (_, index) => {
     const date = new Date(today - index * 86_400_000).toISOString().slice(0, 10);
-    return metrics.map(([metric, event]) => ({ metric, ref: getProductEventDailyRef(date, event, AYURVEDA_BASICS_ID) }));
+    return metrics.flatMap(([metric, event]) => [
+      { metric, tagged: false, ref: getProductEventDailyRef(date, event, AYURVEDA_BASICS_ID) },
+      { metric, tagged: true, ref: getProductEventDailyRef(date, event, DINACHARYA_CAMPAIGN_DIMENSION) },
+    ]);
   }).flat();
   const snapshots = await getAnalyticsDb().getAll(...requests.map(({ ref }) => ref));
-  const totals = { days, starts: 0, completions: 0, signups: 0 };
+  const counts = { starts: 0, completions: 0, signups: 0, interest: 0 };
+  const totals = { days, ...counts, campaign: counts };
   snapshots.forEach((snapshot, index) => {
-    totals[requests[index].metric] += normalizeVisitCount(snapshot.get("count"));
+    const { metric, tagged } = requests[index];
+    (tagged ? totals.campaign : totals)[metric] += normalizeVisitCount(snapshot.get("count"));
   });
   return totals;
 }

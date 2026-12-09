@@ -142,6 +142,9 @@ export default function Navbar() {
           <Link href="/dinacharya" className={compactLayout ? compactLink("/dinacharya") : getLinkStyle("/dinacharya")}>
             {compactLayout ? "Dinacharya" : "Dinacharya Palan"}
           </Link>
+          <Link href="/blog" aria-current={pathname === "/blog" ? "page" : undefined} className={compactLayout ? compactLink("/blog") : getLinkStyle("/blog")}>
+            Blog
+          </Link>
 
           <Link
             href="/atreya"
@@ -353,6 +356,9 @@ export default function Navbar() {
             className={`py-3 font-bold ${getLinkStyle("/dinacharya")}`}
           >
             Dinacharya Palan
+          </Link>
+          <Link href="/blog" aria-current={pathname === "/blog" ? "page" : undefined} className={`py-3 font-bold ${getLinkStyle("/blog")}`}>
+            Blog
           </Link>
 
           <Link

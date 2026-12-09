@@ -13,6 +13,7 @@ import Link from "next/link";
 import CMSReviewQueue from "@/components/admin/CMSReviewQueue";
 import CMSContentLibrary from "@/components/admin/CMSContentLibrary";
 import AnalyticsMigrationPanel from "@/components/admin/AnalyticsMigrationPanel";
+import { DINACHARYA_CAMPAIGN_PATH, type AyurvedaBasicsFunnel, type AyurvedaBasicsMetric } from "@/lib/analytics/ayurveda-basics";
 
 import {
   Activity,
@@ -83,8 +84,15 @@ type AnalyticsResponse = {
   updatedAt: string | null;
   daily: DailyMetric[];
   recent: Visitor[];
-  ayurvedaBasics?: { days: number; starts: number; completions: number; signups: number } | null;
+  ayurvedaBasics?: AyurvedaBasicsFunnel | null;
 };
+
+const lessonMetrics: readonly [AyurvedaBasicsMetric, string][] = [
+  ["starts", "Lesson starts"],
+  ["completions", "Quiz completions"],
+  ["signups", "Explorer signups from the lesson"],
+  ["interest", "Course interest clicks"],
+];
 
 type CMSKind = "video" | "document";
 
@@ -1177,12 +1185,24 @@ export default function AdminPage() {
                   <h3 id="ayurveda-basics-analytics" className="font-semibold text-zinc-100">Ayurveda Basics</h3>
                   {analytics.ayurvedaBasics ? (
                     <>
-                      <p className="mt-1 text-sm text-zinc-400">Activity over the last {analytics.ayurvedaBasics.days} UTC days</p>
-                      <dl className="mt-3 grid gap-3 sm:grid-cols-3">
-                        <div><dt className="text-sm text-zinc-400">Lesson starts</dt><dd className="font-mono text-xl text-zinc-100">{analytics.ayurvedaBasics.starts}</dd></div>
-                        <div><dt className="text-sm text-zinc-400">Quiz completions</dt><dd className="font-mono text-xl text-zinc-100">{analytics.ayurvedaBasics.completions}</dd></div>
-                        <div><dt className="text-sm text-zinc-400">Explorer signups from the lesson</dt><dd className="font-mono text-xl text-zinc-100">{analytics.ayurvedaBasics.signups}</dd></div>
+                      <p className="mt-1 text-sm text-zinc-400">Event counts over the last {analytics.ayurvedaBasics.days} UTC days</p>
+                      <dl className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                        {lessonMetrics.map(([key, label]) => (
+                          <div key={key}><dt className="text-sm text-zinc-400">{label}</dt><dd className="font-mono text-xl text-zinc-100">{analytics.ayurvedaBasics?.[key]}</dd></div>
+                        ))}
                       </dl>
+                      {analytics.ayurvedaBasics.campaign && (
+                        <section aria-labelledby="dinacharya-campaign-heading" className="mt-5 border-t border-zinc-800 pt-4">
+                          <h4 id="dinacharya-campaign-heading" className="font-semibold text-zinc-100">Dinacharya outreach</h4>
+                          <p className="mt-1 text-sm text-zinc-400">These events came through the tagged link and are also included in the totals above.</p>
+                          <Link href={DINACHARYA_CAMPAIGN_PATH} prefetch={false} className="mt-2 inline-flex min-h-11 items-center text-sm text-emerald-300 underline underline-offset-4">Tagged lesson link</Link>
+                          <dl className="mt-2 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                            {lessonMetrics.map(([key, label]) => (
+                              <div key={key}><dt className="text-sm text-zinc-400">{key === "starts" ? "Tagged-link visits" : label}</dt><dd className="font-mono text-xl text-zinc-100">{analytics.ayurvedaBasics?.campaign[key]}</dd></div>
+                            ))}
+                          </dl>
+                        </section>
+                      )}
                     </>
                   ) : <p className="mt-1 text-sm text-zinc-400">Lesson metrics are temporarily unavailable.</p>}
                 </section>

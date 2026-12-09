@@ -92,7 +92,7 @@ export default function PrivacyPolicyPage() {
                 GPS coordinates are not stored by the application.
               </li>
               <li>
-                <strong>Ayurveda Basics Activity:</strong> We count lesson opens, correct quiz completions, and new Explorer signups from the lesson in daily totals. These totals contain no names, email addresses, or account identifiers.
+                <strong>Ayurveda Basics Activity:</strong> We count lesson opens, correct quiz completions, new Explorer signups from the lesson, and clicks on the Dinacharya course interest button in daily totals. Visits from our tagged lesson link are also counted in a separate set of totals. These totals contain no names, email addresses, or account identifiers.
               </li>
             </ul>
           </section>

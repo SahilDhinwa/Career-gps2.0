@@ -1,3 +1,5 @@
+import { BLOG_DESCRIPTION, BLOG_PATH, DINACHARYA_GUIDE } from "./blog";
+
 export type RouteStatus = "public" | "authenticated" | "paid" | "suspended" | "legacy";
 export type RouteCategory = "core" | "study" | "quiz" | "legal" | "account";
 
@@ -33,6 +35,8 @@ export const CONTENT_ROUTES = [
   { path: "/interactive-topics", title: "Interactive Learning Topics", description: "Explore available interactive educational modules.", category: "study", status: "public", keywords: ["interactive learning"], sitemap: { priority: .75, changeFrequency: "monthly" } },
   { path: "/interactive-topics/obesity", title: "Obesity Learning Module", description: "An educational overview of obesity mechanisms.", category: "study", status: "public", keywords: ["obesity", "metabolism"], sitemap: { priority: .7, changeFrequency: "monthly" } },
   { path: "/dinacharya", title: "Dinacharya Planner", description: "Build a daily plan, set reminders, and study morning and evening Ayurvedic routines.", category: "study", status: "public", keywords: ["Dinacharya", "daily routine", "checklist", "planner"], sitemap: { priority: .75, changeFrequency: "monthly" } },
+  { path: BLOG_PATH, title: "Ayurveda Blog", description: BLOG_DESCRIPTION, category: "study", status: "public", language: "en", keywords: ["Ayurveda blog", "beginner guides"], sitemap: { priority: .7, changeFrequency: "monthly" } },
+  { path: DINACHARYA_GUIDE.path, title: DINACHARYA_GUIDE.title, description: DINACHARYA_GUIDE.description, category: "study", status: "public", language: "en", keywords: ["Dinacharya for beginners", "daily routine", "Ayurveda"], sitemap: { priority: .7, changeFrequency: "monthly" } },
   { path: "/atreya/ayurveda-basics", title: "Ayurveda Basics: The Three Doshas", description: "A free English lesson on Vata, Pitta and Kapha and how to read traditional Ayurveda terminology.", category: "study", status: "public", language: "en", keywords: ["Ayurveda basics", "dosha", "tridosha", "Vata", "Pitta", "Kapha"], sitemap: { priority: .7, changeFrequency: "monthly" } },
   { path: "/ask-atreya", title: "Ask Atreya", description: "An Ayurveda and BAMS study guide with cited answers.", category: "study", status: "public", language: "mixed", keywords: ["ayurveda questions", "study guide", "Punarvasu Atreya"], sitemap: { priority: .7, changeFrequency: "monthly" } },
   { path: "/pricing", title: "ATREYA Med Pro Passes", description: "Compare duration-based Pro access passes and included features.", category: "core", status: "public", keywords: ["pricing", "Pro pass"], sitemap: { priority: .8, changeFrequency: "monthly" } },

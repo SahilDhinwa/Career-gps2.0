@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { isProductEvent } from "../../../lib/analytics/events";
-import { getProductEventDailyRef } from "../../../lib/analytics/server";
+import { DINACHARYA_CAMPAIGN_DIMENSION } from "../../../lib/analytics/ayurveda-basics";
+import { getAnalyticsDb, getProductEventDailyRef } from "../../../lib/analytics/server";
 import { BodyLimitError, readBoundedJson } from "../../../lib/http/bounded-body";
 import { consumeRateLimit, trustedClientSignal } from "../../../lib/http/rate-limit";
 
@@ -42,7 +43,7 @@ export async function POST(request: NextRequest) {
   const date = new Date().toISOString().slice(0, 10);
   const dimension = body.planId || body.contentId || body.route || "all";
   const aggregate = getProductEventDailyRef(date, body.name, dimension);
-  await aggregate.set({
+  const increment = {
     date,
     event: body.name,
     route: body.route ?? null,
@@ -52,7 +53,16 @@ export async function POST(request: NextRequest) {
     value: FieldValue.increment(body.value ?? 0),
     updatedAt: FieldValue.serverTimestamp(),
     expiresAt: Timestamp.fromMillis(Date.now() + 400 * 24 * 60 * 60 * 1000),
-  }, { merge: true });
+  };
+  if (body.campaign) {
+    const tagged = getProductEventDailyRef(date, body.name, DINACHARYA_CAMPAIGN_DIMENSION);
+    await getAnalyticsDb().batch()
+      .set(aggregate, increment, { merge: true })
+      .set(tagged, { ...increment, campaign: body.campaign }, { merge: true })
+      .commit();
+  } else {
+    await aggregate.set(increment, { merge: true });
+  }
 
   return NextResponse.json({ accepted: true }, { status: 202, headers: HEADERS });
 }

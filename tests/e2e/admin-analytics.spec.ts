@@ -26,7 +26,7 @@ test("Batcomputer displays analytics with retired IP metrics and pending totals"
       updatedAt: null,
       daily: [{ date: "2026-12-05", totalVisits: 6, uniqueVisitors: 2 }],
       recent: [{ id: "visitor-1", name: "Example visitor", ip: "Not retained", visits: 3, time: null }],
-      ayurvedaBasics: { days: 14, starts: 19, completions: 12, signups: 4 },
+      ayurvedaBasics: { days: 14, starts: 19, completions: 12, signups: 4, interest: 9, campaign: { starts: 11, completions: 8, signups: 3, interest: 6 } },
     },
   }));
 
@@ -38,12 +38,19 @@ test("Batcomputer displays analytics with retired IP metrics and pending totals"
   await expect(page.getByRole("columnheader", { name: "IP Address" })).toHaveCount(0);
   await expect(page.getByText(/Daily Activity/)).toHaveCount(0);
   const lessonAnalytics = page.getByRole("region", { name: "Ayurveda Basics" });
-  await expect(lessonAnalytics.getByText("Lesson starts")).toBeVisible();
-  await expect(lessonAnalytics.getByText("19", { exact: true })).toBeVisible();
-  await expect(lessonAnalytics.getByText("Quiz completions")).toBeVisible();
-  await expect(lessonAnalytics.getByText("12", { exact: true })).toBeVisible();
-  await expect(lessonAnalytics.getByText("Explorer signups from the lesson")).toBeVisible();
-  await expect(lessonAnalytics.getByText("4", { exact: true })).toBeVisible();
+  const overallCounts = lessonAnalytics.locator(":scope > dl");
+  await expect(overallCounts.getByText("Lesson starts")).toBeVisible();
+  await expect(overallCounts.getByText("19", { exact: true })).toBeVisible();
+  await expect(overallCounts.getByText("Quiz completions")).toBeVisible();
+  await expect(overallCounts.getByText("12", { exact: true })).toBeVisible();
+  await expect(overallCounts.getByText("Explorer signups from the lesson")).toBeVisible();
+  await expect(overallCounts.getByText("4", { exact: true })).toBeVisible();
+  const campaign = lessonAnalytics.getByRole("region", { name: "Dinacharya outreach" });
+  await expect(campaign.getByText("Tagged-link visits")).toBeVisible();
+  await expect(campaign.getByText("11", { exact: true })).toBeVisible();
+  await expect(campaign.getByText("Course interest clicks")).toBeVisible();
+  await expect(campaign.getByText("6", { exact: true })).toBeVisible();
+  await expect(campaign.getByRole("link", { name: "Tagged lesson link" })).toHaveAttribute("href", "/atreya/ayurveda-basics?campaign=dinacharya-intl");
 
   aggregated = true;
   await page.getByRole("button", { name: "Refresh Analytics" }).click();

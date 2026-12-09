@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import LessonActions from "./LessonActions";
@@ -60,7 +61,9 @@ export default function AyurvedaBasicsPage() {
         </ul>
       </section>
 
-      <LessonActions />
+      <Suspense>
+        <LessonActions />
+      </Suspense>
     </article>
   );
 }
