@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ClinicalAccessError, getClinicalAccess } from "../../../../lib/clinical/access";
+import { getClinicalResearchCatalog } from "../../../../data/diagnosis/researchCatalog";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,6 +19,7 @@ export async function GET(request: NextRequest) {
       accessMode: access.accessMode,
       isAdmin: access.user.isAdmin,
       displayName: access.user.name,
+      ...(access.status === "verified" && access.applicantType && { catalog: getClinicalResearchCatalog() }),
     }, { headers });
   } catch (error) {
     if (error instanceof ClinicalAccessError) {

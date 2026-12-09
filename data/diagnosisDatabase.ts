@@ -1,4 +1,4 @@
-
+import { ADDITIONAL_RESEARCH_FILTERS } from "./diagnosis/additionalResearchPatterns";
 export type SystemClusterId =
   | "all"
   | "joints"
@@ -94,6 +94,7 @@ export const SYSTEM_CLUSTERS = [
 // CLINICAL FILTERS (Symptoms, Upashaya-Anupashaya Triggers & Bedside Pariksha)
 // ============================================================================
 export const SYMPTOM_FILTERS: SymptomFilter[] = [
+  ...ADDITIONAL_RESEARCH_FILTERS,
   { id: "sym-medial-plantar-heel-pain", label: "Pain under the inner heel", hindi: "एड़ी के अंदरूनी तल में दर्द", category: "symptom", cluster: "joints" },
   { id: "upa-heel-pain-first-steps", label: "Heel pain worse on the first steps after rest", hindi: "आराम के बाद शुरुआती कदमों में एड़ी का दर्द बढ़ना", category: "upashaya", cluster: "joints" },
   { id: "par-medial-calcaneal-tenderness", label: "Focal tenderness at the inner heel on examination", hindi: "जाँच में एड़ी के अंदरूनी भाग को दबाने पर दर्द", category: "pariksha", cluster: "joints" },
@@ -448,8 +449,8 @@ export const SYMPTOM_FILTERS: SymptomFilter[] = [
   },
   {
     id: "par-repeated-high-blood-pressure",
-    label: "Repeated raised blood-pressure readings",
-    hindi: "बार-बार बढ़ी हुई रक्तचाप रीडिंग",
+    label: "Repeated raised clinic blood-pressure readings",
+    hindi: "क्लिनिक में बार-बार बढ़ी हुई रक्तचाप रीडिंग",
     category: "pariksha",
     cluster: "cardiometabolic",
   },

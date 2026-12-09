@@ -2,6 +2,7 @@ import type {
   SymptomFilter,
   SystemClusterId,
 } from "../diagnosisDatabase";
+import { ADDITIONAL_RESEARCH_PATTERNS } from "./additionalResearchPatterns";
 
 export interface ConditionReference {
   id: string;
@@ -24,6 +25,9 @@ export interface EvidenceBackedCondition {
   redFlags: string[];
   keywords: string[];
   matchingFilterIds: string[];
+  requiredFilterIds?: string[];
+  excludedFilterIds?: string[];
+  requiresSymptom?: false;
   references: ConditionReference[];
 }
 
@@ -541,8 +545,9 @@ export const EVIDENCE_BACKED_CONDITIONS: EvidenceBackedCondition[] = [
     matchingFilterIds: [
       "sym-dysuria-frequency",
       "sym-lower-abdominal-urinary-pain",
-      "sym-flank-pain-fever",
     ],
+    requiredFilterIds: ["sym-dysuria-frequency"],
+    excludedFilterIds: ["sym-flank-pain-fever", "par-cva-tenderness"],
     references: [
       {
         id: "nice-ng109-uti",
@@ -573,7 +578,9 @@ export const EVIDENCE_BACKED_CONDITIONS: EvidenceBackedCondition[] = [
       "Blood pressure at or above 180/120 mmHg with chest pain, confusion, heart-failure signs, acute kidney injury or retinal changes needs same-day specialist assessment.",
     ],
     keywords: ["hypertension", "high BP", "blood pressure", "ABPM", "HBPM"],
-    matchingFilterIds: ["par-repeated-high-blood-pressure"],
+    matchingFilterIds: ["par-repeated-high-blood-pressure", "par-raised-abpm-or-hbpm"],
+    requiredFilterIds: ["par-repeated-high-blood-pressure", "par-raised-abpm-or-hbpm"],
+    requiresSymptom: false,
     references: [
       {
         id: "nice-ng136-hypertension",
@@ -1045,6 +1052,7 @@ export const EVIDENCE_BACKED_CONDITIONS: EvidenceBackedCondition[] = [
       },
     ],
   },
+  ...ADDITIONAL_RESEARCH_PATTERNS,
 ];
 
 export function validateEvidenceBackedConditions(
@@ -1052,7 +1060,7 @@ export function validateEvidenceBackedConditions(
 ): string[] {
   const errors: string[] = [];
   const ids = new Set<string>();
-  const filterIds = new Set(filters.map((filter) => filter.id));
+  const filterById = new Map(filters.map((filter) => [filter.id, filter]));
 
   for (const condition of EVIDENCE_BACKED_CONDITIONS) {
     if (ids.has(condition.id)) {
@@ -1070,10 +1078,22 @@ export function validateEvidenceBackedConditions(
       errors.push(`${condition.id}: missing evidence source`);
     }
 
-    for (const filterId of condition.matchingFilterIds) {
-      if (!filterIds.has(filterId)) {
-        errors.push(`${condition.id}: unknown filter ${filterId}`);
+    const { matchingFilterIds, requiredFilterIds = [], excludedFilterIds = [] } = condition;
+    const validMatchBasis = condition.requiresSymptom === false
+      ? new Set(requiredFilterIds).size >= 2 && requiredFilterIds.every((id) => filterById.get(id)?.category === "pariksha")
+      : matchingFilterIds.some((id) => filterById.get(id)?.category === "symptom");
+    if (matchingFilterIds.length < 2 || new Set(matchingFilterIds).size !== matchingFilterIds.length || !validMatchBasis) {
+      errors.push(`${condition.id}: matching requires distinct findings with a symptom or documented measurement criteria`);
+    }
+    for (const filterId of [...matchingFilterIds, ...excludedFilterIds]) {
+      const filter = filterById.get(filterId);
+      if (!filter || (filter.cluster !== condition.cluster && filter.cluster !== "all")) {
+        errors.push(`${condition.id}: unknown or incompatible filter ${filterId}`);
       }
+    }
+    if (requiredFilterIds.some((id) => !matchingFilterIds.includes(id)) ||
+      excludedFilterIds.some((id) => matchingFilterIds.includes(id))) {
+      errors.push(`${condition.id}: required findings must be matched and exclusions must be separate`);
     }
 
     for (const reference of condition.references) {

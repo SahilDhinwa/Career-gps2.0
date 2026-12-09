@@ -107,3 +107,40 @@ test("current written references accept study codes and initials and reject plai
   for (const reference of ["OPD-2026-014", "  QA07 ", "AB"]) assert.equal(isCodedPatientReference(reference), true);
   for (const reference of ["", "Full Patient Name", "9990000123", "name@example.test"]) assert.equal(isCodedPatientReference(reference), false);
 });
+
+test("each research record can be reached with its documented findings", async () => {
+  const { EVIDENCE_BACKED_CONDITIONS } = await import("../../data/diagnosis/evidenceBackedConditions.ts");
+  const { ADDITIONAL_RESEARCH_PATTERNS } = await import("../../data/diagnosis/additionalResearchPatterns.ts");
+  const { runDiagnosisEngine } = await import("../../lib/clinical/diagnosis-engine.ts");
+  for (const condition of EVIDENCE_BACKED_CONDITIONS) {
+    const result = runDiagnosisEngine({ cluster: condition.cluster, selectedFilterIds: condition.matchingFilterIds });
+    assert.equal(result.candidate?.id, condition.id, condition.id);
+  }
+  for (const condition of ADDITIONAL_RESEARCH_PATTERNS) {
+    for (const required of condition.requiredFilterIds) {
+      const incomplete = condition.matchingFilterIds.filter(id => id !== required);
+      assert.equal(runDiagnosisEngine({ cluster: condition.cluster, selectedFilterIds: incomplete }).candidate, null, required);
+    }
+  }
+});
+
+test("clinical matching abstains for urgent findings and comparable competing patterns", async () => {
+  const { runDiagnosisEngine } = await import("../../lib/clinical/diagnosis-engine.ts");
+  const urinary = ["sym-dysuria-frequency", "sym-lower-abdominal-urinary-pain"];
+  assert.equal(runDiagnosisEngine({ cluster: "urinary", selectedFilterIds: urinary }).candidate?.id, "evidence-lower-uti");
+  assert.equal(runDiagnosisEngine({ cluster: "urinary", selectedFilterIds: [...urinary, "sym-flank-pain-fever"] }).candidate?.id, "evidence-acute-pyelonephritis");
+  const stop = runDiagnosisEngine({ cluster: "urinary", selectedFilterIds: urinary, safetyAlertIds: ["sepsis"] });
+  assert.equal(stop.candidate, null);
+  assert.match(stop.insufficientReason, /urgent finding/i);
+
+  const ambiguous = runDiagnosisEngine({ cluster: "skin", selectedFilterIds: [
+    "sym-recurrent-itchy-eczematous-rash", "par-flexural-eczema-distribution",
+    "sym-enlarging-ring-shaped-rash", "par-raised-scaly-edge-central-clearing",
+  ] });
+  assert.equal(ambiguous.candidate, null);
+  assert.match(ambiguous.insufficientReason, /fit these findings similarly/);
+
+  const measured = ["par-repeated-high-blood-pressure", "par-raised-abpm-or-hbpm"];
+  assert.equal(runDiagnosisEngine({ cluster: "cardiometabolic", selectedFilterIds: measured }).candidate?.id, "evidence-hypertension");
+  assert.equal(runDiagnosisEngine({ cluster: "cardiometabolic", selectedFilterIds: [measured[0], "par-anaemia-with-low-ferritin"] }).candidate, null);
+});

@@ -1,10 +1,13 @@
 import { expect, test } from "@playwright/test";
+import { DISEASE_DATABASE, SYSTEM_CLUSTERS } from "../../data/diagnosisDatabase";
+import { EVIDENCE_BACKED_CONDITIONS } from "../../data/diagnosis/evidenceBackedConditions";
+import { getClinicalResearchCatalog } from "../../data/diagnosis/researchCatalog";
 import { runDiagnosisEngine } from "../../lib/clinical/diagnosis-engine";
 
 test("a verified admin can start a coded case and see an automatic match even when the case queue fails", async ({ page }, testInfo) => {
   test.skip(![375, 1280].includes(testInfo.project.use.viewport?.width ?? 0));
   let matchRequests = 0;
-  await page.route("**/api/clinical/access", (route) => route.fulfill({ json: { authenticated: true, status: "verified", applicantType: "doctor", isAdmin: true } }));
+  await page.route("**/api/clinical/access", (route) => route.fulfill({ json: { authenticated: true, status: "verified", applicantType: "doctor", isAdmin: true, catalog: getClinicalResearchCatalog() } }));
   await page.route("**/api/clinical/cases", (route) => route.fulfill({ status: 503, json: { error: "Research queue temporarily unavailable." } }));
   await page.route("**/api/clinical/diagnose", (route) => {
     matchRequests++;
@@ -40,6 +43,15 @@ test("a verified admin can start a coded case and see an automatic match even wh
   expect(matchRequests).toBe(1);
   await expect(page.getByRole("heading", { name: "Allergic rhinitis" })).toBeVisible();
 
+  await page.getByText("Check urgent findings", { exact: true }).click();
+  const urgent = page.getByRole("checkbox", { name: /Possible cardiac emergency/ });
+  await urgent.check();
+  await expect(page.getByRole("alert").filter({ hasText: /Research matching and saving are paused/ })).toBeVisible();
+  await expect(result).toHaveCount(0);
+  expect(matchRequests).toBe(1);
+  await urgent.uncheck();
+  await expect(result).toBeVisible();
+
   await page.getByRole("button", { name: "Nose, breathing & chest", exact: true }).click();
   await expect(result).toBeVisible();
   await page.getByRole("button", { name: /Remove Itchy nose/ }).click();
@@ -59,7 +71,7 @@ test("a doctor's patient card shows the name locally and falls back to the code 
     suggestedConditionName: "Allergic rhinitis", fitScore: 85, outcome: "pending",
   };
   let saved = false;
-  await page.route("**/api/clinical/access", (route) => route.fulfill({ json: { authenticated: true, status: "verified", applicantType: "doctor" } }));
+  await page.route("**/api/clinical/access", (route) => route.fulfill({ json: { authenticated: true, status: "verified", applicantType: "doctor", catalog: getClinicalResearchCatalog() } }));
   await page.route("**/api/clinical/diagnose", (route) => {
     expect(route.request().postData()).not.toContain(patientName);
     return route.fulfill({ json: runDiagnosisEngine(route.request().postDataJSON()) });
@@ -83,15 +95,17 @@ test("a doctor's patient card shows the name locally and falls back to the code 
   await name.fill(patientName);
   await start.click();
   await page.getByRole("button", { name: "Nose, breathing & chest", exact: true }).click();
-  await page.getByText("Browse or search findings").click();
+  await page.getByText("Browse findings").click();
   const search = page.getByRole("searchbox", { name: "Find a symptom or sign" });
   await search.fill("itchy nose");
   await page.getByRole("button", { name: /Itchy nose/ }).click();
+  await page.getByRole("button", { name: "Clear finding search" }).click();
   await page.getByRole("combobox", { name: "Relief, trigger or observed sign", exact: true }).selectOption("upa-nasal-symptoms-allergen-exposure");
   await expect(page.getByText(patientName, { exact: true })).toHaveCount(2);
   await page.getByText("I recorded the approved research consent", { exact: false }).click();
   await page.getByRole("button", { name: "Add to pending confirmation queue" }).click();
   await expect(page.getByRole("heading", { name: patientName })).toBeVisible();
+  await expect(page.getByRole("button", { name: "All conditions" })).toHaveCount(0);
   const browserStorage = await page.evaluate(() => JSON.stringify([window.localStorage, window.sessionStorage]));
   expect(browserStorage).not.toContain(patientName);
 
@@ -99,4 +113,56 @@ test("a doctor's patient card shows the name locally and falls back to the code 
   await expect(page.getByRole("heading", { name: savedCase.patientReference })).toBeVisible();
   await expect(page.getByText(patientName, { exact: true })).toHaveCount(0);
   await expect(name).toHaveValue("");
+});
+
+test("an admin can browse every condition outside the case workflow", async ({ page, request }, testInfo) => {
+  test.skip(![320, 1280].includes(testInfo.project.use.viewport?.width ?? 0));
+  const path = "/api/clinical/condition-directory";
+  const signedOut = await request.get(path);
+  expect(signedOut.status()).toBe(401);
+  expect(signedOut.headers()["cache-control"]).toBe("private, no-store");
+  expect(await signedOut.json()).not.toHaveProperty("conditions");
+
+  const directory = {
+    conditions: [
+      ...EVIDENCE_BACKED_CONDITIONS.map(({ id, name, hindiName, cluster }) => ({ id, name, hindiName, cluster, status: "research" })),
+      ...DISEASE_DATABASE.map(({ id, sanskritName, hindiName, cluster }) => ({ id, name: sanskritName, hindiName, cluster, status: "archived" })),
+    ],
+    bodyAreas: SYSTEM_CLUSTERS.filter(({ id }) => id !== "all"),
+  };
+  let canBrowse = true;
+  let directoryRequests = 0;
+  await page.route("**/api/clinical/access", (route) => route.fulfill({ json: {
+    authenticated: true, status: "verified", applicantType: "doctor", isAdmin: canBrowse, catalog: getClinicalResearchCatalog(),
+  } }));
+  await page.route("**/api/clinical/cases", (route) => route.fulfill({ json: { cases: [] } }));
+  await page.route(`**${path}`, (route) => { directoryRequests++; return route.fulfill({ json: directory }); });
+
+  await page.goto("/diagnosis-hub");
+  const toggle = page.getByRole("button", { name: "All conditions" });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  expect(directoryRequests).toBe(0);
+  await toggle.click();
+
+  const panel = page.getByRole("region", { name: "All conditions" });
+  const results = panel.getByRole("listitem");
+  await expect(results).toHaveCount(directory.conditions.length);
+  await expect(panel.getByRole("status")).toHaveText(`${directory.conditions.length} of ${directory.conditions.length} conditions`);
+  const search = panel.getByRole("searchbox", { name: "Search conditions" });
+  await search.fill("एलर्जिक राइनाइटिस");
+  await expect(results).toHaveCount(1);
+  await expect(results.first()).toContainText("Allergic rhinitis");
+  await search.clear();
+  await panel.getByLabel("Record status").selectOption("archived");
+  await expect(results).toHaveCount(DISEASE_DATABASE.length);
+  await panel.getByLabel("Condition body area").selectOption("joints");
+  await expect(results).toHaveCount(DISEASE_DATABASE.filter(({ cluster }) => cluster === "joints").length);
+  await search.fill("not in the catalog");
+  await expect(panel.getByRole("status")).toHaveText("No conditions match these filters.");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width);
+
+  canBrowse = false;
+  await page.evaluate(() => window.dispatchEvent(new Event("atreya:session-changed")));
+  await expect(toggle).toHaveCount(0);
+  await expect(panel).toHaveCount(0);
 });

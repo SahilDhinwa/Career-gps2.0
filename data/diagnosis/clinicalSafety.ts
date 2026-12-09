@@ -60,3 +60,8 @@ export const CLINICAL_SAFETY_ALERTS: ClinicalSafetyAlert[] = [
 
 export const CLINICAL_SAFETY_NOTICE =
   "ATREYA is a clinical reference and differential-diagnosis aid, not a validated diagnostic device. Symptom matches, classical correlations, investigation suggestions, and treatment references must be independently assessed by a qualified clinician. Never delay emergency care or necessary investigations to reduce costs.";
+
+export function isClinicalSafetySelection(value: unknown): value is string[] {
+  return Array.isArray(value) && value.length <= CLINICAL_SAFETY_ALERTS.length &&
+    value.every((id) => CLINICAL_SAFETY_ALERTS.some((alert) => alert.id === id));
+}

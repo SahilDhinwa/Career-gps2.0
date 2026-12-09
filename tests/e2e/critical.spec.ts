@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { getClinicalResearchCatalog } from "../../data/diagnosis/researchCatalog";
 
 const publicJourneys = [
   "/",
@@ -197,7 +198,10 @@ test("diagnosis hub is credential-gated for signed-out visitors", async ({ page 
   await expect(page.getByRole("link", { name: "Apply as doctor" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Apply as intern" })).toBeVisible();
   const access = await page.request.get("/api/clinical/access");
-  expect(await access.json()).toMatchObject({ authenticated: false, status: "not_authenticated", error: "Sign in to access the clinical research workspace." });
+  const accessStatus = await access.json();
+  expect(accessStatus).toMatchObject({ authenticated: false, status: "not_authenticated", error: "Sign in to access the clinical research workspace." });
+  expect(accessStatus).not.toHaveProperty("catalog");
+  expect(await page.content()).not.toContain("evidence-carpal-tunnel");
   const cases = await page.request.get("/api/clinical/cases");
   expect(cases.status()).toBe(401);
 });
@@ -207,7 +211,7 @@ test("verified diagnosis workspace filters findings and renders one candidate", 
   await page.route("**/api/clinical/access", (route) => route.fulfill({
     status: 200,
     contentType: "application/json",
-    body: JSON.stringify({ authenticated: true, status: "verified", applicantType: "doctor", accessMode: "independent_research" }),
+    body: JSON.stringify({ authenticated: true, status: "verified", applicantType: "doctor", accessMode: "independent_research", catalog: getClinicalResearchCatalog() }),
   }));
   const fixture = {
     id: "synthetic-case", caseCode: "TEST-001", patientReference: "TEST-A",
@@ -233,6 +237,7 @@ test("verified diagnosis workspace filters findings and renders one candidate", 
         hindiName: "तनाव-प्रकार का सिरदर्द",
         fitScore: 94,
         matchedFilterIds: ["sym-bilateral-pressing-headache", "upa-not-worse-routine-activity"],
+        unmatchedSelectedFilterIds: [],
         rationale: ["Bilateral pressing or tightening headache", "Not worsened by routine physical activity"],
         redFlags: ["Urgent red flags still require assessment."],
         engineVersion: "research-rules-test",
@@ -243,18 +248,19 @@ test("verified diagnosis workspace filters findings and renders one candidate", 
 
   await page.goto("/diagnosis-hub");
   await expect(page.getByRole("heading", { name: /Diagnostic candidate/ })).toBeVisible();
-  await page.getByRole("button", { name: "Headache & neurology", exact: true }).click();
-  await expect(page.getByLabel("Body area")).toHaveValue("head");
-  await expect(page.getByRole("button", { name: /Bilateral pressing or tightening headache/ })).toBeVisible();
-  await page.getByRole("button", { name: /Bilateral pressing or tightening headache/ }).click();
-  await page.getByRole("button", { name: /Not worsened by routine physical activity/ }).click();
-  await page.getByRole("checkbox", { name: /I understand these restrictions/ }).check();
-  await page.getByRole("button", { name: "Generate diagnostic candidate" }).click();
+  await page.getByLabel("Patient name (private)").fill("Synthetic Example");
+  await page.getByLabel("Coded patient reference").fill("QA101");
+  await page.getByRole("checkbox", { name: /I understand the research restrictions/ }).check();
+  await page.getByRole("button", { name: "Start case" }).click();
+  await page.getByRole("combobox", { name: "Body area", exact: true }).selectOption("head");
+  await page.getByRole("combobox", { name: "Main symptom", exact: true }).selectOption("sym-bilateral-pressing-headache");
+  await page.getByRole("combobox", { name: "Relief, trigger or observed sign", exact: true }).selectOption("upa-not-worse-routine-activity");
   await expect(page.getByRole("heading", { name: "Tension-type headache", level: 2 })).toBeVisible();
-  await expect(page.getByText("pattern fit / 100")).toBeVisible();
+  await expect(page.getByText("rule match / 100")).toBeVisible();
   await expect(page.getByText(/disease topics|diseases available/i)).toHaveCount(0);
   await page.getByRole("button", { name: "Record follow-up outcome" }).click();
   await page.getByPlaceholder("Your independent final diagnosis").fill("Tension-type headache");
+  await page.getByPlaceholder("Tests/findings used for confirmation", { exact: false }).fill("Synthetic follow-up findings");
   await page.getByRole("button", { name: "Tick: agrees" }).click();
   await expect(page.getByText("Clinician-confirmed outcome recorded.")).toBeVisible();
   await expect(page.locator("#case-queue").getByText("Final diagnosis:", { exact: false })).toBeVisible();

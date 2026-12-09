@@ -9,6 +9,7 @@ import { consumeRateLimit } from "../../../../lib/http/rate-limit";
 import type { SystemClusterId } from "../../../../data/diagnosisDatabase";
 import { CLINICAL_LEGAL_NOTICE_VERSION } from "../../../../lib/clinical/legal";
 import { isCodedPatientReference } from "../../../../lib/clinical/patient-reference";
+import { isClinicalSafetySelection } from "../../../../data/diagnosis/clinicalSafety";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -83,12 +84,15 @@ export async function POST(request: NextRequest) {
     if (!body || typeof body !== "object" || Array.isArray(body)) return respond({ error: "Invalid request." }, 400);
     const data = body as Record<string, unknown>;
     const cluster = clean(data.cluster, 40);
-    const selectedFilterIds = Array.isArray(data.selectedFilterIds)
-      ? data.selectedFilterIds.filter((item): item is string => typeof item === "string").slice(0, 30)
-      : [];
+    const selectedFilterIds = data.selectedFilterIds;
+    const safetyAlertIds = data.safetyAlertIds ?? [];
     const patientReference = typeof data.patientReference === "string" ? data.patientReference.trim() : "";
     if (
       !validClusters.has(cluster) ||
+      !Array.isArray(selectedFilterIds) ||
+      selectedFilterIds.length > 30 ||
+      !selectedFilterIds.every((item) => typeof item === "string" && item.length <= 100) ||
+      !isClinicalSafetySelection(safetyAlertIds) ||
       !isCodedPatientReference(patientReference) ||
       data.researchConsent !== true ||
       data.researchAttestation !== true ||
@@ -99,9 +103,10 @@ export async function POST(request: NextRequest) {
     const engine = runDiagnosisEngine({
       cluster: cluster as Exclude<SystemClusterId, "all">,
       selectedFilterIds,
+      safetyAlertIds,
     });
     if (!engine.candidate || engine.candidate.id !== data.candidateId) {
-      return respond({ error: "The candidate changed. Run the engine again before saving." }, 409);
+      return respond({ error: engine.insufficientReason || "The candidate changed. Run the engine again before saving." }, 409);
     }
     const ref = getAdminDb().collection(COLLECTIONS.clinicalCases).doc();
     const caseCode = `AT-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${ref.id.slice(0, 6).toUpperCase()}`;

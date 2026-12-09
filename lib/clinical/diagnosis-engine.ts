@@ -1,7 +1,10 @@
 import { EVIDENCE_BACKED_CONDITIONS } from "../../data/diagnosis/evidenceBackedConditions";
 import { SYMPTOM_FILTERS, type SystemClusterId } from "../../data/diagnosisDatabase";
+import { CLINICAL_SAFETY_ALERTS } from "../../data/diagnosis/clinicalSafety";
 
-export const DIAGNOSIS_ENGINE_VERSION = "research-rules-2026.12.7";
+export const DIAGNOSIS_ENGINE_VERSION = "research-rules-2026.12.8";
+const AMBIGUITY_MARGIN = 8;
+const validFilters = new Map(SYMPTOM_FILTERS.map((filter) => [filter.id, filter]));
 
 const WEIGHTS = {
   symptom: 4,
@@ -12,6 +15,7 @@ const WEIGHTS = {
 export interface DiagnosisEngineInput {
   cluster: Exclude<SystemClusterId, "all">;
   selectedFilterIds: string[];
+  safetyAlertIds?: string[];
 }
 
 export interface DiagnosisCandidate {
@@ -35,36 +39,37 @@ export interface DiagnosisEngineResult {
 export function runDiagnosisEngine(
   input: DiagnosisEngineInput
 ): DiagnosisEngineResult {
-  const validFilters = new Map(SYMPTOM_FILTERS.map((filter) => [filter.id, filter]));
+  if (CLINICAL_SAFETY_ALERTS.some(({ id }) => input.safetyAlertIds?.includes(id))) {
+    return {
+      candidate: null,
+      runnerUpIds: [],
+      insufficientReason: "An urgent finding was recorded. Pause research matching and follow the appropriate clinical escalation pathway.",
+    };
+  }
+
   const selected = Array.from(new Set(input.selectedFilterIds))
     .filter((id) => validFilters.has(id))
     .filter((id) => {
       const filter = validFilters.get(id)!;
       return filter.cluster === input.cluster || filter.cluster === "all";
     });
-  const selectedSymptoms = selected.filter(
-    (id) => validFilters.get(id)?.category === "symptom"
-  );
-
-  if (selectedSymptoms.length < 1 || selected.length < 2) {
+  if (selected.length < 2) {
     return {
       candidate: null,
       runnerUpIds: [],
       insufficientReason:
-        "Select at least one main symptom and one additional symptom, trigger or observed sign.",
+        "Select at least two distinct findings before matching.",
     };
   }
 
+  const selectedWeight = selected.reduce((sum, id) => sum + WEIGHTS[validFilters.get(id)!.category], 0);
   const scored = EVIDENCE_BACKED_CONDITIONS
-    .filter((condition) => condition.cluster === input.cluster)
+    .filter((condition) => condition.cluster === input.cluster &&
+      !condition.excludedFilterIds?.some((id) => selected.includes(id)))
     .map((condition) => {
       const matched = selected.filter((id) => condition.matchingFilterIds.includes(id));
       const unmatched = selected.filter((id) => !condition.matchingFilterIds.includes(id));
       const matchedWeight = matched.reduce(
-        (sum, id) => sum + WEIGHTS[validFilters.get(id)!.category],
-        0
-      );
-      const selectedWeight = selected.reduce(
         (sum, id) => sum + WEIGHTS[validFilters.get(id)!.category],
         0
       );
@@ -74,32 +79,44 @@ export function runDiagnosisEngine(
       );
       const coverage = matchedWeight / Math.max(1, selectedWeight);
       const conditionSpecificity = matchedWeight / Math.max(1, conditionWeight);
-      const symptomMatch = matched.some(
+      const compatibleBasis = condition.requiresSymptom === false || matched.some(
         (id) => validFilters.get(id)?.category === "symptom"
       );
       const synergyBonus = matched.length >= 3 ? 0.12 : matched.length === 2 ? 0.06 : 0;
       const conflictPenalty = unmatched.length * 0.07;
-      const raw = symptomMatch
+      const raw = compatibleBasis
         ? coverage * 0.62 + conditionSpecificity * 0.38 + synergyBonus - conflictPenalty
         : 0;
       return {
         condition,
         matched,
         unmatched,
-        symptomMatch,
+        compatibleBasis,
+        hasRequiredFindings: condition.requiredFilterIds?.every((id) => selected.includes(id)) ?? true,
         fitScore: Math.max(0, Math.min(100, Math.round(raw * 100))),
       };
     })
-    .filter((item) => item.symptomMatch && item.matched.length >= 2 && item.fitScore >= 42)
+    .filter((item) => item.compatibleBasis && item.matched.length >= 2 && item.fitScore >= 42);
+  const eligible = scored
+    .filter((item) => item.hasRequiredFindings)
     .sort((a, b) => b.fitScore - a.fitScore || b.matched.length - a.matched.length);
 
-  const best = scored[0];
+  const [best, second] = eligible;
   if (!best) {
     return {
       candidate: null,
       runnerUpIds: [],
-      insufficientReason:
-        "The selected findings do not reach the research threshold for a candidate. Continue independent clinical assessment.",
+      insufficientReason: scored.length
+        ? "A distinguishing finding is still missing for the closest research pattern. Add only findings already observed or continue the assessment without a candidate."
+        : "The selected findings do not reach the research threshold for a candidate. Continue independent clinical assessment.",
+    };
+  }
+
+  if (second && best.fitScore - second.fitScore <= AMBIGUITY_MARGIN) {
+    return {
+      candidate: null,
+      runnerUpIds: eligible.slice(0, 4).map(({ condition }) => condition.id),
+      insufficientReason: "Several research patterns fit these findings similarly. Add only independently observed findings or continue the assessment without a candidate.",
     };
   }
 
@@ -116,7 +133,7 @@ export function runDiagnosisEngine(
       redFlags: [...best.condition.redFlags],
       engineVersion: DIAGNOSIS_ENGINE_VERSION,
     },
-    runnerUpIds: scored.slice(1, 4).map((item) => item.condition.id),
+    runnerUpIds: eligible.slice(1, 4).map((item) => item.condition.id),
     insufficientReason: null,
   };
 }

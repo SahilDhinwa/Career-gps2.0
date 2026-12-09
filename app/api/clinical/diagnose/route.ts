@@ -5,6 +5,7 @@ import { runDiagnosisEngine } from "../../../../lib/clinical/diagnosis-engine";
 import { consumeRateLimit } from "../../../../lib/http/rate-limit";
 import type { SystemClusterId } from "../../../../data/diagnosisDatabase";
 import { CLINICAL_LEGAL_NOTICE_VERSION } from "../../../../lib/clinical/legal";
+import { isClinicalSafetySelection } from "../../../../data/diagnosis/clinicalSafety";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,12 +44,14 @@ export async function POST(request: NextRequest) {
       return respond({ error: "Invalid request." }, 400);
     }
     const data = body as Record<string, unknown>;
+    const safetyAlertIds = data.safetyAlertIds ?? [];
     if (
       typeof data.cluster !== "string" ||
       !validClusters.has(data.cluster as SystemClusterId) ||
       !Array.isArray(data.selectedFilterIds) ||
       data.selectedFilterIds.length > 30 ||
       !data.selectedFilterIds.every((item) => typeof item === "string" && item.length <= 100) ||
+      !isClinicalSafetySelection(safetyAlertIds) ||
       data.researchAttestation !== true ||
       data.legalNoticeVersion !== CLINICAL_LEGAL_NOTICE_VERSION
     ) {
@@ -57,6 +60,7 @@ export async function POST(request: NextRequest) {
     return respond(runDiagnosisEngine({
       cluster: data.cluster as Exclude<SystemClusterId, "all">,
       selectedFilterIds: data.selectedFilterIds as string[],
+      safetyAlertIds,
     }));
   } catch (error) {
     if (error instanceof BodyLimitError) return respond({ error: "Request too large." }, 413);

@@ -1,21 +1,9 @@
-
 import DiagnosisHubClient from "../../components/diagnosis/DiagnosisHubClient";
 
-import {
-  getPublicDiagnosisData,
-} from "../../data/diagnosis/serverDatabase";
-
 export default function DiagnosisHubPage() {
-  const { evidenceConditions, filters, references } =
-    getPublicDiagnosisData();
-
   return (
     <div className="font-sans">
-      <DiagnosisHubClient
-        evidenceConditions={evidenceConditions}
-        filters={filters}
-        references={references}
-      />
+      <DiagnosisHubClient />
     </div>
   );
 }
