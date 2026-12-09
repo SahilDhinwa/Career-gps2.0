@@ -20,17 +20,23 @@ export default function BlogPage() {
           Plain-English guides to Ayurveda concepts and the tools you can use to study them.
         </p>
       </header>
-      <article className="mt-8 grid overflow-hidden rounded-2xl border border-surfaceBorder bg-surface md:grid-cols-2">
-        <div className="relative min-h-52 sm:min-h-64">
-          <Image src="/atreya-study-hero.webp" alt="" fill loading="eager" sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
-        </div>
-        <div className="flex flex-col items-start justify-center p-6 sm:p-9 lg:p-12">
+      <article className="mt-8 grid items-center gap-5 border-t border-surfaceBorder pt-7 sm:pt-9 md:grid-cols-2 md:gap-10 lg:gap-16">
+        <div className="flex flex-col items-start">
           <h2 className="text-balance font-heading text-2xl font-bold sm:text-3xl">{DINACHARYA_GUIDE.title}</h2>
           <p className="mt-3 max-w-lg leading-relaxed text-foreground/80">{DINACHARYA_GUIDE.description}</p>
           <Link href={DINACHARYA_GUIDE.path} className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-primaryText underline underline-offset-4">
             Read the Dinacharya guide <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
+        <Image
+          src={DINACHARYA_GUIDE.image}
+          alt=""
+          width={1200}
+          height={800}
+          loading="eager"
+          sizes="(min-width: 1280px) 560px, (min-width: 768px) 46vw, 90vw"
+          className="mx-auto h-auto w-full max-w-xl"
+        />
       </article>
     </div>
   );

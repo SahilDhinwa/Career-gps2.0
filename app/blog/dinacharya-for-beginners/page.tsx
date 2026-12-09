@@ -21,9 +21,9 @@ export const metadata: Metadata = {
   alternates: { canonical: guide.path },
   openGraph: {
     type: "article", siteName: "ATREYA Med", url: guide.path, title: guide.title,
-    description: guide.description, publishedTime: guide.published, images: ["/atreya-study-hero.webp"],
+    description: guide.description, publishedTime: guide.published, images: [guide.image],
   },
-  twitter: { card: "summary_large_image", title: guide.title, description: guide.description, images: ["/atreya-study-hero.webp"] },
+  twitter: { card: "summary_large_image", title: guide.title, description: guide.description, images: [guide.image] },
 };
 
 export default function DinacharyaGuidePage() {
