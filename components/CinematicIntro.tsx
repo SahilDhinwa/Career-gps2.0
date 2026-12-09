@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { FastForward } from "lucide-react";
 import AtreyaIcon from "./AtreyaIcon";
 
@@ -8,6 +9,17 @@ interface CinematicIntroProps {
   isActive: boolean;
   mode: "standard" | "batman";
   onComplete?: () => void;
+  playSoundOnStart?: boolean;
+}
+
+export function playBatmanIntroSound() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+
+  const sound = new Audio("/sounds/batman-boom.mp3");
+  sound.volume = 0.7;
+  // The intro still works when the browser blocks playback, such as after an async sign-in.
+  void sound.play().catch(() => {});
+  return sound;
 }
 
 interface Particle {
@@ -26,22 +38,19 @@ export default function CinematicIntro({
   isActive,
   mode,
   onComplete,
+  playSoundOnStart = true,
 }: CinematicIntroProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const skipButtonRef = useRef<HTMLButtonElement>(null);
   const completedRef = useRef(false);
   const [progress, setProgress] = useState(0);
 
   const INTRO_DURATION = mode === "batman" ? 10000 : 4500;
 
-  // Unified handler to stop audio and finish/skip the intro immediately
   const handleFinish = useCallback(() => {
     if (completedRef.current) return;
     completedRef.current = true;
-
-
-    if (onComplete) {
-      onComplete();
-    }
+    onComplete?.();
   }, [onComplete]);
 
   // Reset completion lock when intro activates
@@ -61,6 +70,13 @@ export default function CinematicIntro({
       handleFinish();
     }
   }, [handleFinish, isActive]);
+
+  useEffect(() => {
+    if (!isActive || mode !== "batman") return;
+    skipButtonRef.current?.focus({ preventScroll: true });
+    const audio = playSoundOnStart ? playBatmanIntroSound() : null;
+    return () => audio?.pause();
+  }, [isActive, mode, playSoundOnStart]);
 
   // Allow skipping with the ESC key
   useEffect(() => {
@@ -117,12 +133,10 @@ export default function CinematicIntro({
 
     const resizeCanvas = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
@@ -209,20 +223,29 @@ export default function CinematicIntro({
       "00000000   SYS/READY",
     ];
 
-    return (
-      <div className="fixed inset-0 z-[9999] overflow-hidden bg-black flex items-center justify-center select-none">
+    if (typeof document === "undefined") return null;
+
+    return createPortal(
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Batman mode transition"
+        className="fixed inset-0 z-[9999] overflow-hidden bg-black flex items-center justify-center select-none"
+        onKeyDown={(event) => { if (event.key === "Tab") event.preventDefault(); }}
+      >
         <style>{`
           @keyframes batman-emblem-zoom { 0% { transform: scale(0.35); opacity: 0; filter: brightness(0.5); } 12% { opacity: 1; filter: brightness(1); } 75% { transform: scale(1.05); opacity: 1; } 100% { transform: scale(3.2); opacity: 0; } }
           @keyframes batman-scene-fade { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
           @keyframes batman-blackout { 0%, 80% { opacity: 0; } 90% { opacity: 1; } 100% { opacity: 0; display: none; } }
           .batman-background-scene { animation: batman-scene-fade 10s linear forwards; }
-          .batman-viewport-container { width: 100vw; height: 100vh; position: relative; overflow: hidden; background: #000000; }
+          .batman-viewport-container { width: 100%; height: 100%; position: relative; overflow: hidden; background: #000000; }
           .batman-emblem { transform-box: fill-box; transform-origin: center; animation: batman-emblem-zoom 10s cubic-bezier(0.25, 1, 0.5, 1) forwards; will-change: transform, opacity; }
           .batman-blackout { animation: batman-blackout 10s linear forwards; }
         `}</style>
 
         {/* SKIP INTRO BUTTON */}
         <button
+          ref={skipButtonRef}
           type="button"
           onClick={handleFinish}
           className="fixed top-6 right-6 z-[10000] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-950/60 hover:bg-red-600 text-red-200 hover:text-white border border-red-500/50 text-xs font-mono font-bold uppercase tracking-widest backdrop-blur-md transition-all cursor-pointer shadow-[0_0_15px_rgba(220,38,38,0.4)]"
@@ -456,7 +479,8 @@ export default function CinematicIntro({
           aria-hidden="true"
           className="batman-blackout absolute inset-0 z-30 bg-black pointer-events-none"
         />
-      </div>
+      </div>,
+      document.body,
     );
   }
 

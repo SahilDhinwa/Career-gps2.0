@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSessionSummary } from "../context/SessionContext";
 import { useTheme } from "next-themes";
 import {
@@ -21,7 +21,7 @@ import {
   Terminal,
 } from "lucide-react";
 import Logo from "./Logo";
-import CinematicIntro from "./CinematicIntro";
+import CinematicIntro, { playBatmanIntroSound } from "./CinematicIntro";
 
 export default function Navbar() {
   const { session, isLoading } = useSessionSummary();
@@ -35,7 +35,8 @@ export default function Navbar() {
 
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-  const [isSwitchingToBatman, setIsSwitchingToBatman] = useState(false);
+  const [batmanIntro, setBatmanIntro] = useState<{ sound: HTMLAudioElement | null } | null>(null);
+  const batmanButtonRef = useRef<HTMLButtonElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const isLandingPage = pathname === "/";
@@ -56,6 +57,11 @@ export default function Navbar() {
   useEffect(() => {
     setIsMobileMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const sound = batmanIntro?.sound;
+    return () => sound?.pause();
+  }, [batmanIntro]);
 
   useEffect(() => {
     if (!isMobileMenuOpen) return;
@@ -92,16 +98,24 @@ export default function Navbar() {
         );
         return;
       }
-      setIsSwitchingToBatman(true);
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setTheme("batman");
+        setIsMobileMenuOpen(false);
+        return;
+      }
+      // Start playback during the click while the browser still grants user activation.
+      setBatmanIntro({ sound: playBatmanIntroSound() });
       setIsMobileMenuOpen(false);
     }
   };
 
   // Fires either when the 10-second intro completes OR when the user clicks "Skip Intro"
-  const handleBatmanIntroComplete = () => {
+  const handleBatmanIntroComplete = useCallback(() => {
     setTheme("batman");
-    setIsSwitchingToBatman(false);
-  };
+    setBatmanIntro(null);
+    const desktopToggle = batmanButtonRef.current;
+    (desktopToggle?.getClientRects().length ? desktopToggle : menuButtonRef.current)?.focus({ preventScroll: true });
+  }, [setTheme]);
 
   return (
     <nav
@@ -180,6 +194,7 @@ export default function Navbar() {
 
           {mounted && (
             <button
+              ref={batmanButtonRef}
               onClick={handleBatmanToggle}
               className="relative group flex items-center justify-center p-1.5 transition-transform duration-300 hover:scale-105 cursor-pointer focus:outline-none"
               title={
@@ -213,11 +228,12 @@ export default function Navbar() {
             RIGHT ACTIONS (Skippable Intro + Mobile Menu + Auth/Theme)
             ========================================================= */}
         <div className={`z-50 flex shrink-0 items-center ${isAdmin ? "gap-2 sm:gap-3" : "gap-3"} ${compactLayout ? "min-[1100px]:justify-self-end" : ""}`}>
-          {mounted && isSwitchingToBatman && (
+          {mounted && batmanIntro && (
             <CinematicIntro
               isActive={true}
               mode="batman"
               onComplete={handleBatmanIntroComplete}
+              playSoundOnStart={false}
             />
           )}
 
@@ -403,6 +419,7 @@ export default function Navbar() {
               {mounted && (
                 <button
                   onClick={handleBatmanToggle}
+                  aria-label="Toggle Batman Mode"
                   className="flex items-center justify-center p-1.5 cursor-pointer bg-background rounded-xl border border-surfaceBorder shadow-sm"
                 >
                   <svg

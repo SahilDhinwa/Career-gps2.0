@@ -213,12 +213,14 @@ export default function Footer() {
                   >
                     Operated By {MERCHANT_INFO.legalName}
                   </p>
-                  <Link
-                    href="/contact"
+                  <a
+                    href={MERCHANT_INFO.mapsHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className={`text-xs leading-relaxed block transition-colors ${linkStyle}`}
                   >
                     {MERCHANT_INFO.fullAddress}
-                  </Link>
+                  </a>
                 </div>
               </li>
 

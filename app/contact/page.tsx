@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import {
   ArrowLeft,
+  ArrowUpRight,
   Clock,
   Mail,
   MapPin,
@@ -78,6 +79,9 @@ export default function ContactPage() {
               <br />
               {MERCHANT_INFO.addressLine2}
             </p>
+            <a href={MERCHANT_INFO.mapsHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primaryText underline underline-offset-4">
+              Get directions on Google Maps <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </a>
           </div>
 
           <div className="rounded-2xl border border-surfaceBorder bg-surface p-6 space-y-3">

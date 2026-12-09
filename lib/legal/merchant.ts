@@ -7,6 +7,7 @@ export const MERCHANT_INFO = {
   addressLine2: "Chomu, District Jaipur, Rajasthan – 303702, India",
   fullAddress:
     "ATREYA Med Head Office, Hadota, Chomu, District Jaipur, Rajasthan – 303702, India",
+  mapsHref: "https://maps.app.goo.gl/bDF9iaarS6L3M55w6",
   pinCode: "303702",
   email: "ayuratreyamed@gmail.com",
   phoneDisplay: "+91 8764948303",

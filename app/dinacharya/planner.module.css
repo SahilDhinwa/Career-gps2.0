@@ -1,0 +1,43 @@
+.workspace {
+  --planner-active: #e2efe6;
+  --planner-active-text: #154233;
+  --planner-checked: #edf5ee;
+}
+
+:global(.dark) .workspace,
+:global(.batman) .workspace {
+  --planner-active: #25483e;
+  --planner-active-text: #d4efdf;
+  --planner-checked: #172a23;
+}
+
+.active {
+  background: var(--planner-active);
+  color: var(--planner-active-text);
+}
+
+.checked {
+  background: var(--planner-checked);
+}
+
+.title {
+  font-family: var(--font-syne), sans-serif;
+  font-size: clamp(1.75rem, 1.25rem + 2vw, 2.75rem);
+}
+
+.overview {
+  background:
+    repeating-radial-gradient(circle at 85% 45%, transparent 0 23px, rgb(204 227 217 / 8%) 24px 25px, transparent 26px 39px),
+    linear-gradient(112deg, #143e33, #285848);
+}
+
+/* Keep focused content clear of the fixed mobile tab bar. */
+@media (width < 1024px) {
+  :global(html):has(.workspace) {
+    scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  :global(main):has(.workspace) + :global(footer) {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
