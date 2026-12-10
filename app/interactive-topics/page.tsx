@@ -1,7 +1,18 @@
 import Link from "next/link";
-import { ArrowLeft, Sparkles, Activity, ChevronRight, Stethoscope, BrainCircuit } from "lucide-react";
+import { ArrowLeft, Sparkles, ChevronRight } from "lucide-react";
+import { BIO_SIMULATOR_DESCRIPTION, BIO_SIMULATOR_PATH, BIO_SIMULATOR_TITLE } from "@/lib/content/bio-simulator";
 
 const MODULES = [
+  {
+    id: "bio-simulator",
+    title: BIO_SIMULATOR_TITLE,
+    subtitle: BIO_SIMULATOR_DESCRIPTION,
+    tag: "Interactive",
+    category: "Dinacharya & Physiology",
+    readTime: "6 topics",
+    link: BIO_SIMULATOR_PATH,
+    status: "active",
+  },
   {
     id: "obesity",
     title: "Clinical Deep-Dive: Obesity & Sthaulya",
@@ -49,7 +60,7 @@ export default function InteractiveTopicsHub() {
             Interactive <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-orange-400">Pathology & Chikitsa</span>
           </h1>
           <p className="text-sm md:text-lg text-foreground/70 font-medium max-w-2xl leading-relaxed">
-            Multi-layered interactive modules bridging modern clinical diagnostic criteria with classical Ayurvedic pathology (*Samprapti Ghataka*).
+            Explore modern physiology, clinical topics, and classical Ayurvedic concepts through interactive study modules.
           </p>
         </div>
 

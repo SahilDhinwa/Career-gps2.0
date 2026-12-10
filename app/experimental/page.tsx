@@ -364,7 +364,7 @@ export default function ExperimentalDirectoryPage() {
   id: "bio-simulator",
   number: "20",
   name: "Interactive Bio-Twin Simulator",
-  desc: "Zero-scroll tactile dashboard. Flip switches between modern habits and Ayurvedic protocols to watch live physiological meters and anatomical x-rays react in real-time.",
+  desc: "Select a region on an interactive body map and compare modern physiology with classical Ayurvedic routines across six topics.",
   icon: Activity, // Make sure to import { Activity } from "lucide-react" if not already imported
   path: "/experimental/bio-simulator",
   status: "Active",

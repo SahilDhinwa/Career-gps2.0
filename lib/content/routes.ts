@@ -1,5 +1,6 @@
 import { BLOG_DESCRIPTION, BLOG_PATH, DINACHARYA_GUIDE } from "./blog";
 import { GLOBAL_HUB_DESCRIPTION, GLOBAL_HUB_PATH, GLOBAL_HUB_TITLE } from "./ayurveda-starter";
+import { BIO_SIMULATOR_DESCRIPTION, BIO_SIMULATOR_PATH, BIO_SIMULATOR_TITLE } from "./bio-simulator";
 
 export type RouteStatus = "public" | "authenticated" | "paid" | "suspended" | "legacy";
 export type RouteCategory = "core" | "study" | "quiz" | "legal" | "account";
@@ -35,6 +36,7 @@ export const CONTENT_ROUTES = [
   { path: "/mcq-practice/dravyaguna", title: "Dravyaguna MCQs", description: "Practice Dravyaguna revision questions.", category: "quiz", status: "public", keywords: ["Dravyaguna MCQ"], sitemap: { priority: .8, changeFrequency: "weekly" } },
   { path: "/interactive-topics", title: "Interactive Learning Topics", description: "Explore available interactive educational modules.", category: "study", status: "public", keywords: ["interactive learning"], sitemap: { priority: .75, changeFrequency: "monthly" } },
   { path: "/interactive-topics/obesity", title: "Obesity Learning Module", description: "An educational overview of obesity mechanisms.", category: "study", status: "public", keywords: ["obesity", "metabolism"], sitemap: { priority: .7, changeFrequency: "monthly" } },
+  { path: BIO_SIMULATOR_PATH, title: BIO_SIMULATOR_TITLE, description: BIO_SIMULATOR_DESCRIPTION, category: "study", status: "public", language: "en", keywords: ["bio-twin simulator", "Dinacharya", "physiology"], sitemap: { priority: .7, changeFrequency: "monthly" } },
   { path: "/dinacharya", title: "Dinacharya Planner", description: "Build a daily plan, set reminders, and study morning and evening Ayurvedic routines.", category: "study", status: "public", keywords: ["Dinacharya", "daily routine", "checklist", "planner"], sitemap: { priority: .75, changeFrequency: "monthly" } },
   { path: BLOG_PATH, title: "Ayurveda Blog", description: BLOG_DESCRIPTION, category: "study", status: "public", language: "en", keywords: ["Ayurveda blog", "beginner guides"], sitemap: { priority: .7, changeFrequency: "monthly" } },
   { path: DINACHARYA_GUIDE.path, title: DINACHARYA_GUIDE.title, description: DINACHARYA_GUIDE.description, category: "study", status: "public", language: "en", keywords: ["Dinacharya for beginners", "daily routine", "Ayurveda"], sitemap: { priority: .7, changeFrequency: "monthly" } },
