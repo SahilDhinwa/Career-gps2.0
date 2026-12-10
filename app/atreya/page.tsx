@@ -1,5 +1,5 @@
-import React from "react";
 import Link from "next/link";
+import styles from "./global-hub.module.css";
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,14 +9,12 @@ import {
   FlaskConical,
   GitMerge,
   Users,
-  Sparkles,
   Stethoscope,
   CheckCircle2,
   Sun,
   Clock,
   Eye,
   ShieldAlert,
-  Compass,
   CalendarClock,
 } from "lucide-react";
 
@@ -28,7 +26,6 @@ const STRATEGIC_PHASES = [
     title: "Establish Scientific Authority",
     desc: "Translate classical Sanskrit Samhitas into peer-grade biomedical language. Demonstrate Ayurveda as a 5,000-year-old clinical science through evidence-based monographs and diagnostic profilers.",
     pillarsIncluded: "Powers Pillars 01, 02 & 03",
-    badgeColor: "bg-emerald-500/10 text-emerald-500 border-emerald-500/30",
   },
   {
     step: "02",
@@ -37,7 +34,6 @@ const STRATEGIC_PHASES = [
     title: "Gateway Clinical Education",
     desc: "Replace commercialized 200-hour 'spa certificates' with rigorous training in Tridosha physiology, Sapta Dhatu tissue kinetics, Srotas micro-channels, and Shatkriyakala pathogenesis.",
     pillarsIncluded: "Powers Pillar 04",
-    badgeColor: "bg-amber-500/10 text-amber-500 border-amber-500/30",
   },
   {
     step: "03",
@@ -46,13 +42,13 @@ const STRATEGIC_PHASES = [
     title: "The Global Vaidya Movement",
     desc: "Host digital clinical symposiums, case-study debates, and research exchanges connecting authentic BAMS doctors and Vaidyas in India directly with international medical learners.",
     pillarsIncluded: "Powers Pillar 05",
-    badgeColor: "bg-primary/10 text-primary border-primary/30",
   },
 ];
 
 const GLOBAL_PILLARS = [
   {
     slug: "science-vault",
+    tone: "science",
     number: "01",
     phaseTag: "Phase 1 • Research Vault",
     title: "Beyond the Spa: Clinical Science Vault",
@@ -65,6 +61,7 @@ const GLOBAL_PILLARS = [
   },
   {
     slug: "diagnostics",
+    tone: "constitution",
     number: "02",
     phaseTag: "Phase 1 • Precision Medicine",
     title: "Prakriti, Vikriti & Agni Diagnostic Lab",
@@ -77,6 +74,7 @@ const GLOBAL_PILLARS = [
   },
   {
     slug: "gut-brain-pharmacology",
+    tone: "herbs",
     number: "03",
     phaseTag: "Phase 1 • Enteric & Herbal Science",
     title: "The Gut-Brain Axis & Dravyaguna Lab",
@@ -89,6 +87,7 @@ const GLOBAL_PILLARS = [
   },
   {
     slug: "gateway-curriculum",
+    tone: "course",
     number: "04",
     phaseTag: "Phase 2 • Gateway Course",
     title: "Foundations of Clinical Ayurveda",
@@ -101,6 +100,7 @@ const GLOBAL_PILLARS = [
   },
   {
     slug: "global-symposium",
+    tone: "symposium",
     number: "05",
     phaseTag: "Phase 3 • 8 Specialties & Community",
     title: "Ashtanga Specialties & Indo-Global Vaidya Symposiums",
@@ -140,306 +140,171 @@ const DAILY_SCHEDULE_HIGHLIGHTS = [
   },
 ];
 
+const HUB_SECTION_LINKS = [
+  { href: "#daily-protocol", label: "Daily Routine (Dinacharya)" },
+  { href: "#clinical-pillars", label: "5 Clinical Pillars" },
+  { href: "#roadmap", label: "3-Phase Roadmap" },
+];
+
 export default function AyurvedaGlobalMasterPage() {
+  const sectionLinks = HUB_SECTION_LINKS.map(({ href, label }) => (
+    <a key={href} href={href} className={styles.utilityLink}>{label}</a>
+  ));
+
   return (
-    <div className="min-h-screen bg-background text-foreground pb-28 transition-colors duration-300">
-      
-      {/* =================================================================
-          TOP NAVIGATION & QUICK-SWITCH BAR
-          ================================================================= */}
-      <div className="border-b border-surfaceBorder bg-surface/60 backdrop-blur-md sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto py-3 px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-background border border-surfaceBorder text-xs font-bold text-foreground/80 hover:text-primary hover:border-primary/40 transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" /> Home
-            </Link>
-
-            {/* Quick Section Anchors for Easy Usability */}
-            <div className="hidden md:flex items-center gap-1 text-xs font-semibold text-foreground/70">
-              <a href="#daily-protocol" className="px-3 py-1.5 rounded-lg hover:bg-background hover:text-primary transition-colors">
-                Daily Routine (Dinacharya)
-              </a>
-              <span>•</span>
-              <a href="#clinical-pillars" className="px-3 py-1.5 rounded-lg hover:bg-background hover:text-primary transition-colors">
-                5 Clinical Pillars
-              </a>
-              <span>•</span>
-              <a href="#roadmap" className="px-3 py-1.5 rounded-lg hover:bg-background hover:text-primary transition-colors">
-                3-Phase Roadmap
-              </a>
-            </div>
-          </div>
-
-          <Link
-            href="/bams-scholar"
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs font-bold text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 transition-colors"
-          >
-            <Stethoscope className="w-3.5 h-3.5" /> India BAMS Scholar Hub →
+    <div>
+      <nav aria-label="Global Hub navigation" className={styles.navigation}>
+        <div className={styles.shell + " flex flex-wrap items-center justify-between gap-x-5 py-1"}>
+          <Link href="/" className={styles.utilityLink}>
+            <ArrowLeft size={16} aria-hidden="true" /> Home
+          </Link>
+          <div className="hidden flex-wrap gap-x-5 lg:flex">{sectionLinks}</div>
+          <Link href="/bams-scholar" className={styles.utilityLink}>
+            <Stethoscope size={16} aria-hidden="true" /> India BAMS Scholar Hub →
           </Link>
         </div>
-      </div>
+      </nav>
 
-      {/* =================================================================
-          1. HERO COMMAND BANNER (CLEAN, READABLE & ACTION-ORIENTED)
-          ================================================================= */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-12">
-        <div className="bg-surface border border-surfaceBorder rounded-2xl p-6 sm:p-10 md:p-12 shadow-sm relative overflow-hidden">
-          
-          {/* Top Status Pills */}
-          <div className="flex flex-wrap items-center gap-2 mb-4">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/15 border border-primary/30 text-xs font-bold uppercase tracking-wider text-primary">
-              <Globe className="w-3.5 h-3.5" /> ATREYA Global Portal
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-background border border-surfaceBorder text-xs font-semibold text-foreground/70">
-              NCISM Curriculum Aligned
-            </span>
+      <div className={styles.shell}>
+        <section className={styles.hero} aria-labelledby="global-hub-title">
+          <div>
+            <p className={styles.label + " mb-4 flex items-center gap-2"}>
+              <Globe size={17} aria-hidden="true" /> ATREYA Global Portal
+            </p>
+            <h1 className={styles.heroTitle} id="global-hub-title">
+              Clinical Ayurveda <span>Global Command Center</span>
+            </h1>
+            <p className={styles.lead + " mt-5"}>
+              Explore Ayurveda&apos;s classical concepts, the context in which they developed, and how researchers study specific practices today.
+            </p>
           </div>
 
-          {/* Acronym Expansion */}
-          <p className="text-xs sm:text-sm font-bold uppercase tracking-widest text-amber-700 dark:text-[#D4AF37] mb-2">
-            A.T.R.E.Y.A. — Ayurvedic Traditional Research &amp; Education for Youth Abroad
-          </p>
-
-          <h1 className="font-heading text-3xl sm:text-5xl font-extrabold text-foreground tracking-tight leading-[1.15] mb-4">
-            Clinical Ayurveda <span className="text-primaryText">Global Command Center</span>
-          </h1>
-
-          <p className="text-foreground/80 text-base sm:text-lg max-w-3xl leading-relaxed mb-8">
-            Explore Ayurveda&apos;s classical concepts, the context in which they developed, and how researchers study specific practices today.
-          </p>
-
-          {/* Entry points for new and returning learners */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 p-4 sm:p-5 rounded-xl bg-background/90 border border-surfaceBorder items-center">
-            <div className="md:col-span-7">
-              <p className="font-heading text-sm sm:text-base font-bold text-foreground">
-                New to Ayurveda?
-              </p>
-              <p className="text-xs sm:text-sm text-foreground/65 mt-0.5">
-                Start with a free English lesson on three terms you&apos;ll encounter throughout Ayurveda.
-              </p>
-            </div>
-            <div className="md:col-span-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
-              <Link
-                href="/dinacharya"
-                className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm px-4 py-3 rounded-lg transition-all inline-flex items-center justify-center gap-2 shadow-sm"
-              >
-                <Sun className="w-4 h-4 shrink-0" />
-                <span>Daily Routine Planner</span>
+          <div className={styles.entryPanel}>
+            <h2 className="text-[clamp(1.65rem,3vw,2.25rem)]">New to Ayurveda?</h2>
+            <p className={styles.lead + " mb-5 mt-2.5"}>
+              Start with a free English lesson on three terms you&apos;ll encounter throughout Ayurveda.
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              <Link href="/atreya/ayurveda-basics" className={styles.action}>
+                Start free lesson <ArrowRight size={16} aria-hidden="true" />
               </Link>
-              <Link
-                href="/atreya/ayurveda-basics"
-                className="bg-primary hover:bg-primaryHover text-white font-bold text-xs sm:text-sm px-4 py-3 rounded-lg transition-all inline-flex items-center justify-center gap-2 shadow-sm"
-              >
-                <span>Start free lesson</span>
-                <ArrowRight className="w-4 h-4 shrink-0" />
+              <Link href="/dinacharya" className={styles.action + " " + styles.secondaryAction}>
+                <Sun size={16} aria-hidden="true" /> Daily Routine Planner
               </Link>
             </div>
           </div>
 
-        </div>
-      </section>
+          <div className={styles.heroDetails + " space-y-1 border-l border-surfaceBorder pl-3.5 text-sm text-foreground"}>
+            <p>A.T.R.E.Y.A. — Ayurvedic Traditional Research &amp; Education for Youth Abroad</p>
+            <p className={styles.label}>NCISM Curriculum Aligned</p>
+          </div>
+        </section>
 
-      {/* =================================================================
-          2. FEATURED PRACTICAL MODULE: DAILY LIFESTYLE & CIRCADIAN REGIMEN
-          (Separate from the 5 Pillars — Dedicated Interactive Hub)
-          ================================================================= */}
-      <section id="daily-protocol" className="max-w-6xl mx-auto px-4 sm:px-6 pb-16 scroll-mt-20">
-        <div className="bg-gradient-to-br from-amber-500/10 via-surface to-surface border-2 border-amber-500/40 rounded-2xl p-6 sm:p-8 md:p-10 shadow-md relative overflow-hidden">
-          
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-8 border-b border-surfaceBorder">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
-                <CalendarClock className="w-3.5 h-3.5" /> Practical Day-to-Day Living • Applied Chronobiology
-              </div>
-              <h2 className="font-heading text-2xl sm:text-3xl md:text-4xl font-extrabold text-foreground mb-2">
-                Dinacharya daily routine
-              </h2>
-              <p className="text-sm sm:text-base text-foreground/80 leading-relaxed">
+        <nav aria-label="Global Hub sections" className="mb-6 flex flex-wrap gap-x-5 border-y border-surfaceBorder lg:hidden">
+          {sectionLinks}
+        </nav>
+
+        <section id="daily-protocol" className={styles.hubSection + " " + styles.feature} data-hub-tone="routine" aria-labelledby="routine-title">
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <div className="max-w-[67ch]">
+              <p className={styles.label + " mb-2 flex items-center gap-2"}>
+                <CalendarClock size={16} className="shrink-0" aria-hidden="true" /> Practical Day-to-Day Living • Applied Chronobiology
+              </p>
+              <h2 id="routine-title" className={styles.hubHeading}>Dinacharya daily routine</h2>
+              <p className={styles.lead + " mt-3"}>
                 Use the planner to organize your day from waking to sleep, set reminders, and study classical Ayurveda references alongside your checklist.
               </p>
             </div>
-
-            {/* Dedicated High-Contrast Launch Button */}
-            <div className="shrink-0 flex flex-col sm:flex-row lg:flex-col gap-3">
-              <Link
-                href="/dinacharya"
-                className="px-6 py-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm uppercase tracking-wider transition-all inline-flex items-center justify-center gap-2.5 shadow-lg hover:shadow-amber-500/20"
-              >
-                <Clock className="w-4 h-4" />
-                <span>Open daily routine planner</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
+            <Link href="/dinacharya" className={styles.action}>
+              <Clock size={16} className="shrink-0" aria-hidden="true" />
+              Open daily routine planner
+              <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
+            </Link>
           </div>
 
-          {/* 4-Stage Daily Schedule Preview Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-6">
-            {DAILY_SCHEDULE_HIGHLIGHTS.map((item, index) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={index}
-                  className="bg-background/80 border border-surfaceBorder rounded-xl p-4 flex flex-col justify-between hover:border-amber-500/50 transition-colors"
-                >
-                  <div>
-                    <div className="flex items-center justify-between text-xs font-bold text-amber-600 dark:text-amber-400 mb-2">
-                      <span>{item.time}</span>
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <h3 className="font-heading text-base font-bold text-foreground mb-1">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs text-foreground/75 leading-relaxed">
-                      {item.detail}
-                    </p>
-                  </div>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {DAILY_SCHEDULE_HIGHLIGHTS.map(({ time, title, detail, icon: Icon }) => (
+              <li key={time} className="rounded-xl border border-surfaceBorder bg-surface p-4 sm:p-5">
+                <div className={styles.label + " mb-3 flex items-center justify-between gap-2"}>
+                  <span>{time}</span>
+                  <Icon size={17} className="shrink-0" aria-hidden="true" />
                 </div>
+                <h3 className="text-xl">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-foreground">{detail}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="clinical-pillars" className={styles.hubSection} aria-labelledby="pillars-title">
+          <header className="mb-6 border-b border-surfaceBorder pb-4">
+            <p className={styles.label + " mb-2"}>Core Academic Architecture</p>
+            <h2 id="pillars-title" className={styles.hubHeading}>The 5 Clinical Pillars of ATREYA</h2>
+            <p className={styles.lead + " mt-2"}>Select any pillar to enter its research monograph &amp; interactive diagnostic lab.</p>
+          </header>
+
+          <div className="grid gap-4 md:grid-cols-2 md:gap-5">
+            {GLOBAL_PILLARS.map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <article
+                  key={pillar.slug}
+                  data-hub-tone={pillar.tone}
+                  className={styles.panel + " flex flex-col items-start" + (pillar.spanFull ? " md:col-span-2" : "")}
+                >
+                  <div className="mb-4 flex items-center gap-3">
+                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--hub-wash)] text-primaryText">
+                      <Icon size={21} aria-hidden="true" />
+                    </span>
+                    <div className={styles.label}>
+                      <span className="block">Pillar {pillar.number}</span>
+                      <span className="block text-[var(--hub-muted)]">{pillar.phaseTag}</span>
+                    </div>
+                  </div>
+                  <h3 className="text-2xl sm:text-[1.65rem]">{pillar.title}</h3>
+                  <p className="mt-2 text-sm font-semibold text-primaryText">{pillar.subtitle}</p>
+                  <p className="mb-5 mt-3 max-w-[68ch] text-[var(--hub-muted)]">{pillar.desc}</p>
+                  <div className="mt-auto w-full border-t border-surfaceBorder pt-4">
+                    <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-[var(--hub-muted)]">
+                      {pillar.highlights.map((tag) => (
+                        <li key={tag} className="inline-flex items-center gap-1.5">
+                          <CheckCircle2 size={14} className="shrink-0 text-primaryText" aria-hidden="true" /> {tag}
+                        </li>
+                      ))}
+                    </ul>
+                    <Link href={"/atreya/" + pillar.slug} className={styles.utilityLink}>
+                      {pillar.cta} <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </article>
               );
             })}
           </div>
+        </section>
 
-        </div>
-      </section>
-
-      {/* =================================================================
-          3. THE 5 CORE CLINICAL PILLARS (UPGRADED READABLE CARDS)
-          ================================================================= */}
-      <section id="clinical-pillars" className="max-w-6xl mx-auto px-4 sm:px-6 pb-16 scroll-mt-20">
-        <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-surfaceBorder pb-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-primary mb-1">
-              Core Academic Architecture
-            </p>
-            <h2 className="font-heading text-2xl sm:text-3xl md:text-4xl font-extrabold text-foreground">
-              The 5 Clinical Pillars of ATREYA
-            </h2>
-          </div>
-          <p className="text-xs sm:text-sm text-foreground/70 font-medium">
-            Select any pillar to enter its research monograph &amp; interactive diagnostic lab.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {GLOBAL_PILLARS.map((pillar) => {
-            const IconComponent = pillar.icon;
-            return (
-              <div
-                key={pillar.slug}
-                className={`group bg-surface border border-surfaceBorder hover:border-primary/60 rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-all relative overflow-hidden ${
-                  pillar.spanFull ? "md:col-span-2" : ""
-                }`}
-              >
-                <div>
-                  {/* Top Header Row */}
-                  <div className="flex items-center justify-between gap-4 mb-5">
-                    <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
-                        <IconComponent className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-primary block">
-                          Pillar {pillar.number}
-                        </span>
-                        <span className="text-xs font-semibold text-foreground/60">
-                          {pillar.phaseTag}
-                        </span>
-                      </div>
-                    </div>
-
-                    <span className="font-heading text-3xl font-black text-foreground/10 select-none">
-                      {pillar.number}
-                    </span>
-                  </div>
-
-                  {/* Title & Subtitle */}
-                  <h3 className="font-heading text-xl sm:text-2xl font-bold text-foreground mb-1.5 group-hover:text-primary transition-colors">
-                    {pillar.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm font-semibold text-amber-700 dark:text-amber-400 mb-3">
-                    {pillar.subtitle}
-                  </p>
-                  <p className="text-foreground/80 text-sm sm:text-base leading-relaxed mb-6">
-                    {pillar.desc}
-                  </p>
+        <section id="roadmap" className={styles.hubSection + " pb-12"} aria-labelledby="roadmap-title">
+          <header className="mb-6 border-b border-surfaceBorder pb-4">
+            <p className={styles.label + " mb-2"}>Long-Term Rollout</p>
+            <h2 id="roadmap-title" className={styles.hubHeading}>The 3-Phase Global Roadmap</h2>
+          </header>
+          <ol className="grid gap-4 md:grid-cols-3 md:gap-5">
+            {STRATEGIC_PHASES.map((item) => (
+              <li key={item.step} className="flex flex-col rounded-xl border border-surfaceBorder bg-surface p-5 sm:p-6">
+                <div className="mb-3 flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-semibold text-[var(--hub-muted)]">Phase {item.step} • {item.phase}</span>
+                  <span className={styles.label + " rounded-md bg-[var(--hub-wash)] px-2 py-1"}>{item.status}</span>
                 </div>
-
-                {/* Card Footer: Highlights + Action Button */}
-                <div className="pt-4 border-t border-surfaceBorder">
-                  <div className="flex flex-wrap gap-2 mb-5">
-                    {pillar.highlights.map((tag) => (
-                      <span
-                        key={tag}
-                        className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-md bg-background border border-surfaceBorder text-foreground/80"
-                      >
-                        <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
-                  <Link
-                    href={`/atreya/${pillar.slug}`}
-                    className="w-full py-3 px-5 rounded-xl bg-primary/10 hover:bg-primary text-primary hover:text-white border border-primary/30 font-bold text-xs sm:text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2"
-                  >
-                    <span>{pillar.cta}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
+                <h3 className="text-xl">{item.title}</h3>
+                <p className="mb-4 mt-2 text-sm leading-relaxed text-[var(--hub-muted)]">{item.desc}</p>
+                <div className={styles.label + " mt-auto flex items-center justify-between gap-3 border-t border-surfaceBorder pt-3"}>
+                  <span>{item.pillarsIncluded}</span>
+                  <CheckCircle2 size={16} className="shrink-0" aria-hidden="true" />
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* =================================================================
-          4. THE 3-PHASE STRATEGIC ROADMAP (CLEAN TIMELINE CARDS)
-          ================================================================= */}
-      <section id="roadmap" className="max-w-6xl mx-auto px-4 sm:px-6 scroll-mt-20">
-        <div className="mb-8 border-b border-surfaceBorder pb-4">
-          <p className="text-xs font-bold uppercase tracking-widest text-primary mb-1">
-            Long-Term Rollout
-          </p>
-          <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-foreground">
-            The 3-Phase Global Roadmap
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {STRATEGIC_PHASES.map((item, idx) => (
-            <div
-              key={idx}
-              className="bg-surface border border-surfaceBorder rounded-2xl p-6 flex flex-col justify-between shadow-sm"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-4">
-                  <span className="text-xs font-bold uppercase tracking-wider text-foreground/60">
-                    Phase {item.step} • {item.phase}
-                  </span>
-                  <span className={`text-[10px] font-bold uppercase px-2.5 py-1 rounded-full border ${item.badgeColor}`}>
-                    {item.status}
-                  </span>
-                </div>
-
-                <h3 className="font-heading text-lg sm:text-xl font-bold text-foreground mb-2">
-                  {item.title}
-                </h3>
-                <p className="text-foreground/75 text-sm leading-relaxed mb-6">
-                  {item.desc}
-                </p>
-              </div>
-
-              <div className="pt-3 border-t border-surfaceBorder flex items-center justify-between text-xs font-bold text-primary">
-                <span>{item.pillarsIncluded}</span>
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
     </div>
   );
 }

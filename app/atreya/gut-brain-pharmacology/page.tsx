@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import PillarTopNav from "../_components/PillarTopNav";
+import styles from "../global-hub.module.css";
 
 const HERBS_DATA = [
   {
@@ -45,23 +46,23 @@ export default function PillarThreeGutBrainPage() {
   const currentHerb = HERBS_DATA[selectedHerb];
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
+    <div data-hub-tone="herbs">
       <PillarTopNav activeSlug="gut-brain-pharmacology" />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 space-y-12">
-        <div className="bg-surface border border-surfaceBorder rounded-2xl p-6 sm:p-10 shadow-sm">
-          <span className="inline-block text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-primary/15 text-primary border border-primary/30 mb-4">
+      <div className={styles.moduleShell}>
+        <header className={styles.intro}>
+          <span className={styles.label + " mb-3 inline-block"}>
             Pillar 03 • Phase 1 Enteric &amp; Herbal Pharmacology
           </span>
-          <h1 className="font-heading text-3xl sm:text-5xl font-bold text-foreground mb-4">
+          <h1 className={styles.introTitle + " mb-4"}>
             The Gut-Brain Axis: What Ayurveda Knew 3,000 Years Ago
           </h1>
-          <p className="text-foreground/70 text-sm sm:text-base font-medium">
+          <p>
             Connecting Classical Grahani, Jatharagni &amp; Ama Pathogenesis to the Enteric Nervous System and Phytochemical Kinetics
           </p>
-        </div>
+        </header>
 
-        <article className="bg-surface border border-surfaceBorder rounded-2xl p-6 sm:p-10 space-y-5 shadow-sm">
+        <article className={styles.panel + " " + styles.reading + " space-y-5"}>
           <h2 className="font-heading text-2xl font-bold text-foreground border-b border-surfaceBorder pb-3">
             1. Why Every Systemic &amp; Neurological Disorder Begins in the Gut (Koshtha)
           </h2>
@@ -74,11 +75,11 @@ export default function PillarThreeGutBrainPage() {
         </article>
 
         {/* Interactive Dravyaguna & Anupana Lab */}
-        <div className="bg-surface border border-surfaceBorder rounded-2xl p-6 sm:p-10 shadow-sm">
+        <div className={styles.panel}>
           <h2 className="font-heading text-2xl sm:text-3xl font-bold text-foreground mb-2">
             Dravyaguna &amp; Anupana (Bio-Carrier) Pharmacology Matrix
           </h2>
-          <p className="text-sm text-foreground/70 mb-6">
+          <p className="text-sm text-[var(--hub-muted)] mb-6">
             Western supplement brands sell isolated herbal extracts in dry capsules. Classical Ayurveda never prescribes an herb without evaluating its <strong>Rasa Panchaka</strong> and pairing it with a targeted <strong>Anupana</strong> (lipid/aqueous vehicle) to cross biological membranes:
           </p>
 
@@ -87,11 +88,12 @@ export default function PillarThreeGutBrainPage() {
               <button
                 key={herb.name}
                 type="button"
+                aria-pressed={selectedHerb === i}
                 onClick={() => setSelectedHerb(i)}
-                className={`px-4 py-2.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                className={`min-h-11 px-4 py-2.5 rounded-lg text-sm font-semibold border transition-colors cursor-pointer ${
                   selectedHerb === i
                     ? "bg-primary text-white border-primary"
-                    : "bg-background text-foreground/75 border-surfaceBorder hover:border-primary/40"
+                    : "bg-background text-[var(--hub-muted)] border-surfaceBorder hover:border-primary/40"
                 }`}
               >
                 {herb.name}
@@ -105,25 +107,25 @@ export default function PillarThreeGutBrainPage() {
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
               <div className="p-3 rounded-lg bg-surface border border-surfaceBorder text-xs">
-                <strong className="block text-primary uppercase mb-1">
+                <strong className="block text-primaryText uppercase mb-1">
                   Rasa (Taste Profile)
                 </strong>
                 {currentHerb.rasa}
               </div>
               <div className="p-3 rounded-lg bg-surface border border-surfaceBorder text-xs">
-                <strong className="block text-amber-800 dark:text-[#D4AF37] uppercase mb-1">
+                <strong className="block text-primaryText uppercase mb-1">
                   Virya &amp; Vipaka
                 </strong>
                 {currentHerb.virya}
               </div>
               <div className="p-3 rounded-lg bg-surface border border-surfaceBorder text-xs">
-                <strong className="block text-emerald-500 uppercase mb-1">
+                <strong className="block text-primaryText uppercase mb-1">
                   Classical Anupana Carrier
                 </strong>
                 {currentHerb.anupana}
               </div>
             </div>
-            <p className="text-sm text-foreground/85 leading-relaxed pt-3">
+            <p className="text-sm text-[var(--hub-muted)] leading-relaxed pt-3">
               <strong>Clinical Pharmacokinetics:</strong> {currentHerb.kinetics}
             </p>
           </div>
@@ -139,7 +141,7 @@ export default function PillarThreeGutBrainPage() {
           </Link>
           <Link
             href="/atreya/gateway-curriculum"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold uppercase tracking-wider hover:bg-primaryHover transition-all"
+            className="inline-flex items-center min-h-11 gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primaryHover transition-colors"
           >
             <span>Pillar 04: Gateway Course</span>
             <ArrowRight className="w-4 h-4" />

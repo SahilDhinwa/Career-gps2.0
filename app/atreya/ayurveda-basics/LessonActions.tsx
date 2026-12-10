@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useSessionSummary } from "../../../context/SessionContext";
 import { ayurvedaBasicsMetricsEnabled, recordDinacharyaInterest, trackAyurvedaBasics } from "../../../lib/analytics/client";
 import { AYURVEDA_BASICS_PATH, LESSON_CAMPAIGN_PARAM, parseLessonCampaign } from "../../../lib/analytics/ayurveda-basics";
+import styles from "../global-hub.module.css";
 
 const answers = ["Vata", "Pitta", "Kapha"];
 
@@ -49,7 +50,7 @@ export default function LessonActions() {
 
   return (
     <>
-      <section aria-labelledby="check-heading" className="mt-8 rounded-xl border border-surfaceBorder bg-surface p-5 sm:p-6">
+      <section aria-labelledby="check-heading" className={styles.panel + " mt-8"}>
         <h2 id="check-heading" className="font-heading text-2xl font-bold">Check your understanding</h2>
         <form className="mt-4" onSubmit={checkAnswer}>
           <fieldset disabled={result === "correct"}>
@@ -70,7 +71,7 @@ export default function LessonActions() {
               ))}
             </div>
           </fieldset>
-          <button type="submit" disabled={!answer || result === "correct"} className="mt-2 min-h-11 rounded-lg border border-surfaceBorder bg-background px-4 py-2 text-sm font-bold hover:border-primary disabled:opacity-60">
+          <button type="submit" disabled={!answer || result === "correct"} className={styles.action + " mt-2 disabled:opacity-60"}>
             Check answer
           </button>
           <p role="status" className="mt-2 min-h-6 text-sm font-medium text-foreground/80">
@@ -81,7 +82,7 @@ export default function LessonActions() {
       </section>
 
       {result === "correct" && ayurvedaBasicsMetricsEnabled && (
-        <section aria-labelledby="course-heading" className="mt-6 rounded-xl border border-primary/30 bg-primary/5 p-5 sm:p-6">
+        <section aria-labelledby="course-heading" data-hub-tone="routine" className={styles.feature + " mt-6"}>
           <h2 id="course-heading" className="font-heading text-xl font-bold">Interested in a beginner Dinacharya course?</h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-foreground/80">
             We’re exploring a guided course on using the daily routine planner. Your click adds to an anonymous interest count.
@@ -90,7 +91,7 @@ export default function LessonActions() {
             type="button"
             onClick={submitInterest}
             disabled={interest === "saving" || interest === "saved"}
-            className="mt-4 min-h-11 rounded-lg bg-surface px-4 py-2 text-sm font-bold text-primaryText ring-1 ring-primary/40 hover:ring-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-70"
+            className={styles.action + " mt-4 disabled:opacity-70"}
           >
             {interest === "saving" ? "Recording interest…" : interest === "saved" ? "Interest recorded" : "I’m interested in a Dinacharya course"}
           </button>

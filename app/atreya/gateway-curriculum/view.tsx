@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import PillarTopNav from "../_components/PillarTopNav";
+import styles from "../global-hub.module.css";
 
 const SHATKRIYAKALA_STAGES = [
   {
@@ -86,31 +87,31 @@ export default function PillarFourGatewayCurriculumPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
+    <div data-hub-tone="course">
       <PillarTopNav activeSlug="gateway-curriculum" />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 space-y-12">
-        <div className="bg-surface border border-surfaceBorder rounded-2xl p-6 sm:p-10 shadow-sm">
-          <span className="inline-block text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-amber-500/15 text-amber-900 dark:text-amber-300 border border-amber-500/30 mb-4">
+      <div className={styles.moduleShell}>
+        <header className={styles.intro}>
+          <span className={styles.label + " mb-3 inline-block"}>
             Pillar 04 • Phase 2 Flagship International Course
           </span>
-          <h1 className="font-heading text-3xl sm:text-5xl font-bold text-foreground mb-4">
+          <h1 className={styles.introTitle + " mb-4"}>
             Foundations of Clinical Ayurveda for the Modern World
           </h1>
-          <p className="text-foreground/70 text-sm sm:text-base font-medium">
+          <p>
             A rigorous, 4-Module gateway curriculum designed for international students, biomedical learners, and integrative practitioners—focused strictly on Doshas, Dhatus, Srotas, and Clinical Assessment.
           </p>
-        </div>
+        </header>
 
         {/* Interactive Shatkriyakala 6-Stage Pathogenesis Flowchart */}
-        <div className="bg-surface border border-surfaceBorder rounded-2xl p-6 sm:p-10 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-widest text-primary mb-1">
+        <div className={styles.panel}>
+          <p className="text-xs font-bold uppercase tracking-widest text-primaryText mb-1">
             Tactical Pathogenesis Flowchart (Sushruta Sutrasthana 21/36)
           </p>
           <h2 className="font-heading text-2xl sm:text-3xl font-bold text-foreground mb-3">
             Shatkriyakala: How Ayurveda Detects Disease 4 Stages Before Modern Lab Tests
           </h2>
-          <p className="text-sm text-foreground/70 mb-6">
+          <p className="text-sm text-[var(--hub-muted)] mb-6">
             Modern diagnostics usually detect disease at Stage 5 (<em>Vyakti</em>), when structural organ damage or abnormal blood markers appear. Classical Ayurveda intervenes during the first 3 sub-clinical stages:
           </p>
 
@@ -120,13 +121,13 @@ export default function PillarFourGatewayCurriculumPage() {
                 key={idx}
                 className="p-4 rounded-xl bg-background border border-surfaceBorder"
               >
-                <span className="text-[10px] font-bold uppercase tracking-wider text-primary block mb-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-primaryText block mb-1">
                   {st.stage}
                 </span>
                 <h3 className="font-heading text-base font-bold text-foreground mb-1">
                   {st.name}
                 </h3>
-                <p className="text-xs text-foreground/75 leading-relaxed">
+                <p className="text-xs text-[var(--hub-muted)] leading-relaxed">
                   {st.desc}
                 </p>
               </div>
@@ -135,7 +136,7 @@ export default function PillarFourGatewayCurriculumPage() {
         </div>
 
         {/* 4-Module Interactive Gateway Syllabus Tracker */}
-        <div className="bg-surface border border-surfaceBorder rounded-2xl p-6 sm:p-10 shadow-sm">
+        <div className={styles.panel}>
           <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
             <h2 className="font-heading text-2xl sm:text-3xl font-bold text-foreground">
               Gateway Course Syllabus &amp; Lesson Tracker ({completedLessons.length}/12 Completed)
@@ -147,11 +148,12 @@ export default function PillarFourGatewayCurriculumPage() {
               <button
                 key={m.title}
                 type="button"
+                aria-pressed={activeCourseModule === idx}
                 onClick={() => setActiveCourseModule(idx)}
-                className={`px-4 py-2.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                className={`min-h-11 px-4 py-2.5 rounded-lg text-sm font-semibold border transition-colors cursor-pointer ${
                   activeCourseModule === idx
                     ? "bg-primary text-white border-primary"
-                    : "bg-background text-foreground/75 border-surfaceBorder hover:border-primary/40"
+                    : "bg-background text-[var(--hub-muted)] border-surfaceBorder hover:border-primary/40"
                 }`}
               >
                 {m.title}
@@ -163,20 +165,22 @@ export default function PillarFourGatewayCurriculumPage() {
             {COURSE_MODULES[activeCourseModule].lessons.map((lesson) => {
               const done = completedLessons.includes(lesson);
               return (
-                <div
+                <button
                   key={lesson}
+                  type="button"
+                  aria-pressed={done}
                   onClick={() => toggleLesson(lesson)}
-                  className={`p-4 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
+                  className={`flex w-full items-center justify-between gap-3 rounded-lg border p-4 text-left transition-colors cursor-pointer ${
                     done
                       ? "bg-primary/10 border-primary/40 text-foreground font-bold"
                       : "bg-background border-surfaceBorder text-foreground/80 hover:border-primary/30"
                   }`}
                 >
                   <span className="text-sm">{lesson}</span>
-                  <span className="text-xs font-bold text-primary">
+                  <span className="text-xs font-bold text-primaryText">
                     {done ? "✓ Completed" : "Mark Complete"}
                   </span>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -192,7 +196,7 @@ export default function PillarFourGatewayCurriculumPage() {
           </Link>
           <Link
             href="/atreya/global-symposium"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold uppercase tracking-wider hover:bg-primaryHover transition-all"
+            className="inline-flex items-center min-h-11 gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primaryHover transition-colors"
           >
             <span>Pillar 05: 8 Specialties &amp; Symposium</span>
             <ArrowRight className="w-4 h-4" />

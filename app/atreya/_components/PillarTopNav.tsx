@@ -1,10 +1,8 @@
-"use client";
-
-import React from "react";
 import Link from "next/link";
-import { ArrowLeft, Sun } from "lucide-react";
+import { ArrowLeft, ChevronDown, Sun } from "lucide-react";
+import styles from "../global-hub.module.css";
 
-export const PILLAR_NAV = [
+const PILLAR_NAV = [
   { slug: "science-vault", label: "01. Beyond the Spa" },
   { slug: "diagnostics", label: "02. Prakriti Lab" },
   { slug: "gut-brain-pharmacology", label: "03. Gut-Brain & Herbs" },
@@ -13,44 +11,35 @@ export const PILLAR_NAV = [
 ];
 
 export default function PillarTopNav({ activeSlug }: { activeSlug: string }) {
-  return (
-    <div className="bg-surface/90 backdrop-blur-md border-b border-surfaceBorder sticky top-14 z-30 py-3 px-4 sm:px-6">
-      <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/atreya"
-            className="inline-flex items-center gap-2 text-xs font-bold text-primary hover:underline"
-          >
-            <ArrowLeft className="w-4 h-4" /> Command Center
-          </Link>
-          <span className="text-foreground/30">•</span>
-          <Link
-            href="/dinacharya"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline"
-          >
-            <Sun className="w-3.5 h-3.5" /> Daily Routine (Dinacharya)
-          </Link>
-        </div>
+  const pillarLinks = PILLAR_NAV.map(({ slug, label }) => (
+    <li key={slug}>
+      <Link
+        href={`/atreya/${slug}`}
+        aria-current={activeSlug === slug ? "page" : undefined}
+        className={styles.moduleNavLink}
+      >
+        {label}
+      </Link>
+    </li>
+  ));
 
-        <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-hide">
-          {PILLAR_NAV.map((item) => {
-            const active = activeSlug === item.slug;
-            return (
-              <Link
-                key={item.slug}
-                href={`/atreya/${item.slug}`}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap border transition-all ${
-                  active
-                    ? "bg-primary text-white border-primary shadow-sm"
-                    : "bg-background text-foreground/70 border-surfaceBorder hover:text-foreground hover:border-primary/40"
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+  return (
+    <nav aria-label="Global Hub modules" className={styles.navigation}>
+      <div className={`${styles.shell} py-1`}>
+        <div className="flex flex-wrap gap-x-5">
+          <Link href="/atreya" className={styles.utilityLink}>
+            <ArrowLeft size={16} className="shrink-0" aria-hidden="true" /> Command Center
+          </Link>
+          <Link href="/dinacharya" className={styles.utilityLink}>
+            <Sun size={16} className="shrink-0" aria-hidden="true" /> Daily Routine (Dinacharya)
+          </Link>
         </div>
+        <details className={`${styles.moduleMenu} border-t border-surfaceBorder lg:hidden`}>
+          <summary>5 Clinical Pillars <ChevronDown size={17} aria-hidden="true" /></summary>
+          <ul className="grid gap-1 pb-2 sm:grid-cols-2">{pillarLinks}</ul>
+        </details>
+        <ul className="hidden flex-wrap gap-1 border-t border-surfaceBorder py-1 lg:flex">{pillarLinks}</ul>
       </div>
-    </div>
+    </nav>
   );
 }

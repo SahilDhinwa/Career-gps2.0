@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import LessonActions from "./LessonActions";
 import { AYURVEDA_BASICS_PATH } from "../../../lib/analytics/ayurveda-basics";
+import styles from "../global-hub.module.css";
 
 const title = "Ayurveda Basics: The Three Doshas";
 const description = "A free English lesson on Vata, Pitta and Kapha and how to read traditional Ayurveda terminology.";
@@ -24,33 +25,33 @@ const doshas = [
 
 export default function AyurvedaBasicsPage() {
   return (
-    <article className="mx-auto max-w-4xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
-      <Link href="/atreya" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primaryText hover:underline">
+    <article className={styles.lesson}>
+      <Link href="/atreya" className={styles.utilityLink}>
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> ATREYA Global Portal
       </Link>
 
-      <header className="mt-5 rounded-2xl border border-surfaceBorder bg-surface px-5 py-8 sm:px-9 sm:py-10">
-        <p className="mb-3 text-sm font-semibold text-primaryText">Free beginner lesson</p>
-        <h1 className="text-balance font-heading text-3xl font-bold sm:text-5xl">{title}</h1>
-        <p className="mt-4 max-w-2xl leading-relaxed text-foreground/80">
+      <header className={styles.intro + " mt-3"}>
+        <span className={styles.label + " mb-3 inline-block"}>Free beginner lesson</span>
+        <h1 className={styles.introTitle}>{title}</h1>
+        <p className="mt-4">
           Ayurveda is a traditional system of medicine that originated in India. Many of its classical texts describe bodily functions using three concepts called <em>doshas</em>. Together, they are known as <em>tridosha</em>.
         </p>
       </header>
 
       <section aria-labelledby="dosha-heading" className="mt-8">
-        <h2 id="dosha-heading" className="font-heading text-2xl font-bold">What do the terms mean?</h2>
+        <h2 id="dosha-heading" className="text-2xl sm:text-3xl">What do the terms mean?</h2>
         <dl className="mt-4 grid gap-3 sm:grid-cols-3">
           {doshas.map(({ name, description }) => (
-            <div key={name} className="rounded-xl border border-surfaceBorder bg-surface p-5">
+            <div key={name} className="rounded-xl border border-surfaceBorder bg-surface p-4 sm:p-5">
               <dt className="font-heading text-xl font-bold">{name}</dt>
-              <dd className="mt-2 text-sm leading-relaxed text-foreground/80">{description}</dd>
+              <dd className="mt-2 text-sm leading-relaxed text-[var(--hub-muted)]">{description}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      <section aria-labelledby="evidence-heading" className="mt-8">
-        <h2 id="evidence-heading" className="font-heading text-2xl font-bold">How to read a traditional claim</h2>
+      <section aria-labelledby="evidence-heading" className={styles.reading + " mt-8"}>
+        <h2 id="evidence-heading" className="text-2xl sm:text-3xl">How to read a traditional claim</h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-foreground/80">
           A passage linking Pitta with digestion describes the traditional framework. A claim that a particular treatment improves a digestive condition needs separate clinical evidence for that specific treatment and condition. Keep this distinction in mind when comparing an Ayurvedic text with a modern research paper.
         </p>

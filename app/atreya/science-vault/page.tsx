@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import PillarTopNav from "../_components/PillarTopNav";
+import styles from "../global-hub.module.css";
 
 const XRAY_CARDS = [
   {
@@ -38,26 +39,26 @@ export default function PillarOneScienceVaultPage() {
     );
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
+    <div data-hub-tone="science">
       <PillarTopNav activeSlug="science-vault" />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 space-y-12">
+      <div className={styles.moduleShell}>
         {/* Header */}
-        <div className="bg-surface border border-surfaceBorder rounded-2xl p-6 sm:p-10 shadow-sm">
-          <span className="inline-block text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-primary/15 text-primary border border-primary/30 mb-4">
+        <header className={styles.intro}>
+          <span className={styles.label + " mb-3 inline-block"}>
             Pillar 01 • Phase 1 Research Monograph
           </span>
-          <h1 className="font-heading text-3xl sm:text-5xl font-bold text-foreground mb-4">
+          <h1 className={styles.introTitle + " mb-4"}>
             Beyond the Spa: The Clinical Reality of Ayurvedic Internal Medicine
           </h1>
-          <p className="text-foreground/70 text-sm sm:text-base font-medium">
+          <p>
             <strong>Authors:</strong> ATREYA Med Research Division •{" "}
             <strong>Primary Canon:</strong> Charaka Samhita (Sutrasthana &amp; Chikitsasthana) &amp; Ashtanga Hridaya
           </p>
-        </div>
+        </header>
 
         {/* Full Readable Research Article */}
-        <article className="bg-surface border border-surfaceBorder rounded-2xl p-6 sm:p-10 space-y-6 shadow-sm">
+        <article className={styles.panel + " " + styles.reading + " space-y-6"}>
           <h2 className="font-heading text-2xl font-bold text-foreground border-b border-surfaceBorder pb-3">
             1. Abstract: How a 5,000-Year-Old Medical System Was Diluted Abroad
           </h2>
@@ -79,7 +80,7 @@ export default function PillarOneScienceVaultPage() {
         {/* Interactive Clinical X-Ray Decoder */}
         <div className="space-y-6">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-primary mb-1">
+            <p className="text-xs font-bold uppercase tracking-widest text-primaryText mb-1">
               Interactive Mechanism Lab
             </p>
             <h2 className="font-heading text-2xl sm:text-3xl font-bold text-foreground">
@@ -92,7 +93,7 @@ export default function PillarOneScienceVaultPage() {
             return (
               <div
                 key={i}
-                className="bg-surface border border-surfaceBorder rounded-2xl p-6 sm:p-8 shadow-sm"
+                className={styles.panel}
               >
                 <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
                   <h3 className="font-heading text-xl sm:text-2xl font-bold text-foreground">
@@ -100,21 +101,22 @@ export default function PillarOneScienceVaultPage() {
                   </h3>
                   <button
                     type="button"
+                    aria-expanded={isOpen}
                     onClick={() => toggleXray(i)}
-                    className="px-4 py-2 rounded-lg bg-primary text-white text-xs font-bold uppercase tracking-wider cursor-pointer hover:bg-primaryHover transition-colors"
+                    className="min-h-11 px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold cursor-pointer hover:bg-primaryHover transition-colors"
                   >
                     {isOpen ? "Hide Clinical X-Ray" : "Show Clinical X-Ray"}
                   </button>
                 </div>
-                <p className="text-xs sm:text-sm text-foreground/65 font-medium mb-4">
+                <p className="text-xs sm:text-sm text-[var(--hub-muted)] font-medium mb-4">
                   <strong>Common Western Perception:</strong> {card.spaMyth}
                 </p>
                 {isOpen && (
                   <div className="p-5 rounded-xl bg-background border border-surfaceBorder space-y-2">
-                    <p className="text-xs font-bold text-amber-800 dark:text-[#D4AF37]">
+                    <p className="text-xs font-bold text-primaryText">
                       Classical Reference: {card.sutra}
                     </p>
-                    <p className="text-sm text-foreground/85 leading-relaxed">
+                    <p className="text-sm text-[var(--hub-muted)] leading-relaxed">
                       <strong>Neuro-Physiological Mechanism:</strong> {card.mechanism}
                     </p>
                   </div>
@@ -128,7 +130,7 @@ export default function PillarOneScienceVaultPage() {
         <div className="pt-6 border-t border-surfaceBorder flex justify-end">
           <Link
             href="/atreya/diagnostics"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold uppercase tracking-wider hover:bg-primaryHover transition-all"
+            className="inline-flex items-center min-h-11 gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primaryHover transition-colors"
           >
             <span>Continue to Pillar 02: Prakriti &amp; Agni Lab</span>
             <ArrowRight className="w-4 h-4" />

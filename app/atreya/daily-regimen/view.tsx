@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
+import styles from "../global-hub.module.css";
 import {
   ArrowLeft,
   ArrowRight,
@@ -512,25 +513,22 @@ export default function EngagingGlobalDinacharyaPage() {
   };
 
   return (
-    <div
-      className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300"
-      style={{ fontFamily: "var(--font-jakarta), sans-serif" }}
-    >
+    <div data-hub-tone="routine" className="pb-16">
       {/* ========================================================= */}
       {/* 1. COMPACT, ULTRA-CLEAN TOP NAVIGATION & PROGRESS BAR      */}
       {/* ========================================================= */}
-      <header className="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-surfaceBorder">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <header className={styles.navigation}>
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-4 px-4 py-1 sm:px-6">
           <Link
             href="/atreya"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-foreground/75 hover:text-primary transition-colors"
+            className={styles.utilityLink}
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Exit to Command Center</span>
           </Link>
 
           <div className="flex items-center gap-3">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-primary">
+            <span className={styles.label}>
               Step {currentStepIndex + 1} of {totalSteps}
             </span>
             <div className="w-24 sm:w-36 h-2 rounded-full bg-background border border-surfaceBorder overflow-hidden">
@@ -544,20 +542,22 @@ export default function EngagingGlobalDinacharyaPage() {
 
         {/* Horizontal Interactive Clock Timeline Bar */}
         <div className="border-t border-surfaceBorder/60 bg-background/50">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto scrollbar-hide">
+          <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-2 px-4 py-3 sm:px-6">
             {DINACHARYA_JOURNEY.map((item, idx) => {
               const isCurrent = idx === currentStepIndex;
               const isDone = completedSteps.includes(item.id);
               return (
                 <button
                   key={item.id}
+                  type="button"
+                  aria-current={isCurrent ? "step" : undefined}
                   onClick={() => goToStep(idx)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border cursor-pointer ${
+                  className={`flex items-center gap-1.5 rounded-lg border px-3 font-semibold transition-colors cursor-pointer ${styles.moduleChoice} ${
                     isCurrent
-                      ? "bg-primary text-white border-primary shadow-sm scale-105"
+                      ? "bg-primary text-white border-primary"
                       : isDone
-                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
-                      : "bg-surface text-foreground/65 border-surfaceBorder hover:border-primary/40"
+                      ? "bg-[var(--hub-wash)] text-primaryText border-surfaceBorder"
+                      : "bg-surface text-[var(--hub-muted)] border-surfaceBorder hover:border-primary/40"
                   }`}
                 >
                   {isDone && !isCurrent && <CheckCircle2 className="w-3 h-3" />}
@@ -576,28 +576,25 @@ export default function EngagingGlobalDinacharyaPage() {
 
         {/* Intro Context Pill */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-extrabold uppercase tracking-wider">
+          <div className={styles.label + " inline-flex flex-wrap items-center gap-2 rounded-lg bg-[var(--hub-wash)] px-3 py-2"}>
             <Clock className="w-3.5 h-3.5" />
             <span>{step.time}</span>
             <span>•</span>
             <span>{step.sanskrit}</span>
           </div>
 
-          <span className="text-xs font-medium text-foreground/55 italic">
+          <span className="text-sm font-medium italic text-[var(--hub-muted)]">
             Pronounced: &ldquo;{step.pronunciation}&rdquo;
           </span>
         </div>
 
         {/* MAIN STEP CARD */}
-        <div className="bg-surface border border-surfaceBorder rounded-3xl p-6 sm:p-10 shadow-lg relative overflow-hidden">
+        <div className={styles.panel}>
 
           {/* Editorial Title & Conversational Hook */}
           <div className="flex items-start justify-between gap-4 mb-6">
             <div>
-              <h1
-                className="text-2xl sm:text-4xl font-bold text-foreground leading-tight mb-3"
-                style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-              >
+              <h1 className={styles.introTitle + " mb-3"}>
                 {step.title}
               </h1>
               <p className="text-base sm:text-lg text-foreground/80 leading-relaxed font-medium">
@@ -605,7 +602,7 @@ export default function EngagingGlobalDinacharyaPage() {
               </p>
             </div>
 
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primaryText shrink-0">
               <StepIcon className="w-6 h-6 sm:w-7 sm:h-7" />
             </div>
           </div>
@@ -614,7 +611,7 @@ export default function EngagingGlobalDinacharyaPage() {
           <div className="p-4 sm:p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 mb-8 flex items-start gap-3.5">
             <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
             <div>
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block mb-0.5">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-primaryText block mb-0.5">
                 10-Second Actionable Takeaway
               </span>
               <p className="text-sm sm:text-base font-bold text-foreground leading-snug">
@@ -626,7 +623,7 @@ export default function EngagingGlobalDinacharyaPage() {
           {/* Optional Classical Shloka Pill (Clean & Collapsible-style) */}
           {step.shloka && (
             <div className="mb-8 p-4 rounded-2xl bg-background border border-surfaceBorder text-center">
-              <p className="text-xs sm:text-sm font-bold text-primary mb-1">
+              <p className="text-xs sm:text-sm font-bold text-primaryText mb-1">
                 &ldquo;{step.shloka.sanskrit}&rdquo;
               </p>
               <p className="text-xs text-foreground/70 italic">
@@ -638,11 +635,12 @@ export default function EngagingGlobalDinacharyaPage() {
           {/* ===================================================== */}
           {/* 3 BITE-SIZED TABS (Eliminates Wall of Text!)           */}
           {/* ===================================================== */}
-          <div className="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-background border border-surfaceBorder mb-6">
+          <div className="mb-6 grid gap-2 rounded-xl border border-surfaceBorder bg-background p-1.5 sm:grid-cols-3">
             <button
               type="button"
+              aria-pressed={activeTab === "habit"}
               onClick={() => setActiveTab("habit")}
-              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`py-2.5 min-h-11 px-3 rounded-lg text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                 activeTab === "habit"
                   ? "bg-primary text-white shadow-sm"
                   : "text-foreground/70 hover:text-foreground"
@@ -654,8 +652,9 @@ export default function EngagingGlobalDinacharyaPage() {
 
             <button
               type="button"
+              aria-pressed={activeTab === "science"}
               onClick={() => setActiveTab("science")}
-              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`py-2.5 min-h-11 px-3 rounded-lg text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                 activeTab === "science"
                   ? "bg-primary text-white shadow-sm"
                   : "text-foreground/70 hover:text-foreground"
@@ -667,10 +666,11 @@ export default function EngagingGlobalDinacharyaPage() {
 
             <button
               type="button"
+              aria-pressed={activeTab === "safety"}
               onClick={() => setActiveTab("safety")}
-              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`py-2.5 min-h-11 px-3 rounded-lg text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                 activeTab === "safety"
-                  ? "bg-rose-500 text-white shadow-sm"
+                  ? "bg-rose-800 text-white"
                   : "text-foreground/70 hover:text-foreground"
               }`}
             >
@@ -687,7 +687,7 @@ export default function EngagingGlobalDinacharyaPage() {
                   key={i}
                   className="p-5 rounded-2xl bg-background/80 border border-surfaceBorder"
                 >
-                  <h3 className="text-sm sm:text-base font-extrabold text-primary mb-1.5">
+                  <h3 className="text-sm sm:text-base font-extrabold text-primaryText mb-1.5">
                     {pt.label}
                   </h3>
                   <p className="text-sm sm:text-base text-foreground/85 leading-relaxed">
@@ -700,7 +700,7 @@ export default function EngagingGlobalDinacharyaPage() {
               {step.hasPrakritiWidget && (
                 <div className="p-5 rounded-2xl bg-background border-2 border-primary/30 mt-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-primary">
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-primaryText">
                       Interactive Matcher: Best Workout for Your Body Type
                     </span>
                     <div className="flex gap-1.5">
@@ -742,19 +742,19 @@ export default function EngagingGlobalDinacharyaPage() {
               {step.hasPowderTable && (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                   <div className="p-3.5 rounded-xl bg-background border border-surfaceBorder text-xs">
-                    <strong className="text-primary block mb-1">
+                    <strong className="text-primaryText block mb-1">
                       1. Udvartana (Fat-Melting)
                     </strong>
                     Dry herbal powders (Triphala/Musta) rubbed upward to tone skin and reduce Kapha/cellulite.
                   </div>
                   <div className="p-3.5 rounded-xl bg-background border border-surfaceBorder text-xs">
-                    <strong className="text-primary block mb-1">
+                    <strong className="text-primaryText block mb-1">
                       2. Udgharshana (Deep Scrub)
                     </strong>
                     Coarse dry powder friction (no oil) to unclog pores and stop itching/sweat odor.
                   </div>
                   <div className="p-3.5 rounded-xl bg-background border border-surfaceBorder text-xs">
-                    <strong className="text-primary block mb-1">
+                    <strong className="text-primaryText block mb-1">
                       3. Utsadana (Glow Paste)
                     </strong>
                     Herbal powder mixed with oil/milk for dry Vata skin to restore deep radiance.
@@ -772,7 +772,7 @@ export default function EngagingGlobalDinacharyaPage() {
                   key={i}
                   className="p-5 rounded-2xl bg-primary/5 border border-primary/25"
                 >
-                  <h3 className="text-sm sm:text-base font-extrabold text-primary mb-1.5">
+                  <h3 className="text-sm sm:text-base font-extrabold text-primaryText mb-1.5">
                     {pt.label}
                   </h3>
                   <p className="text-sm sm:text-base text-foreground/85 leading-relaxed">
@@ -842,7 +842,7 @@ export default function EngagingGlobalDinacharyaPage() {
                 </button>
                 <Link
                   href="/atreya"
-                  className="px-6 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider inline-flex items-center justify-center gap-2 shadow-md"
+                  className="px-6 py-4 rounded-xl bg-primary hover:bg-primaryHover text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider inline-flex items-center justify-center gap-2 shadow-md"
                 >
                   <CheckCircle2 className="w-4 h-4" /> Complete &amp; Return to ATREYA
                 </Link>

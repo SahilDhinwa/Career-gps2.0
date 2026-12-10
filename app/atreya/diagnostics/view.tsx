@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import PillarTopNav from "../_components/PillarTopNav";
+import styles from "../global-hub.module.css";
 
 type Dosha = "Vata" | "Pitta" | "Kapha";
 
@@ -84,24 +85,24 @@ export default function PillarTwoDiagnosticsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
+    <div data-hub-tone="constitution">
       <PillarTopNav activeSlug="diagnostics" />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 space-y-12">
-        <div className="bg-surface border border-surfaceBorder rounded-2xl p-6 sm:p-10 shadow-sm">
-          <span className="inline-block text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-primary/15 text-primary border border-primary/30 mb-4">
+      <div className={styles.moduleShell}>
+        <header className={styles.intro}>
+          <span className={styles.label + " mb-3 inline-block"}>
             Pillar 02 • Phase 1 Research &amp; Diagnostic Lab
           </span>
-          <h1 className="font-heading text-3xl sm:text-5xl font-bold text-foreground mb-4">
+          <h1 className={styles.introTitle + " mb-4"}>
             Decoding Prakriti: The Original Personalized Medicine
           </h1>
-          <p className="text-foreground/70 text-sm sm:text-base font-medium">
+          <p>
             How Ayurvedic Phenotyping (Charaka Vimanasthana Ch. 8) Anticipated Modern Ayurgenomics and Pharmacogenetics by Three Millennia
           </p>
-        </div>
+        </header>
 
         {/* Full Research Article */}
-        <article className="bg-surface border border-surfaceBorder rounded-2xl p-6 sm:p-10 space-y-5 shadow-sm">
+        <article className={styles.panel + " " + styles.reading + " space-y-5"}>
           <h2 className="font-heading text-2xl font-bold text-foreground border-b border-surfaceBorder pb-3">
             1. Why &ldquo;One-Size-Fits-All&rdquo; Nutrition and Medicine Fail
           </h2>
@@ -114,11 +115,11 @@ export default function PillarTwoDiagnosticsPage() {
         </article>
 
         {/* 5-Parameter Interactive Prakriti & Agni Diagnostic Lab */}
-        <div className="bg-surface border border-surfaceBorder rounded-2xl p-6 sm:p-10 shadow-sm">
+        <div className={styles.panel}>
           <h2 className="font-heading text-2xl sm:text-3xl font-bold text-foreground mb-2">
             5-Parameter Clinical Prakriti &amp; Agni Assessment
           </h2>
-          <p className="text-sm text-foreground/70 mb-8">
+          <p className="text-sm text-[var(--hub-muted)] mb-8">
             Select your lifelong baseline traits across all 5 classical clinical domains below to generate your constitutional synthesis:
           </p>
 
@@ -136,13 +137,14 @@ export default function PillarTwoDiagnosticsPage() {
                     <button
                       key={opt.d}
                       type="button"
+                      aria-pressed={diag[group.key] === opt.d}
                       onClick={() =>
                         setDiag((prev) => ({ ...prev, [group.key]: opt.d }))
                       }
-                      className={`w-full text-left p-3 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                      className={`${styles.moduleChoice} w-full rounded-lg border p-3 text-left font-semibold transition-colors cursor-pointer ${
                         diag[group.key] === opt.d
                           ? "bg-primary text-white border-primary"
-                          : "bg-surface text-foreground/75 border-surfaceBorder hover:border-primary/40"
+                          : "bg-surface text-[var(--hub-muted)] border-surfaceBorder hover:border-primary/40"
                       }`}
                     >
                       {opt.text}
@@ -156,10 +158,10 @@ export default function PillarTwoDiagnosticsPage() {
           {/* Diagnostic Result Output */}
           <div className="p-6 sm:p-8 rounded-xl bg-background border-2 border-primary/50">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-surfaceBorder">
-              <span className="text-xs font-bold uppercase tracking-widest text-primary">
+              <span className="text-xs font-bold uppercase tracking-widest text-primaryText">
                 Clinical Prakriti Readout
               </span>
-              <span className="text-xs font-bold text-foreground/70">
+              <span className="text-xs font-bold text-[var(--hub-muted)]">
                 Score: Vata ({prakritiResult.tally.Vata}) • Pitta ({prakritiResult.tally.Pitta}) • Kapha ({prakritiResult.tally.Kapha})
               </span>
             </div>
@@ -182,7 +184,7 @@ export default function PillarTwoDiagnosticsPage() {
           </Link>
           <Link
             href="/atreya/gut-brain-pharmacology"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-white text-xs sm:text-sm font-bold uppercase tracking-wider hover:bg-primaryHover transition-all"
+            className="inline-flex items-center min-h-11 gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primaryHover transition-colors"
           >
             <span>Pillar 03: Gut-Brain &amp; Herbs</span>
             <ArrowRight className="w-4 h-4" />
