@@ -1,6 +1,39 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+test("a beginner can adapt a sample day activity before saving it to the planner", async ({ page }, testInfo) => {
+  test.skip(![375, 1280].includes(testInfo.project.use.viewport?.width ?? 0));
+  test.setTimeout(60_000);
+  await page.route("**/api/events", (route) => route.fulfill({ status: 202, json: { accepted: true } }));
+  await page.goto("/atreya");
+  await expect(page.getByRole("heading", { name: "Ayurveda for everyday life" })).toBeVisible();
+  await page.getByRole("link", { name: "Explore a sample day", exact: true }).click();
+  await page.getByRole("radio", { name: "Midday", exact: true }).check();
+  await expect(page.getByRole("heading", { name: "Make time for a meal break" })).toBeVisible();
+  await page.getByRole("link", { name: "Try this in my planner" }).click();
+  await expect(page).toHaveURL(/\/dinacharya\?example=midday#add-activity$/);
+  await expect(page.getByLabel("Activity name")).toHaveValue("Make time for a meal break");
+  await expect(page.getByLabel("Start time")).toHaveValue("12:30");
+  await expect(page.getByLabel("Time of day")).toHaveValue("daywork");
+  const saved = () => page.evaluate(() => localStorage.getItem("atreya-routine-v1") ?? "");
+  expect(await saved()).not.toContain("Make time for a meal break");
+  await page.getByLabel("Activity name").fill("Lunch between lectures");
+  await page.getByRole("button", { name: "Add to plan" }).click();
+  await expect(page.getByText("Lunch between lectures added.")).toBeVisible();
+  await expect(page).toHaveURL(/\/dinacharya#add-activity$/);
+  await expect(page.getByLabel("Activity name")).toHaveValue("");
+  expect(await saved()).toContain("Lunch between lectures");
+
+  await page.goto("/dinacharya?example=evening#add-activity");
+  await expect(page.getByLabel("Activity name")).toHaveValue("Get one thing ready for tomorrow");
+  await page.getByRole("button", { name: "Clear example" }).click();
+  await expect(page.getByLabel("Activity name")).toHaveValue("");
+  expect(await saved()).not.toContain("Get one thing ready for tomorrow");
+  await page.goto("/dinacharya?example=unknown#add-activity");
+  await expect(page.getByLabel("Activity name")).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Clear example" })).toHaveCount(0);
+});
+
 test("the old address opens one usable planner with the saved checklist and activities", async ({ page }, testInfo) => {
   test.skip(![320, 375, 1280].includes(testInfo.project.use.viewport?.width ?? 0));
   test.setTimeout(60_000);

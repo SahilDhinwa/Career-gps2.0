@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import LessonActions from "./LessonActions";
 import { AYURVEDA_BASICS_PATH } from "../../../lib/analytics/ayurveda-basics";
+import { STARTER_REFERENCES } from "../../../lib/content/ayurveda-starter";
 import styles from "../global-hub.module.css";
 
 const title = "Ayurveda Basics: The Three Doshas";
@@ -18,9 +19,9 @@ export const metadata: Metadata = {
 };
 
 const doshas = [
-  { name: "Vata", description: "Associated with movement. Classical texts use Vata when discussing processes such as breathing and bodily motion." },
-  { name: "Pitta", description: "Associated with transformation. Digestion is a common example when learning how classical texts use Pitta." },
-  { name: "Kapha", description: "Associated with stability and cohesion. Classical descriptions link Kapha with support and lubrication." },
+  { name: "Vata", meaning: "Movement", description: "Think of taking a breath or walking across a room. Classical Ayurveda describes bodily motion using Vata." },
+  { name: "Pitta", meaning: "Transformation", description: "Think of what happens to food after a meal. Digestion is an example of transformation in the classical framework." },
+  { name: "Kapha", meaning: "Stability and cohesion", description: "Think of the body’s structure giving it support as you stand. In classical Ayurveda, Kapha is associated with support and cohesion." },
 ];
 
 export default function AyurvedaBasicsPage() {
@@ -34,16 +35,17 @@ export default function AyurvedaBasicsPage() {
         <span className={styles.label + " mb-3 inline-block"}>Free beginner lesson</span>
         <h1 className={styles.introTitle}>{title}</h1>
         <p className="mt-4">
-          Ayurveda is a traditional system of medicine that originated in India. Many of its classical texts describe bodily functions using three concepts called <em>doshas</em>. Together, they are known as <em>tridosha</em>.
+          Think of three everyday things your body does. It moves, digests food, and holds itself steady. Ayurveda is a traditional system of medicine from India that uses three concepts called <em>doshas</em> to describe patterns such as these. Together, the three are called <em>tridosha</em>.
         </p>
       </header>
 
       <section aria-labelledby="dosha-heading" className="mt-8">
         <h2 id="dosha-heading" className="text-2xl sm:text-3xl">What do the terms mean?</h2>
         <dl className="mt-4 grid gap-3 sm:grid-cols-3">
-          {doshas.map(({ name, description }) => (
+          {doshas.map(({ name, meaning, description }) => (
             <div key={name} className="rounded-xl border border-surfaceBorder bg-surface p-4 sm:p-5">
               <dt className="font-heading text-xl font-bold">{name}</dt>
+              <dd className={styles.label + " mt-1"}>{meaning}</dd>
               <dd className="mt-2 text-sm leading-relaxed text-[var(--hub-muted)]">{description}</dd>
             </div>
           ))}
@@ -58,7 +60,7 @@ export default function AyurvedaBasicsPage() {
         <p className="mt-3 text-sm text-foreground/80">This lesson introduces vocabulary for study. For personal medical decisions, speak with a qualified health professional.</p>
         <ul className="mt-4 space-y-2 text-sm">
           <li><a className="font-semibold text-primaryText underline underline-offset-4" href="https://www.who.int/publications/b/55789">WHO international standard terminology on Ayurveda</a></li>
-          <li><a className="font-semibold text-primaryText underline underline-offset-4" href="https://www.nccih.nih.gov/health/ayurvedic-medicine-in-depth">NCCIH overview of Ayurveda · evidence and safety</a></li>
+          <li><a className="font-semibold text-primaryText underline underline-offset-4" href={STARTER_REFERENCES.overview.href}>{STARTER_REFERENCES.overview.label} · evidence and safety</a></li>
         </ul>
       </section>
 

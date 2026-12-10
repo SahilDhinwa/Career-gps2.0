@@ -81,6 +81,14 @@ export default function LessonActions() {
         </form>
       </section>
 
+      {result === "correct" && (
+        <section aria-labelledby="try-routine-heading" className={styles.panel + " mt-6"}>
+          <h2 id="try-routine-heading" className="text-xl">Try a daily routine</h2>
+          <p className="mt-2 text-[var(--hub-muted)]">Explore an example from morning, midday, or evening and adapt it in the free planner.</p>
+          <Link href="/atreya#daily-protocol" className={styles.action + " mt-4"}>Explore a sample day</Link>
+        </section>
+      )}
+
       {result === "correct" && ayurvedaBasicsMetricsEnabled && (
         <section aria-labelledby="course-heading" data-hub-tone="routine" className={styles.feature + " mt-6"}>
           <h2 id="course-heading" className="font-heading text-xl font-bold">Interested in a beginner Dinacharya course?</h2>

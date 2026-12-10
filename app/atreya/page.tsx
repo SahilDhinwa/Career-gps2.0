@@ -1,47 +1,50 @@
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, Leaf, Move, Stethoscope } from "lucide-react";
+import { AYURVEDA_BASICS_PATH } from "../../lib/analytics/ayurveda-basics";
+import { isClinicallyApproved, type ClinicalModuleId } from "../../lib/clinical/review-status";
+import { GLOBAL_HUB_DESCRIPTION, GLOBAL_HUB_PATH, GLOBAL_HUB_TITLE, STARTER_REFERENCES } from "../../lib/content/ayurveda-starter";
+import SampleDay from "./_components/SampleDay";
 import styles from "./global-hub.module.css";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Globe,
-  Microscope,
-  Activity,
-  FlaskConical,
-  GitMerge,
-  Users,
-  Stethoscope,
-  CheckCircle2,
-  Sun,
-  Clock,
-  Eye,
-  ShieldAlert,
-  CalendarClock,
-} from "lucide-react";
 
-const STRATEGIC_PHASES = [
+const heroImage = "/ayurveda-everyday-life.webp";
+
+export const metadata: Metadata = {
+  title: GLOBAL_HUB_TITLE,
+  description: GLOBAL_HUB_DESCRIPTION,
+  alternates: { canonical: GLOBAL_HUB_PATH },
+  openGraph: {
+    type: "website",
+    siteName: "ATREYA Med",
+    title: GLOBAL_HUB_TITLE,
+    description: GLOBAL_HUB_DESCRIPTION,
+    url: GLOBAL_HUB_PATH,
+    images: [heroImage],
+  },
+};
+
+const FAMILIAR_TOPICS = [
   {
-    step: "01",
-    phase: "MONTHS 1–6",
-    status: "ACTIVE NOW",
-    title: "Establish Scientific Authority",
-    desc: "Translate classical Sanskrit Samhitas into peer-grade biomedical language. Demonstrate Ayurveda as a 5,000-year-old clinical science through evidence-based monographs and diagnostic profilers.",
-    pillarsIncluded: "Powers Pillars 01, 02 & 03",
+    title: "Yoga and movement",
+    description: "You may know yoga from a class or a video. Yoga and Ayurveda both have Indian roots and their own histories. Familiar movements can help you picture what classical Ayurveda means when it talks about activity in daily life.",
+    reference: STARTER_REFERENCES.yoga,
+    icon: Move,
+    tone: "constitution",
   },
   {
-    step: "02",
-    phase: "MONTHS 6–12",
-    status: "CURRICULUM OPEN",
-    title: "Gateway Clinical Education",
-    desc: "Replace commercialized 200-hour 'spa certificates' with rigorous training in Tridosha physiology, Sapta Dhatu tissue kinetics, Srotas micro-channels, and Shatkriyakala pathogenesis.",
-    pillarsIncluded: "Powers Pillar 04",
+    title: "Turmeric in the kitchen",
+    description: "Turmeric is a cooking spice that also appears in Ayurvedic preparations. A study of a concentrated curcumin supplement answers a different question from how the spice is used in a meal.",
+    reference: STARTER_REFERENCES.turmeric,
+    icon: Leaf,
+    tone: "routine",
   },
   {
-    step: "03",
-    phase: "YEAR 2 & BEYOND",
-    status: "ECOSYSTEM EXPANSION",
-    title: "The Global Vaidya Movement",
-    desc: "Host digital clinical symposiums, case-study debates, and research exchanges connecting authentic BAMS doctors and Vaidyas in India directly with international medical learners.",
-    pillarsIncluded: "Powers Pillar 05",
+    title: "Massage and wellness",
+    description: "You may have first seen the word Ayurveda on a spa menu. Massage is one practice people encounter. Ayurveda also includes a tradition of thinking about food, activity, and daily routines.",
+    reference: STARTER_REFERENCES.wellness,
+    icon: BookOpen,
+    tone: "herbs",
   },
 ];
 
@@ -49,105 +52,81 @@ const GLOBAL_PILLARS = [
   {
     slug: "science-vault",
     tone: "science",
-    number: "01",
-    phaseTag: "Phase 1 • Research Vault",
-    title: "Beyond the Spa: Clinical Science Vault",
-    subtitle: "Research Monograph + Interactive Neuro-Physiological X-Ray Lab",
-    desc: "Read our flagship paper 'Beyond the Spa: The Clinical Reality of Ayurvedic Internal Medicine' and inspect the trigeminal, vagal, and HPA-axis mechanisms behind Shirodhara, Abhyanga, and Nasya.",
+    title: "Clinical Science Vault",
+    description: "Classical references and proposed mechanisms for traditional practices.",
     cta: "Open Science Vault",
-    highlights: ["Full Research Paper", "3 Interactive X-Ray Decoders", "Samhita Citations"],
-    icon: Microscope,
-    spanFull: false,
+    review: null,
   },
   {
     slug: "diagnostics",
     tone: "constitution",
-    number: "02",
-    phaseTag: "Phase 1 • Precision Medicine",
-    title: "Prakriti, Vikriti & Agni Diagnostic Lab",
-    subtitle: "Research Monograph + Charaka Vimanasthana Clinical Profiler",
-    desc: "Read 'Decoding Prakriti: The Original Personalized Medicine' (genomic & epigenetic correlations) and run a multi-parameter constitutional and metabolic fire (Jatharagni) assessment.",
-    cta: "Launch Diagnostic Lab",
-    highlights: ["Epigenetics Paper", "5-Step Clinical Profiler", "Pathya Regimen Output"],
-    icon: Activity,
-    spanFull: false,
+    title: "Prakriti, Vikriti and Agni Lab",
+    description: "Study material on classical concepts of constitution and digestion.",
+    cta: "Open Prakriti Lab",
+    review: "diagnostics",
   },
   {
     slug: "gut-brain-pharmacology",
     tone: "herbs",
-    number: "03",
-    phaseTag: "Phase 1 • Enteric & Herbal Science",
-    title: "The Gut-Brain Axis & Dravyaguna Lab",
-    subtitle: "Enteric Neurology Paper + Classical Anupana Pharmacokinetics",
-    desc: "Explore 'The Gut-Brain Axis: What Ayurveda Knew 3,000 Years Ago' (linking Grahani, Ama, and Prana Vata to the microbiome) plus why herbs like Ashwagandha and Brahmi require specific lipid carriers.",
+    title: "The Gut-Brain Axis and Dravyaguna",
+    description: "A closer look at classical herbal categories and related research questions.",
     cta: "Explore Pharmacology Vault",
-    highlights: ["Gut-Brain Research Paper", "Rasa-Virya-Vipaka Matrix", "Anupana Carrier Science"],
-    icon: FlaskConical,
-    spanFull: false,
+    review: null,
   },
   {
     slug: "gateway-curriculum",
     tone: "course",
-    number: "04",
-    phaseTag: "Phase 2 • Gateway Course",
     title: "Foundations of Clinical Ayurveda",
-    subtitle: "4-Module Structured Syllabus + Tactical Pathogenesis Flowcharts",
-    desc: "Our flagship international curriculum stripping away commercial fluff. Master Dosha subtypes, the 7 Dhatu tissue transformations, Srotas pathology, and the 6 stages of Shatkriyakala.",
-    cta: "Open Course & Flowcharts",
-    highlights: ["4 Core Syllabus Modules", "Interactive Shatkriyakala Map", "Self-Assessment Checklists"],
-    icon: GitMerge,
-    spanFull: false,
+    description: "A structured syllabus on classical concepts, with flowcharts and a lesson tracker.",
+    cta: "Open Gateway Course",
+    review: "gateway-curriculum",
   },
   {
     slug: "global-symposium",
     tone: "symposium",
-    number: "05",
-    phaseTag: "Phase 3 • 8 Specialties & Community",
-    title: "Ashtanga Specialties & Indo-Global Vaidya Symposiums",
-    subtitle: "The 8 Hospital Departments of Classical Ayurveda + Live Case Exchanges",
-    desc: "Inspect all 8 classical branches—including Acharya Sushruta's reconstructive surgery (Shalya Tantra), internal medicine (Kayachikitsa), and toxicology—and join clinical dialogues with Indian BAMS scholars.",
-    cta: "Enter Specialties & Symposium Hub",
-    highlights: ["All 8 Ashtanga Faculties", "Sushruta Surgical Instruments", "Indo-Global Case Rounds"],
-    icon: Users,
-    spanFull: true,
+    title: "Ashtanga Specialties and Symposiums",
+    description: "Explore the eight classical branches of Ayurveda and the symposium plans.",
+    cta: "Open Specialties and Symposiums",
+    review: null,
+  },
+] as const satisfies readonly {
+  slug: string;
+  tone: string;
+  title: string;
+  description: string;
+  cta: string;
+  review: ClinicalModuleId | null;
+}[];
+
+const STRATEGIC_PHASES = [
+  {
+    step: "01",
+    phase: "MONTHS 1–6",
+    title: "Establish Scientific Authority",
+    description: "Develop research monographs, translations, and interactive learning tools for the first three clinical pillars.",
+  },
+  {
+    step: "02",
+    phase: "MONTHS 6–12",
+    title: "Gateway Clinical Education",
+    description: "Develop a structured curriculum covering doshas, tissues, channels, and the classical stages of disease.",
+  },
+  {
+    step: "03",
+    phase: "YEAR 2 & BEYOND",
+    title: "The Global Vaidya Movement",
+    description: "Develop digital symposiums, case discussions, and research exchanges with BAMS doctors and international learners.",
   },
 ];
 
-const DAILY_SCHEDULE_HIGHLIGHTS = [
-  {
-    time: "04:30 – 06:00 AM",
-    title: "Circadian Awakening",
-    detail: "Brahma Muhurta cortisol-serotonin sync, Usha Jalapana hydration & autonomic bowel clearance.",
-    icon: Sun,
-  },
-  {
-    time: "06:00 – 07:00 AM",
-    title: "8 Cranial & Sensory Protocols",
-    detail: "Botanical oral care, copper lingual debridement, Anu Taila nasal neuro-prophylaxis & oil pulling.",
-    icon: Eye,
-  },
-  {
-    time: "07:00 – 08:30 AM",
-    title: "Somatic & Dermal Conditioning",
-    detail: "Transdermal Abhyanga lipid massage, Ardhashakti calibrated exercise & Pratiloma powder friction.",
-    icon: Activity,
-  },
-  {
-    time: "ALL-DAY DEFENSE",
-    title: "Modern Toxicology vs. Samhita",
-    detail: "Evidence-based critiques of SLS cleansers, Chlorhexidine rinses, Gutkha/OSMF & aluminum deodorants.",
-    icon: ShieldAlert,
-  },
+const SECTION_LINKS = [
+  { href: "#daily-protocol", label: "Sample day" },
+  { href: "#familiar-topics", label: "Familiar topics" },
+  { href: "#clinical-pillars", label: "Go deeper" },
 ];
 
-const HUB_SECTION_LINKS = [
-  { href: "#daily-protocol", label: "Daily Routine (Dinacharya)" },
-  { href: "#clinical-pillars", label: "5 Clinical Pillars" },
-  { href: "#roadmap", label: "3-Phase Roadmap" },
-];
-
-export default function AyurvedaGlobalMasterPage() {
-  const sectionLinks = HUB_SECTION_LINKS.map(({ href, label }) => (
+export default function AyurvedaGlobalPage() {
+  const sectionLinks = SECTION_LINKS.map(({ href, label }) => (
     <a key={href} href={href} className={styles.utilityLink}>{label}</a>
   ));
 
@@ -160,7 +139,7 @@ export default function AyurvedaGlobalMasterPage() {
           </Link>
           <div className="hidden flex-wrap gap-x-5 lg:flex">{sectionLinks}</div>
           <Link href="/bams-scholar" className={styles.utilityLink}>
-            <Stethoscope size={16} aria-hidden="true" /> India BAMS Scholar Hub →
+            <Stethoscope size={16} aria-hidden="true" /> India BAMS Scholar Hub
           </Link>
         </div>
       </nav>
@@ -168,36 +147,31 @@ export default function AyurvedaGlobalMasterPage() {
       <div className={styles.shell}>
         <section className={styles.hero} aria-labelledby="global-hub-title">
           <div>
-            <p className={styles.label + " mb-4 flex items-center gap-2"}>
-              <Globe size={17} aria-hidden="true" /> ATREYA Global Portal
-            </p>
             <h1 className={styles.heroTitle} id="global-hub-title">
-              Clinical Ayurveda <span>Global Command Center</span>
+              Ayurveda for <span>everyday life</span>
             </h1>
-            <p className={styles.lead + " mt-5"}>
-              Explore Ayurveda&apos;s classical concepts, the context in which they developed, and how researchers study specific practices today.
+            <p className={styles.lead + " mt-4"}>
+              Think of your first meal, a break in the middle of the day, or how you wind down. Start there and explore how Ayurveda, a traditional system of medicine from India, thinks about daily life.
             </p>
-          </div>
-
-          <div className={styles.entryPanel}>
-            <h2 className="text-[clamp(1.65rem,3vw,2.25rem)]">New to Ayurveda?</h2>
-            <p className={styles.lead + " mb-5 mt-2.5"}>
-              Start with a free English lesson on three terms you&apos;ll encounter throughout Ayurveda.
-            </p>
-            <div className="flex flex-wrap gap-2.5">
-              <Link href="/atreya/ayurveda-basics" className={styles.action}>
-                Start free lesson <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              <Link href="/dinacharya" className={styles.action + " " + styles.secondaryAction}>
-                <Sun size={16} aria-hidden="true" /> Daily Routine Planner
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              <a href="#daily-protocol" className={styles.action}>
+                Explore a sample day <ArrowRight size={16} aria-hidden="true" />
+              </a>
+              <Link href={AYURVEDA_BASICS_PATH} className={styles.action + " " + styles.secondaryAction}>
+                Start free lesson
               </Link>
             </div>
           </div>
 
-          <div className={styles.heroDetails + " space-y-1 border-l border-surfaceBorder pl-3.5 text-sm text-foreground"}>
-            <p>A.T.R.E.Y.A. — Ayurvedic Traditional Research &amp; Education for Youth Abroad</p>
-            <p className={styles.label}>NCISM Curriculum Aligned</p>
-          </div>
+          <Image
+            src={heroImage}
+            width={1280}
+            height={960}
+            sizes="(min-width: 1200px) 520px, (min-width: 1024px) 46vw, 92vw"
+            loading="eager"
+            alt="Hands setting a breakfast bowl and mug on a sunlit kitchen table"
+            className="aspect-[4/3] w-full rounded-2xl object-cover"
+          />
         </section>
 
         <nav aria-label="Global Hub sections" className="mb-6 flex flex-wrap gap-x-5 border-y border-surfaceBorder lg:hidden">
@@ -205,104 +179,94 @@ export default function AyurvedaGlobalMasterPage() {
         </nav>
 
         <section id="daily-protocol" className={styles.hubSection + " " + styles.feature} data-hub-tone="routine" aria-labelledby="routine-title">
-          <div className="flex flex-wrap items-end justify-between gap-5">
-            <div className="max-w-[67ch]">
-              <p className={styles.label + " mb-2 flex items-center gap-2"}>
-                <CalendarClock size={16} className="shrink-0" aria-hidden="true" /> Practical Day-to-Day Living • Applied Chronobiology
-              </p>
-              <h2 id="routine-title" className={styles.hubHeading}>Dinacharya daily routine</h2>
-              <p className={styles.lead + " mt-3"}>
-                Use the planner to organize your day from waking to sleep, set reminders, and study classical Ayurveda references alongside your checklist.
-              </p>
-            </div>
-            <Link href="/dinacharya" className={styles.action}>
-              <Clock size={16} className="shrink-0" aria-hidden="true" />
-              Open daily routine planner
-              <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
+          <h2 id="routine-title" className={styles.hubHeading}>Explore a sample day</h2>
+          <p className={styles.lead + " mt-3"}>
+            <strong>Dinacharya</strong> means daily routine in Ayurveda. Choose a part of the day, then pick one everyday activity you can adapt to your own schedule.
+          </p>
+          <SampleDay />
+          <details className={styles.disclosure + " mt-4"}>
+            <summary>About these examples <ChevronDown size={16} aria-hidden="true" /></summary>
+            <p className="mt-2 max-w-[65ch] text-sm text-[var(--hub-muted)]">
+              These are modern examples for building a plan. Each starts from a cue you may already have in your day, such as finishing a meal.
+            </p>
+            <ul className="mt-2 flex flex-wrap gap-x-5">
+              {[STARTER_REFERENCES.dinacharya, STARTER_REFERENCES.habits].map(({ href, label }) => (
+                <li key={href}><a className={styles.utilityLink + " underline underline-offset-4"} href={href}>{label}</a></li>
+              ))}
+            </ul>
+          </details>
+        </section>
+
+        <section id="familiar-topics" className={styles.hubSection} aria-labelledby="familiar-title">
+          <header className="mb-6">
+            <h2 id="familiar-title" className={styles.hubHeading}>You might already know these</h2>
+            <p className={styles.lead + " mt-2"}>Start with an example you recognize and see how it connects to the wider Ayurvedic tradition.</p>
+          </header>
+          <div className="grid gap-4 md:grid-cols-3">
+            {FAMILIAR_TOPICS.map(({ title, description, reference, icon: Icon, tone }) => (
+              <article key={title} data-hub-tone={tone} className={styles.panel + " flex flex-col items-start"}>
+                <div className="mb-3 rounded-lg bg-[var(--hub-wash)] p-2.5 text-primaryText">
+                  <Icon size={22} aria-hidden="true" />
+                </div>
+                <h3 className="text-2xl">{title}</h3>
+                <p className="mb-3 mt-3 text-[var(--hub-muted)]">{description}</p>
+                <a href={reference.href} className={styles.utilityLink + " mt-auto underline underline-offset-4"}>{reference.label}</a>
+              </article>
+            ))}
+          </div>
+          <div className="mt-5 flex flex-wrap items-center gap-x-6">
+            <Link href={AYURVEDA_BASICS_PATH} className={styles.utilityLink + " underline underline-offset-4"}>
+              Learn about the three doshas <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+            <Link href="/blog/dinacharya-for-beginners" className={styles.utilityLink + " underline underline-offset-4"}>
+              Read the daily routine guide <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
-
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {DAILY_SCHEDULE_HIGHLIGHTS.map(({ time, title, detail, icon: Icon }) => (
-              <li key={time} className="rounded-xl border border-surfaceBorder bg-surface p-4 sm:p-5">
-                <div className={styles.label + " mb-3 flex items-center justify-between gap-2"}>
-                  <span>{time}</span>
-                  <Icon size={17} className="shrink-0" aria-hidden="true" />
-                </div>
-                <h3 className="text-xl">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-foreground">{detail}</p>
-              </li>
-            ))}
-          </ul>
         </section>
 
         <section id="clinical-pillars" className={styles.hubSection} aria-labelledby="pillars-title">
-          <header className="mb-6 border-b border-surfaceBorder pb-4">
-            <p className={styles.label + " mb-2"}>Core Academic Architecture</p>
-            <h2 id="pillars-title" className={styles.hubHeading}>The 5 Clinical Pillars of ATREYA</h2>
-            <p className={styles.lead + " mt-2"}>Select any pillar to enter its research monograph &amp; interactive diagnostic lab.</p>
+          <header className="mb-4">
+            <h2 id="pillars-title" className={styles.hubHeading}>Go deeper into Ayurveda</h2>
+            <p className={styles.lead + " mt-2"}>Find longer readings, classical references, and material for advanced study.</p>
           </header>
-
-          <div className="grid gap-4 md:grid-cols-2 md:gap-5">
-            {GLOBAL_PILLARS.map((pillar) => {
-              const Icon = pillar.icon;
-              return (
-                <article
-                  key={pillar.slug}
-                  data-hub-tone={pillar.tone}
-                  className={styles.panel + " flex flex-col items-start" + (pillar.spanFull ? " md:col-span-2" : "")}
-                >
-                  <div className="mb-4 flex items-center gap-3">
-                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--hub-wash)] text-primaryText">
-                      <Icon size={21} aria-hidden="true" />
-                    </span>
-                    <div className={styles.label}>
-                      <span className="block">Pillar {pillar.number}</span>
-                      <span className="block text-[var(--hub-muted)]">{pillar.phaseTag}</span>
-                    </div>
-                  </div>
-                  <h3 className="text-2xl sm:text-[1.65rem]">{pillar.title}</h3>
-                  <p className="mt-2 text-sm font-semibold text-primaryText">{pillar.subtitle}</p>
-                  <p className="mb-5 mt-3 max-w-[68ch] text-[var(--hub-muted)]">{pillar.desc}</p>
-                  <div className="mt-auto w-full border-t border-surfaceBorder pt-4">
-                    <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-[var(--hub-muted)]">
-                      {pillar.highlights.map((tag) => (
-                        <li key={tag} className="inline-flex items-center gap-1.5">
-                          <CheckCircle2 size={14} className="shrink-0 text-primaryText" aria-hidden="true" /> {tag}
-                        </li>
-                      ))}
-                    </ul>
-                    <Link href={"/atreya/" + pillar.slug} className={styles.utilityLink}>
-                      {pillar.cta} <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+          <details className={styles.panel + " " + styles.disclosure}>
+            <summary>View the five clinical pillars <ChevronDown size={18} aria-hidden="true" /></summary>
+            <ul className="divide-y divide-surfaceBorder">
+              {GLOBAL_PILLARS.map(({ slug, tone, title, description, cta, review }) => {
+                const underReview = review !== null && !isClinicallyApproved(review);
+                return (
+                  <li key={slug} data-hub-tone={tone} className="py-4">
+                    <h3 className="text-xl">{title}</h3>
+                    <p className="mt-2 text-[var(--hub-muted)]">{description}</p>
+                    {underReview ? (
+                      <Link href={"/atreya/" + slug} className={styles.utilityLink}>Clinical review status <span className="sr-only">for {title}</span></Link>
+                    ) : (
+                      <Link href={"/atreya/" + slug} className={styles.utilityLink}>{cta} <ArrowRight size={16} aria-hidden="true" /></Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <Link href="/atreya/daily-regimen" className={styles.utilityLink + " border-t border-surfaceBorder"}>
+              {isClinicallyApproved("daily-regimen") ? "Study the classical daily regimen" : "Classical daily regimen review status"}
+            </Link>
+          </details>
         </section>
 
-        <section id="roadmap" className={styles.hubSection + " pb-12"} aria-labelledby="roadmap-title">
-          <header className="mb-6 border-b border-surfaceBorder pb-4">
-            <p className={styles.label + " mb-2"}>Long-Term Rollout</p>
-            <h2 id="roadmap-title" className={styles.hubHeading}>The 3-Phase Global Roadmap</h2>
-          </header>
-          <ol className="grid gap-4 md:grid-cols-3 md:gap-5">
-            {STRATEGIC_PHASES.map((item) => (
-              <li key={item.step} className="flex flex-col rounded-xl border border-surfaceBorder bg-surface p-5 sm:p-6">
-                <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-semibold text-[var(--hub-muted)]">Phase {item.step} • {item.phase}</span>
-                  <span className={styles.label + " rounded-md bg-[var(--hub-wash)] px-2 py-1"}>{item.status}</span>
-                </div>
-                <h3 className="text-xl">{item.title}</h3>
-                <p className="mb-4 mt-2 text-sm leading-relaxed text-[var(--hub-muted)]">{item.desc}</p>
-                <div className={styles.label + " mt-auto flex items-center justify-between gap-3 border-t border-surfaceBorder pt-3"}>
-                  <span>{item.pillarsIncluded}</span>
-                  <CheckCircle2 size={16} className="shrink-0" aria-hidden="true" />
-                </div>
-              </li>
-            ))}
-          </ol>
+        <section id="roadmap" className={styles.hubSection + " pb-10"}>
+          <details className={styles.panel + " " + styles.disclosure}>
+            <summary>The 3-phase Global Hub roadmap <ChevronDown size={18} aria-hidden="true" /></summary>
+            <ol className="mt-4 grid gap-5 md:grid-cols-3">
+              {STRATEGIC_PHASES.map(({ step, phase, title, description }) => (
+                <li key={step} className="border-t border-surfaceBorder pt-3">
+                  <p className={styles.label}>Phase {step} · {phase}</p>
+                  <h3 className="mt-2 text-xl">{title}</h3>
+                  <p className="mt-2 text-sm text-[var(--hub-muted)]">{description}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-5 text-sm text-[var(--hub-muted)]">A.T.R.E.Y.A. — Ayurvedic Traditional Research &amp; Education for Youth Abroad. NCISM Curriculum Aligned.</p>
+          </details>
         </section>
       </div>
     </div>

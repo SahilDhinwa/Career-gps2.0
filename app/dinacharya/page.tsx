@@ -11,6 +11,7 @@ import {
   type Activity, type Period, type Routine,
 } from "./routine";
 import { RoutineHistory, TodayOverview } from "./PlannerOverview";
+import { findStarterActivity } from "./starter-day";
 import styles from "./planner.module.css";
 
 const SECTION_LINKS = [
@@ -28,13 +29,16 @@ const outlineButton = `${button} border border-surfaceBorder bg-surface hover:bo
 const field = `min-h-11 w-full rounded-lg border border-surfaceBorder bg-background px-3 text-foreground ${focusRing}`;
 type NoticeArea = "plan" | "activity" | "reminders";
 
-function subscribeToSections(refresh: () => void) {
-  window.addEventListener("hashchange", refresh);
-  return () => window.removeEventListener("hashchange", refresh);
+const PLANNER_LOCATION_CHANGE = "atreya:planner-location-change";
+
+function subscribeToPlannerLocation(refresh: () => void) {
+  const events = ["hashchange", "popstate", PLANNER_LOCATION_CHANGE];
+  events.forEach((event) => window.addEventListener(event, refresh));
+  return () => events.forEach((event) => window.removeEventListener(event, refresh));
 }
 
-function getActiveSection() {
-  return SECTION_LINKS.find(({ href }) => href === window.location.hash)?.href ?? "#today";
+function getPlannerLocation() {
+  return window.location.search + window.location.hash;
 }
 
 export default function DinacharyaPage() {
@@ -46,7 +50,11 @@ export default function DinacharyaPage() {
   const [feedback, setFeedback] = useState<{ area: NoticeArea; text: string } | null>(null);
   const [storageIssue, setStorageIssue] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
-  const screen = useSyncExternalStore(subscribeToSections, getActiveSection, () => "#today");
+  const plannerLocation = useSyncExternalStore(subscribeToPlannerLocation, getPlannerLocation, () => "#today");
+  const [query, fragment] = plannerLocation.split("#", 2);
+  const screen = SECTION_LINKS.find(({ href }) => href === `#${fragment}`)?.href ?? "#today";
+  const example = findStarterActivity(new URLSearchParams(query).get("example"));
+  const draft = editing ?? example;
   const lastScreen = useRef(screen);
   const workspaceHeader = useRef<HTMLElement>(null);
   const titleField = useRef<HTMLInputElement>(null);
@@ -233,7 +241,16 @@ export default function DinacharyaPage() {
     setEditing(null);
     setFilter("all");
     setRecurringOnly(false);
+    clearStarterExample();
     form.reset();
+  }
+
+  function clearStarterExample() {
+    if (!example) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("example");
+    window.history.replaceState(null, "", url);
+    window.dispatchEvent(new Event(PLANNER_LOCATION_CHANGE));
   }
 
   function editActivity(activity: Activity) {
@@ -403,26 +420,31 @@ export default function DinacharyaPage() {
             <section id="add-activity" aria-labelledby="activity-heading" className="site-panel min-w-0 scroll-mt-24 p-4 sm:p-6">
               <h2 id="activity-heading" className="font-heading text-2xl font-bold">{editing ? "Edit activity" : "Add an activity"}</h2>
               <p className="mt-2 text-sm text-foreground/75">Schedule an activity for today or add it to your everyday routine.</p>
-              <form key={editing?.id ?? "new"} onSubmit={saveActivity} className="mt-4 grid gap-4">
+              {example && !editing && (
+                <p className="mt-3 rounded-lg border border-surfaceBorder bg-background p-3 text-sm text-foreground/85">
+                  This example fills in the form. Edit the details to fit your day, then select Add to plan.
+                </p>
+              )}
+              <form key={editing?.id ?? example?.id ?? "new"} onSubmit={saveActivity} className="mt-4 grid gap-4">
                 <label className="grid gap-1.5 text-sm font-semibold">Activity name
                   <input ref={titleField} className={field} name="title" placeholder="e.g. Evening walk or exam revision"
-                    defaultValue={editing?.title} maxLength={100} required
+                    defaultValue={draft?.title} maxLength={100} required
                     onInput={(event) => event.currentTarget.setCustomValidity("")} />
                 </label>
                 <label className="grid gap-1.5 text-sm font-semibold">Note (optional)
-                  <input name="note" className={field} defaultValue={editing?.note} maxLength={200} />
+                  <input name="note" className={field} defaultValue={draft?.note} maxLength={200} />
                 </label>
                 <div className="grid gap-3 min-[380px]:grid-cols-2">
                   <label className="grid min-w-0 gap-1.5 text-sm font-semibold">Start time
-                    <input type="time" name="start" className={field} defaultValue={editing?.start ?? "14:00"} required />
+                    <input type="time" name="start" className={field} defaultValue={draft?.start ?? "14:00"} required />
                   </label>
                   <label className="grid gap-1.5 text-sm font-semibold">Duration (minutes)
-                    <input type="number" name="duration" className={field} defaultValue={editing?.duration ?? 30} min={1} max={720} required />
+                    <input type="number" name="duration" className={field} defaultValue={draft?.duration ?? 30} min={1} max={720} required />
                   </label>
                 </div>
                 <div className="grid gap-3 min-[380px]:grid-cols-2">
                   <label className="grid gap-1.5 text-sm font-semibold">Time of day
-                    <select name="period" className={field} defaultValue={editing?.period ?? "daywork"}>
+                    <select name="period" className={field} defaultValue={draft?.period ?? "daywork"}>
                       {PERIODS.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
                     </select>
                   </label>
@@ -436,6 +458,7 @@ export default function DinacharyaPage() {
                 <div className="flex flex-wrap gap-2">
                   <button type="submit" className={primaryButton}>{editing ? "Save changes" : "Add to plan"}</button>
                   {editing && <button type="button" className={outlineButton} onClick={() => setEditing(null)}>Cancel edit</button>}
+                  {example && !editing && <button type="button" className={outlineButton} onClick={clearStarterExample}>Clear example</button>}
                 </div>
               </form>
               {notice("activity")}
