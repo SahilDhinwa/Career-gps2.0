@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function BlogPage() {
   return (
-    <div className="site-container py-10 sm:py-16">
+    <div className="site-container-wide py-10 sm:py-16">
       <header className="max-w-2xl">
         <h1 className="font-heading text-4xl font-bold sm:text-6xl">Ayurveda Blog</h1>
         <p className="mt-4 text-base leading-relaxed text-foreground/80 sm:text-lg">

@@ -25,7 +25,7 @@ export default function PillarTopNav({ activeSlug }: { activeSlug: string }) {
 
   return (
     <nav aria-label="Global Hub modules" className={styles.navigation}>
-      <div className={`${styles.shell} py-1`}>
+      <div className="site-container-wide py-1">
         <div className="flex flex-wrap gap-x-5">
           <Link href="/atreya" className={styles.utilityLink}>
             <ArrowLeft size={16} className="shrink-0" aria-hidden="true" /> Command Center

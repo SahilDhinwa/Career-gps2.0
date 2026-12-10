@@ -28,7 +28,7 @@ const THEORY_CHAPTERS = [
 
 export default function AgadaTantraHub() {
   return (
-    <HandwrittenCanvas>
+    <HandwrittenCanvas layout="index">
       
       {/* Top Navigation */}
       <div className="mb-8">

@@ -54,7 +54,7 @@ const BATMAN_NOTE_THEMES = [
 ];
 
 // 3. MAIN CANVAS WRAPPER
-export function HandwrittenCanvas({ children }: { children: ReactNode }) {
+export function HandwrittenCanvas({ children, layout = "chapter" }: { children: ReactNode; layout?: "chapter" | "index" }) {
   const [activeThemeId, setActiveThemeId] = useState<string>("midnight");
   const [activeBatThemeId, setActiveBatThemeId] = useState<string>("bat-stone");
   const [mounted, setMounted] = useState(false);
@@ -123,8 +123,7 @@ export function HandwrittenCanvas({ children }: { children: ReactNode }) {
   return (
     <div 
       data-handwritten-canvas=""
-      // FLUID PADDING: Adapts perfectly from mobile screens up to ultrawide monitors
-      className="min-h-screen px-[var(--page-gutter)] py-[clamp(2rem,4.5vw,4rem)] flex flex-col items-center transition-colors duration-500 relative overflow-x-hidden"
+      className="relative flex min-h-screen flex-col items-center overflow-x-hidden pb-[clamp(2rem,4.5vw,4rem)] pt-[clamp(1.25rem,2.2vw,2.25rem)] transition-colors duration-500"
       style={cssVariables as React.CSSProperties}
     >
       {/* Background Image (Standard Dark Mode Only) */}
@@ -135,9 +134,9 @@ export function HandwrittenCanvas({ children }: { children: ReactNode }) {
       )}
 
       {/* THEME SELECTOR */}
-      <div className="w-full max-w-md flex flex-col items-center mt-2 mb-8 md:mb-12 z-20">
+      <div className="site-container-wide z-20 mb-5 mt-2 flex max-w-md flex-col items-center md:mb-6">
         <div 
-          className="relative w-full h-32 md:h-36 overflow-hidden flex justify-center items-start touch-pan-y pt-4"
+          className="relative flex h-28 w-full touch-pan-y items-start justify-center overflow-hidden pt-4 md:h-32"
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
@@ -179,25 +178,27 @@ export function HandwrittenCanvas({ children }: { children: ReactNode }) {
         </p>
       </div>
 
-      {/* 
-        FLUID CANVAS WIDTH: 
-        max-w-[850px] is the clinically proven optimal width for reading lines of text. 
-        It prevents desktop users from having to swing their eyes too far left/right.
-      */}
-      <div 
-        className="max-w-[850px] w-full z-10 relative overflow-hidden text-[var(--theme-text)] shadow-2xl rounded-[4px]" 
-        style={{ fontFamily: "var(--font-kalam), 'Patrick Hand', cursive, sans-serif" }}
+      <div
+        data-notebook-paper=""
+        className="site-container-wide relative z-10 overflow-hidden rounded-lg text-[var(--theme-text)] shadow-sm sm:border sm:px-[clamp(1rem,3vw,2rem)] sm:py-5"
+        style={{
+          borderColor: "color-mix(in srgb, var(--theme-border) 28%, transparent)",
+          backgroundColor: "color-mix(in srgb, var(--theme-accent-bg) 14%, transparent)",
+          fontFamily: "var(--font-kalam), 'Patrick Hand', cursive, sans-serif",
+        }}
       >
-        <aside
-          role="note"
-          aria-label="Educational safety note"
-          className="mb-6 border-2 border-dashed border-[var(--theme-accent)] bg-[var(--theme-accent-bg)] p-4 text-sm leading-relaxed text-[var(--theme-text)] md:text-base"
-          style={handDrawnBorder}
-        >
-          <strong className="block text-[var(--theme-accent)]">Educational safety note</strong>
-          Classical procedures are presented for syllabus and historical study, not as instructions for self-treatment. For poisoning, snakebite, severe symptoms, pregnancy, or any emergency, seek qualified medical care immediately. Do not induce vomiting or cut, suck, burn, or tightly bandage a bite unless a trained clinician following a current protocol directs it.
-        </aside>
-        {children}
+        <div data-notebook-reading="" className={layout === "chapter" ? "mx-auto max-w-[850px]" : undefined}>
+          <aside
+            role="note"
+            aria-label="Educational safety note"
+            className="mx-auto mb-6 max-w-[850px] border-2 border-dashed border-[var(--theme-accent)] bg-[var(--theme-accent-bg)] p-4 text-sm leading-relaxed text-[var(--theme-text)] md:text-base"
+            style={handDrawnBorder}
+          >
+            <strong className="block text-[var(--theme-accent)]">Educational safety note</strong>
+            Classical procedures are presented for syllabus and historical study, not as instructions for self-treatment. For poisoning, snakebite, severe symptoms, pregnancy, or any emergency, seek qualified medical care immediately. Do not induce vomiting or cut, suck, burn, or tightly bandage a bite unless a trained clinician following a current protocol directs it.
+          </aside>
+          {children}
+        </div>
       </div>
     </div>
   );
@@ -206,16 +207,15 @@ export function HandwrittenCanvas({ children }: { children: ReactNode }) {
 // 4. HANDWRITTEN TITLE
 export function HandwrittenTitle({ children, badge }: { children: ReactNode; badge?: ReactNode }) {
   return (
-    <div className="relative text-center mb-[clamp(1.5rem,4vw,3rem)] mt-[clamp(0.5rem,2vw,1.5rem)]">
-      {/* FLUID TITLE SCALING: text-[clamp(...)] ensures the title never breaks lines awkwardly on mobile */}
-      <h1 className="text-[clamp(1.5rem,4.5vw,2.75rem)] inline-block relative font-bold px-3 text-[var(--theme-text)] leading-tight">
+    <div className={`relative mb-[clamp(1.5rem,4vw,3rem)] mt-[clamp(0.5rem,2vw,1.5rem)] text-center ${badge ? "sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-3" : ""}`}>
+      <h1 className="relative inline-block min-w-0 px-3 text-[clamp(1.5rem,4.5vw,2.75rem)] font-bold leading-tight text-[var(--theme-text)] sm:justify-self-center">
         {children}
         <div className="absolute -bottom-1 md:-bottom-2 left-0 w-full h-[2px] transform -rotate-1 bg-[var(--theme-border)] opacity-80"></div>
         <div className="absolute -bottom-2 md:-bottom-3 left-2 w-[95%] h-[1px] transform rotate-1 bg-[var(--theme-border)] opacity-80"></div>
       </h1>
       {badge && (
         <div 
-          className="absolute top-0 right-0 border-2 px-[clamp(0.5rem,1.5vw,1rem)] py-[clamp(0.125rem,0.5vw,0.25rem)] text-[clamp(0.75rem,2vw,1.125rem)] font-bold shadow-sm hidden sm:block border-[var(--theme-accent)] bg-[var(--theme-accent-bg)] text-[var(--theme-text)]"
+          className="hidden border-2 border-[var(--theme-accent)] bg-[var(--theme-accent-bg)] px-[clamp(0.5rem,1.5vw,1rem)] py-[clamp(0.125rem,0.5vw,0.25rem)] text-[clamp(0.75rem,2vw,1.125rem)] font-bold text-[var(--theme-text)] shadow-sm sm:block"
           style={handDrawnBorder}
         >
           {badge}

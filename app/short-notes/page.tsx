@@ -13,10 +13,10 @@ const MASTER_INDEX = [
 
 export default function ShortNotesMasterIndex() {
   return (
-    <HandwrittenCanvas>
+    <HandwrittenCanvas layout="index">
       
       {/* Back Navigation */}
-      <div className="mb-10 w-full max-w-6xl mx-auto">
+      <div className="mb-6">
         <Link 
           href="/bams-hub" 
           className="inline-flex items-center gap-2 text-[var(--theme-text)] opacity-60 hover:opacity-100 hover:text-[var(--theme-accent)] transition-all font-semibold text-sm md:text-base font-sans tracking-wide"
@@ -26,7 +26,7 @@ export default function ShortNotesMasterIndex() {
       </div>
 
       {/* Clean Modern Header */}
-      <div className="text-center mb-16 max-w-3xl mx-auto px-4">
+      <div className="mx-auto mb-8 max-w-3xl px-4 text-center sm:mb-10">
         <span className="inline-block px-3 py-1 mb-4 text-xs font-bold tracking-widest uppercase bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] rounded-full border border-[var(--theme-accent)]/20">
           Master Dashboard
         </span>
@@ -39,7 +39,7 @@ export default function ShortNotesMasterIndex() {
       </div>
 
       {/* GRID LAYOUT */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 w-full max-w-6xl mx-auto pb-20">
+      <div className="grid grid-cols-1 gap-6 pb-20 md:gap-8 lg:grid-cols-2">
         
         {MASTER_INDEX.map((section, idx) => {
           const isLive = section.status === "live";

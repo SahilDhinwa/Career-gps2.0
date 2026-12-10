@@ -27,8 +27,8 @@ export default function EBooksPage() {
         <span /><span /><span /><span /><span />
       </div>
 
-      <div className="relative z-10 px-4 py-12 md:px-6 md:py-16">
-        <div className={styles.frame}>
+      <div className="relative z-10 py-12 md:py-16">
+        <div className="site-container-wide">
           <header className="mb-10 md:mb-14">
             <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-surfaceBorder bg-surface/80 px-4 py-2 text-sm font-bold text-primaryText shadow-sm backdrop-blur-sm">
               <Sparkles size={16} aria-hidden="true" className="text-warningText" /> ATREYA Med &amp; Veblen Good Library

@@ -26,8 +26,8 @@ export default function ContactPage() {
   )}`;
 
   return (
-    <div data-page-main="" className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6">
-      <div className="max-w-4xl mx-auto space-y-8">
+    <div data-page-main="" className="min-h-screen bg-background py-12 text-foreground">
+      <div className="site-container-wide space-y-8">
         <Link
           href="/"
           className="inline-flex items-center gap-2 rounded-xl border border-surfaceBorder bg-surface px-4 py-2 text-xs font-bold text-foreground/80 hover:border-primary/50 transition-colors"

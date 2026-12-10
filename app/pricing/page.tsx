@@ -20,7 +20,7 @@ const options = [
 
 export default function PricingPage() {
   return (
-    <section className="site-container py-12 sm:py-16">
+    <section className="site-container-wide py-12 sm:py-16">
       <h1 className="font-heading text-4xl font-bold">Free study resources</h1>
       <p className="mt-3 max-w-xl text-foreground/75">Explore ATREYA Med at your own pace. The BAMS Scholar Hub and the beginner Ayurveda lesson are free.</p>
       <div className="mt-7 grid gap-4 sm:grid-cols-2">

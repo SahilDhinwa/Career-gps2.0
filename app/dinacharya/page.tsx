@@ -295,7 +295,7 @@ export default function DinacharyaPage() {
   }
 
   return (
-    <div className={`${styles.workspace} mx-auto grid w-full max-w-[78rem] gap-4 px-4 pb-24 pt-5 sm:gap-5 sm:px-6 sm:pt-8 lg:grid-cols-[10.5rem_minmax(0,1fr)] lg:items-start lg:gap-7 lg:pb-12`}>
+    <div className={`${styles.workspace} site-container-wide grid gap-4 pb-24 pt-5 sm:gap-5 sm:pt-8 lg:grid-cols-[10.5rem_minmax(0,1fr)] lg:items-start lg:gap-7 lg:pb-12`}>
       <nav aria-label="Dinacharya sections" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 gap-1 border-t border-surfaceBorder bg-surface px-2 pt-1.5 pb-[calc(.375rem+env(safe-area-inset-bottom,0px))] shadow-[0_-4px_20px_#0000000e] lg:sticky lg:top-24 lg:grid-cols-1 lg:rounded-2xl lg:border lg:p-2 lg:shadow-none">
         {SECTION_LINKS.map(({ href, label, icon: Icon }) => {
           const active = screen === href;

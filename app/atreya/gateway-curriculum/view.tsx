@@ -90,7 +90,7 @@ export default function PillarFourGatewayCurriculumPage() {
     <div data-hub-tone="course">
       <PillarTopNav activeSlug="gateway-curriculum" />
 
-      <div className={styles.moduleShell}>
+      <div className={`site-container-wide ${styles.moduleShell}`}>
         <header className={styles.intro}>
           <span className={styles.label + " mb-3 inline-block"}>
             Pillar 04 • Phase 2 Flagship International Course

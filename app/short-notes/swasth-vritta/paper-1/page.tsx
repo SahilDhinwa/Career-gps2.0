@@ -12,7 +12,7 @@ const PAPER1_CHAPTERS = [
 
 export default function Paper1Hub() {
   return (
-    <HandwrittenCanvas>
+    <HandwrittenCanvas layout="index">
       <div className="mb-8 pt-4">
         <Link href="/short-notes/swasth-vritta" className="inline-flex items-center gap-2 text-[var(--theme-text)] opacity-70 hover:opacity-100 hover:text-[var(--theme-accent)] transition-colors font-bold text-lg font-sans">
           <ArrowLeft className="w-5 h-5" /> Back to Swasth Vritta Hub

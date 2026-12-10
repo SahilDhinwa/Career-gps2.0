@@ -31,7 +31,7 @@ const PYQ_PAPERS = [
 
 export default function AgadaTantraPYQ() {
   return (
-    <HandwrittenCanvas>
+    <HandwrittenCanvas layout="index">
       
       {/* Back Navigation */}
       <div className="mb-10 w-full max-w-5xl mx-auto">

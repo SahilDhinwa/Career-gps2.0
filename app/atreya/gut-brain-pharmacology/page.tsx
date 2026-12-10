@@ -49,7 +49,7 @@ export default function PillarThreeGutBrainPage() {
     <div data-hub-tone="herbs">
       <PillarTopNav activeSlug="gut-brain-pharmacology" />
 
-      <div className={styles.moduleShell}>
+      <div className={`site-container-wide ${styles.moduleShell}`}>
         <header className={styles.intro}>
           <span className={styles.label + " mb-3 inline-block"}>
             Pillar 03 • Phase 1 Enteric &amp; Herbal Pharmacology

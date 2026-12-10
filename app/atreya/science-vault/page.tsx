@@ -42,7 +42,7 @@ export default function PillarOneScienceVaultPage() {
     <div data-hub-tone="science">
       <PillarTopNav activeSlug="science-vault" />
 
-      <div className={styles.moduleShell}>
+      <div className={`site-container-wide ${styles.moduleShell}`}>
         {/* Header */}
         <header className={styles.intro}>
           <span className={styles.label + " mb-3 inline-block"}>

@@ -35,7 +35,7 @@ const outlineLink = "inline-flex min-h-11 items-center gap-2 rounded-xl border b
 
 export default function AboutAtreyaPage() {
   return (
-    <div data-page-main="" className="site-container-wide max-w-[78rem] space-y-9 pb-14 pt-5 sm:space-y-12 sm:pb-20 sm:pt-8">
+    <div data-page-main="" className="site-container-wide space-y-9 pb-14 pt-5 sm:space-y-12 sm:pb-20 sm:pt-8">
       <header>
         <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-foreground/75 hover:underline">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to home

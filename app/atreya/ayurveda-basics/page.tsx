@@ -26,15 +26,17 @@ const doshas = [
 
 export default function AyurvedaBasicsPage() {
   return (
-    <article className={styles.lesson}>
+    <article className={`site-container-wide ${styles.lesson}`}>
       <Link href="/atreya" className={styles.utilityLink}>
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> ATREYA Global Portal
       </Link>
 
-      <header className={styles.intro + " mt-3"}>
-        <span className={styles.label + " mb-3 inline-block"}>Free beginner lesson</span>
-        <h1 className={styles.introTitle}>{title}</h1>
-        <p className="mt-4">
+      <header className={styles.intro + " mt-3 grid gap-4 lg:grid-cols-2 lg:items-center lg:gap-8"}>
+        <div>
+          <span className={styles.label + " mb-3 inline-block"}>Free beginner lesson</span>
+          <h1 className={styles.introTitle}>{title}</h1>
+        </div>
+        <p>
           Think of three everyday things your body does. It moves, digests food, and holds itself steady. Ayurveda is a traditional system of medicine from India that uses three concepts called <em>doshas</em> to describe patterns such as these. Together, the three are called <em>tridosha</em>.
         </p>
       </header>

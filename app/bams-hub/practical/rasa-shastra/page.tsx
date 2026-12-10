@@ -71,11 +71,11 @@ export default function RasaShastraPracticalPage() {
   const isBatman = mounted && (theme === "batman" || resolvedTheme === "batman");
 
   return (
-    <div className={`min-h-screen relative overflow-hidden transition-colors duration-300 pt-12 pb-24 px-6 ${isBatman ? 'bg-transparent' : 'bg-background'}`}>
+    <div className={`min-h-screen relative overflow-hidden transition-colors duration-300 pt-12 pb-24 ${isBatman ? 'bg-transparent' : 'bg-background'}`}>
       
       {!isBatman && <AyurvedicBackground />}
 
-      <div className="max-w-6xl mx-auto relative z-10">
+      <div className="site-container-wide relative z-10">
         
         {/* Navigation */}
         <Link 

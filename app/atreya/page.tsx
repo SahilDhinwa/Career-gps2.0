@@ -133,7 +133,7 @@ export default function AyurvedaGlobalPage() {
   return (
     <div>
       <nav aria-label="Global Hub navigation" className={styles.navigation}>
-        <div className={styles.shell + " flex flex-wrap items-center justify-between gap-x-5 py-1"}>
+        <div className="site-container-wide flex flex-wrap items-center justify-between gap-x-5 py-1">
           <Link href="/" className={styles.utilityLink}>
             <ArrowLeft size={16} aria-hidden="true" /> Home
           </Link>
@@ -144,7 +144,7 @@ export default function AyurvedaGlobalPage() {
         </div>
       </nav>
 
-      <div className={styles.shell}>
+      <div className="site-container-wide">
         <section className={styles.hero} aria-labelledby="global-hub-title">
           <div>
             <h1 className={styles.heroTitle} id="global-hub-title">
@@ -167,7 +167,7 @@ export default function AyurvedaGlobalPage() {
             src={heroImage}
             width={1280}
             height={960}
-            sizes="(min-width: 1200px) 520px, (min-width: 1024px) 46vw, 92vw"
+            sizes="(min-width: 1344px) 565px, (min-width: 1024px) 43vw, 92vw"
             loading="eager"
             alt="Hands setting a breakfast bowl and mug on a sunlit kitchen table"
             className="aspect-[4/3] w-full rounded-2xl object-cover"

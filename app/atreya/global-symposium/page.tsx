@@ -73,7 +73,7 @@ export default function PillarFiveGlobalSymposiumPage() {
     <div data-hub-tone="symposium">
       <PillarTopNav activeSlug="global-symposium" />
 
-      <div className={styles.moduleShell}>
+      <div className={`site-container-wide ${styles.moduleShell}`}>
         <header className={styles.intro}>
           <span className={styles.label + " mb-3 inline-block"}>
             Pillar 05 • Phase 3 Global Movement &amp; Specialties

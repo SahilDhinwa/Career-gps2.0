@@ -71,14 +71,14 @@ const LEGAL_NOTES = [
 
 export default function IpcCrpcNotes() {
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden transition-colors duration-300 pt-8 md:pt-12 pb-24 px-4 md:px-6 font-sans">
+    <div className="min-h-screen bg-background relative overflow-hidden transition-colors duration-300 pt-8 md:pt-12 pb-24 font-sans">
       
       {/* Background Glow */}
       <div className="absolute inset-0 z-0 pointer-events-none">
         <div className="absolute top-0 right-0 w-[300px] md:w-[500px] h-[300px] md:h-[500px] bg-emerald-500/10 rounded-full blur-[120px]"></div>
       </div>
 
-      <div className="max-w-5xl mx-auto relative z-10">
+      <div className="site-container-wide relative z-10">
         
         {/* Navigation */}
         <Link href="/short-notes/agada-tantra" className="inline-flex items-center gap-2 text-foreground/60 hover:text-emerald-500 transition-colors mb-6 md:mb-10 font-bold text-xs md:text-sm bg-surface/50 px-3 py-2 md:px-4 md:py-2 rounded-sm border border-surfaceBorder backdrop-blur-sm shadow-sm">

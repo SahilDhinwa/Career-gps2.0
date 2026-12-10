@@ -83,8 +83,8 @@ export default function CharakaSharirChapter1() {
   // =========================================================
   if (noteTheme === "tactical") {
     return (
-      <div className="min-h-screen bg-background text-foreground py-10 px-4 md:px-8">
-        <div className="max-w-6xl mx-auto space-y-10">
+      <div className="min-h-screen bg-background text-foreground py-10">
+        <div className="site-container-wide space-y-10">
           
           {/* TOP BAR: BACK LINK + THEME SWITCHER */}
           <div className="flex flex-wrap items-center justify-between gap-4">

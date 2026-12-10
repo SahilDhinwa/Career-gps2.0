@@ -141,7 +141,7 @@ export function AskAtreyaChat({ chapter }: { chapter?: string }) {
         {turns.map((turn) => (
           <div key={turn.id} className="mb-5 grid gap-3 last:mb-0">
             <p className="min-w-0 max-w-[95%] justify-self-end break-words rounded-2xl rounded-br-sm bg-primary/10 px-4 py-3 text-sm sm:max-w-[80%]">{turn.question}</p>
-            <article lang={turn.language} className="min-w-0 space-y-3 rounded-2xl rounded-bl-sm border border-surfaceBorder bg-background px-4 py-4 sm:px-5">
+            <article lang={turn.language} className="min-w-0 max-w-[75ch] space-y-3 rounded-2xl rounded-bl-sm border border-surfaceBorder bg-background px-4 py-4 sm:px-5">
               {turn.reply.kind === "answer" ? (
                 <>
                   <p className="text-xs font-semibold text-foreground/75">{turn.reply.origin === "ai-summary" ? "AI summary from study sources" : "From the study library"}</p>

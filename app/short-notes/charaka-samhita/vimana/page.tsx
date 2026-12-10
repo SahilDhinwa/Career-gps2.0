@@ -16,7 +16,7 @@ const VIMANA_CHAPTERS = [
 
 export default function VimanaSthanaHub() {
   return (
-    <HandwrittenCanvas>
+    <HandwrittenCanvas layout="index">
       <div className="mb-8">
         <Link href="/short-notes/charaka-samhita" className="inline-flex items-center gap-2 text-[var(--theme-text)] opacity-70 hover:opacity-100 hover:text-[var(--theme-accent)] transition-colors font-bold text-lg font-sans">
           <ArrowLeft className="w-5 h-5" /> Back to Charaka Samhita Hub

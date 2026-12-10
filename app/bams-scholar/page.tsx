@@ -248,7 +248,7 @@ export default function BAMSScholarMasterGateway() {
   const currentProf = syllabusData[activeProfTab];
 
   return (
-    <div className={`min-h-screen relative overflow-hidden transition-colors duration-300 pt-10 pb-24 px-4 sm:px-6 ${isBatman ? "bg-transparent" : "bg-background"}`}>
+    <div className={`min-h-screen relative overflow-hidden transition-colors duration-300 pt-10 pb-24 ${isBatman ? "bg-transparent" : "bg-background"}`}>
       
       {!isBatman && <AyurvedicBackground />}
 
@@ -259,7 +259,7 @@ export default function BAMSScholarMasterGateway() {
         </div>
       )}
 
-      <div className="max-w-6xl mx-auto relative z-10">
+      <div className="site-container-wide relative z-10">
         
         {/* Top Navigation */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-8">

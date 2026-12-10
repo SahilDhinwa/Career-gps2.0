@@ -131,6 +131,7 @@ test("a real mobile swipe browses the shelf and turns an original page", async (
 
 test("interior navbars use the homepage dimensions and handwritten pages retain their script", async ({ page }, testInfo) => {
   test.skip(![375, 1280].includes(testInfo.project.use.viewport?.width ?? 0));
+  test.setTimeout(60_000);
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main navigation" });
   await expect(nav).not.toHaveAttribute("data-site-page");
@@ -144,11 +145,21 @@ test("interior navbars use the homepage dimensions and handwritten pages retain 
     expect(box?.height).toBe(dashboardBox?.height);
     expect(box?.width).toBe(dashboardBox?.width);
     expect(box?.x).toBe(dashboardBox?.x);
+    if (["/dinacharya", "/e-books", "/bams-scholar"].includes(path)) {
+      const frame = await page.locator("#main-content .site-container-wide").first().boundingBox();
+      expect(frame?.width, path).toBe(dashboardBox?.width);
+      expect(frame?.x, path).toBe(dashboardBox?.x);
+    }
   }
 
   await page.goto("/short-notes/swasth-vritta/paper-1/chapter-2");
   const notebook = page.locator("[data-handwritten-canvas]");
   await expect(notebook).toBeVisible();
+  const paper = await notebook.locator("[data-notebook-paper]").boundingBox();
+  const reading = await notebook.locator("[data-notebook-reading]").boundingBox();
+  expect(paper?.width).toBe(dashboardBox?.width);
+  expect(paper?.x).toBe(dashboardBox?.x);
+  expect(reading?.width).toBeLessThanOrEqual(850);
   expect(await notebook.locator('[style*="var(--font-kalam)"]').first().evaluate((element) => getComputedStyle(element).fontFamily)).toMatch(/Kalam/i);
   await expect(notebook.locator('[style*="31px"], [style*="repeating-linear-gradient"]')).toHaveCount(0);
 });

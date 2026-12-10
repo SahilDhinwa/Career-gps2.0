@@ -127,7 +127,7 @@ const ROGA_NIDAN_SYLLABUS = [
 
 export default function RogaNidanIndex() {
   return (
-    <HandwrittenCanvas>
+    <HandwrittenCanvas layout="index">
       {/* Back Navigation */}
       <div className="mb-8">
         <Link 

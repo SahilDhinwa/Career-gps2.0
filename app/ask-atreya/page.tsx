@@ -16,8 +16,8 @@ export default async function AskAtreyaPage({ searchParams }: { searchParams: Pr
   const topic = typeof chapter === "string" ? getStudyTopicForPath(chapter) : null;
 
   return (
-    <div data-page-main="" className="min-h-screen bg-[radial-gradient(ellipse_at_65%_0%,#e4ecdc_0%,transparent_70%)] px-4 pb-16 pt-7 text-foreground dark:bg-[radial-gradient(ellipse_at_65%_0%,#24382d_0%,transparent_70%)] sm:px-6 sm:pt-11">
-      <div className="mx-auto max-w-4xl">
+    <div data-page-main="" className="min-h-screen bg-[radial-gradient(ellipse_at_65%_0%,#e4ecdc_0%,transparent_70%)] pb-16 pt-7 text-foreground dark:bg-[radial-gradient(ellipse_at_65%_0%,#24382d_0%,transparent_70%)] sm:pt-11">
+      <div className="site-container-wide">
         <Link href={topic && typeof chapter === "string" ? chapter : "/"} className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-primaryText hover:underline">
           <ArrowLeft className="size-4" aria-hidden="true" /> {topic ? "Back to chapter" : "Home"}
         </Link>

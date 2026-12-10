@@ -16,7 +16,7 @@ const SHARIRA_CHAPTERS = [
 
 export default function ShariraSthanaHub() {
   return (
-    <HandwrittenCanvas>
+    <HandwrittenCanvas layout="index">
       {/* Top Navigation */}
       <div className="mb-8 pt-4">
         <Link href="/short-notes/charaka-samhita" className="inline-flex items-center gap-2 text-[var(--theme-text)] opacity-70 hover:opacity-100 hover:text-[var(--theme-accent)] transition-colors font-bold text-lg font-sans">

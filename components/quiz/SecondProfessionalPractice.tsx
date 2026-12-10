@@ -23,12 +23,12 @@ export function SecondProfessionalSubjectHub({ subject }: { subject: SecondProfe
   const base = `/mcq-practice/${subject.id}`;
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-background px-4 pb-24 pt-8 text-foreground transition-colors duration-300 md:px-6 md:pt-12">
+    <div className="relative min-h-screen overflow-hidden bg-background pb-24 pt-8 text-foreground transition-colors duration-300 md:pt-12">
       <div className="pointer-events-none absolute inset-0 z-0">
         <div className="absolute right-0 top-0 h-[300px] w-[300px] rounded-full bg-amber-500/10 blur-[120px] md:h-[500px] md:w-[500px]" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-5xl">
+      <div className="site-container-wide relative z-10">
         <Link href="/mcq-practice" className="mb-6 inline-flex rounded-sm border border-surfaceBorder bg-surface/50 px-4 py-2 text-sm font-bold text-foreground/70 shadow-sm backdrop-blur-sm transition-colors hover:border-amber-500/50 hover:text-amber-700 dark:hover:text-amber-300 md:mb-10">
           Back to Test Series
         </Link>
@@ -96,9 +96,9 @@ export function SecondProfessionalChapterDirectory({ subject }: { subject: Secon
   const base = `/mcq-practice/${subject.id}`;
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-background px-4 pb-24 pt-8 text-foreground md:px-6 md:pt-12">
+    <div className="relative min-h-screen overflow-hidden bg-background pb-24 pt-8 text-foreground md:pt-12">
       <div className="pointer-events-none absolute right-0 top-0 h-[360px] w-[360px] rounded-full bg-emerald-500/5 blur-[120px]" />
-      <div className="relative z-10 mx-auto max-w-4xl">
+      <div className="site-container-wide relative z-10">
         <Link href={base} className="mb-8 inline-flex rounded-sm border border-surfaceBorder bg-surface/50 px-4 py-2 text-sm font-bold text-foreground/70 transition-colors hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-300">
           Back to {subject.title} Hub
         </Link>
@@ -113,7 +113,7 @@ export function SecondProfessionalChapterDirectory({ subject }: { subject: Secon
           </div>
         </header>
 
-        <div className="space-y-4">
+        <div className="grid gap-4 lg:grid-cols-2">
           {subject.chapters.map((chapter) => (
             <Link key={chapter.slug} href={`${base}/paper-1/chapter-wise/${chapter.slug}`} className="group flex items-center justify-between rounded-sm border border-surfaceBorder bg-surface/40 p-4 backdrop-blur-sm transition-all duration-300 hover:border-emerald-500/50 hover:shadow-lg md:p-6">
               <div className="flex min-w-0 items-center gap-4 pr-4">

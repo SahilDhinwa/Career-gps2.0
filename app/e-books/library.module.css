@@ -6,11 +6,6 @@
   background: var(--background);
 }
 
-.frame {
-  max-width: 72rem;
-  margin-inline: auto;
-}
-
 .title {
   margin-bottom: 1rem;
   color: var(--foreground);

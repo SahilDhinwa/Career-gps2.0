@@ -102,13 +102,13 @@ export default function ObesityInteractiveModule() {
   const bmiCategory = getBmiCategory(bmi);
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden transition-colors duration-300 pt-8 pb-24 px-4 md:px-6">
+    <div className="min-h-screen bg-background relative overflow-hidden transition-colors duration-300 pt-8 pb-24">
       {/* Background accents */}
       <div className="absolute inset-0 z-0 pointer-events-none">
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[550px] h-[550px] bg-amber-500/5 rounded-full blur-[140px]" />
       </div>
 
-      <div className="max-w-5xl mx-auto relative z-10">
+      <div className="site-container-wide relative z-10">
         
         {/* Navigation */}
         <div className="flex items-center justify-between mb-8">

@@ -88,7 +88,7 @@ export default function PillarTwoDiagnosticsPage() {
     <div data-hub-tone="constitution">
       <PillarTopNav activeSlug="diagnostics" />
 
-      <div className={styles.moduleShell}>
+      <div className={`site-container-wide ${styles.moduleShell}`}>
         <header className={styles.intro}>
           <span className={styles.label + " mb-3 inline-block"}>
             Pillar 02 • Phase 1 Research &amp; Diagnostic Lab

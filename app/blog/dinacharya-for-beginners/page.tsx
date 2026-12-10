@@ -28,12 +28,12 @@ export const metadata: Metadata = {
 
 export default function DinacharyaGuidePage() {
   return (
-    <article className="site-container py-8 sm:py-12">
+    <article className="site-container-wide py-8 sm:py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleData).replace(/</g, "\\u003c") }} />
+      <Link href={BLOG_PATH} className="inline-flex min-h-11 items-center gap-2 font-semibold text-primaryText hover:underline">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Ayurveda Blog
+      </Link>
       <div className="mx-auto max-w-3xl">
-        <Link href={BLOG_PATH} className="inline-flex min-h-11 items-center gap-2 font-semibold text-primaryText hover:underline">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Ayurveda Blog
-        </Link>
         <header className="mt-4 border-b border-surfaceBorder pb-7">
           <h1 className="text-balance font-heading text-3xl font-bold sm:text-5xl">{guide.title}</h1>
           <p className="mt-4 text-lg leading-relaxed text-foreground/80">{guide.description}</p>

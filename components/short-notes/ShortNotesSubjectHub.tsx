@@ -22,7 +22,7 @@ export function ShortNotesSubjectHub({
   chapters,
 }: ShortNotesSubjectHubProps) {
   return (
-    <HandwrittenCanvas>
+    <HandwrittenCanvas layout="index">
       <nav aria-label="Breadcrumb" className="mb-8 pt-2">
         <Link href="/short-notes" className="inline-flex rounded-lg border border-[var(--theme-border)]/50 bg-[var(--theme-accent-bg)]/70 px-4 py-2 font-sans text-base font-bold text-[var(--theme-text)] transition-colors hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)]">
           Back to Quick Revision Hub
@@ -35,17 +35,17 @@ export function ShortNotesSubjectHub({
       <p lang="hi" className="mx-auto -mt-5 text-center text-xl font-bold text-[var(--theme-text)] opacity-75">{hindiTitle}</p>
       <NText className="mx-auto mb-10 mt-5 block max-w-3xl text-center text-lg font-medium">{description}</NText>
 
-      <section aria-labelledby={`${subjectCode}-chapters`} className="mx-auto max-w-5xl">
+      <section aria-labelledby={`${subjectCode}-chapters`}>
         <div className="mb-6 flex items-center gap-3 border-b-2 border-dashed border-[var(--theme-border)] pb-3">
           <BookOpen aria-hidden="true" className="h-6 w-6 text-[var(--theme-accent)]" />
           <h2 id={`${subjectCode}-chapters`} className="text-2xl font-bold text-[var(--theme-text)]">Exam-focused chapters</h2>
         </div>
 
-        <ol className="grid gap-4">
+        <ol className="grid gap-4 lg:grid-cols-2">
           {chapters.map((chapter) => (
             <li key={chapter.href}>
-              <Link href={chapter.href} className="group block transition-transform hover:-translate-y-1">
-                <NCard className="transition-colors group-hover:border-[var(--theme-accent)]">
+              <Link href={chapter.href} className="group block h-full transition-transform hover:-translate-y-1">
+                <NCard className="h-full transition-colors group-hover:border-[var(--theme-accent)]">
                   <span className="font-sans text-sm font-black uppercase tracking-wider text-[var(--theme-accent)]">{chapter.paper}</span>
                   <h3 className="mt-2 text-xl font-bold text-[var(--theme-text)]">Chapter {chapter.number} · {chapter.title}</h3>
                   <p className="mt-2 font-sans text-base font-medium leading-relaxed text-[var(--theme-text)]">{chapter.subtitle}</p>

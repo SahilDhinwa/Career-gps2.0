@@ -11,8 +11,8 @@ const CHAPTER_TESTS = [
 
 export default function Paper1ChapterWise() {
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden pt-8 md:pt-12 pb-24 px-4 md:px-6">
-      <div className="max-w-4xl mx-auto relative z-10">
+    <div className="min-h-screen bg-background relative overflow-hidden pt-8 md:pt-12 pb-24">
+      <div className="site-container-wide relative z-10">
         
         <Link href="/mcq-practice/dravyaguna" className="inline-flex items-center gap-2 text-foreground/60 hover:text-emerald-500 transition-colors mb-8 font-bold text-sm">
           <ArrowLeft className="w-4 h-4" /> Back to Dravyaguna Hub
