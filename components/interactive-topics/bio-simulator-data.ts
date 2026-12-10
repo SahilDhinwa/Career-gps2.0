@@ -1,4 +1,6 @@
 type Topic = "sleep" | "sensory" | "digestion" | "movement";
+export type BioSimulatorMode = "modern" | "ayurvedic";
+type DemoMeters = readonly [agni: number, vagal: number, ojas: number, microbiome: number];
 
 type Reference = { label: string; href: string };
 
@@ -18,6 +20,7 @@ type OrganSystem = {
   cx: number;
   cy: number;
   topics: readonly Topic[];
+  demo: { time: string } & Record<BioSimulatorMode, DemoMeters>;
   modern: Perspective;
   ayurvedic: Perspective & { verse?: string };
 };
@@ -33,6 +36,13 @@ export const BIO_TOPICS: readonly { id: Topic; label: string }[] = [
   { id: "sensory", label: "Nose, mouth and eyes" },
 ];
 
+export const DEMO_METER_LABELS = [
+  "Metabolic Fire (Jatharagni)",
+  "Vagal & Nervous Calm (Prana)",
+  "Cellular Immunity (Ojas)",
+  "Mucosal & Gut Microbiome",
+] as const;
+
 export const BIO_SYSTEMS: readonly OrganSystem[] = [
   {
     id: "pineal",
@@ -42,6 +52,7 @@ export const BIO_SYSTEMS: readonly OrganSystem[] = [
     cx: 150,
     cy: 48,
     topics: ["sleep"],
+    demo: { time: "04:30 AM – 06:00 AM", modern: [45, 25, 40, 55], ayurvedic: [88, 95, 92, 85] },
     modern: {
       title: "Snoozing the alarm and checking your phone",
       subtitle: "The body clock, wake time and light exposure",
@@ -66,6 +77,7 @@ export const BIO_SYSTEMS: readonly OrganSystem[] = [
     cx: 150,
     cy: 72,
     topics: ["sensory"],
+    demo: { time: "06:00 AM", modern: [55, 35, 45, 20], ayurvedic: [85, 92, 90, 98] },
     modern: {
       title: "Dry air, dust and mouthrinse",
       subtitle: "Nasal irritation and oral hygiene are separate questions",
@@ -97,6 +109,7 @@ export const BIO_SYSTEMS: readonly OrganSystem[] = [
     cx: 132,
     cy: 60,
     topics: ["sensory"],
+    demo: { time: "07:30 AM", modern: [60, 30, 45, 65], ayurvedic: [90, 94, 92, 88] },
     modern: {
       title: "A very hot shower and prolonged screen use",
       subtitle: "Heat exposure and eye comfort",
@@ -124,6 +137,7 @@ export const BIO_SYSTEMS: readonly OrganSystem[] = [
     cx: 150,
     cy: 175,
     topics: ["digestion"],
+    demo: { time: "05:00 AM & Meal Times", modern: [22, 40, 38, 35], ayurvedic: [98, 88, 94, 92] },
     modern: {
       title: "Iced water or cold brew on an empty stomach",
       subtitle: "What beverage temperature studies measured",
@@ -155,6 +169,7 @@ export const BIO_SYSTEMS: readonly OrganSystem[] = [
     cx: 115,
     cy: 135,
     topics: ["movement"],
+    demo: { time: "07:00 AM", modern: [50, 20, 28, 50], ayurvedic: [95, 90, 96, 88] },
     modern: {
       title: "High-intensity exercise and antiperspirants",
       subtitle: "Training effort and sweat reduction are separate effects",
@@ -185,6 +200,7 @@ export const BIO_SYSTEMS: readonly OrganSystem[] = [
     cx: 150,
     cy: 330,
     topics: ["sleep", "digestion"],
+    demo: { time: "10:00 PM", modern: [30, 18, 35, 40], ayurvedic: [90, 98, 96, 90] },
     modern: {
       title: "Late meals and evening screen use",
       subtitle: "Reflux symptoms and sleep timing",

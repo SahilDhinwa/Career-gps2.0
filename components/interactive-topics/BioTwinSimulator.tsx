@@ -4,18 +4,20 @@ import { useId, useState } from "react";
 import Link from "next/link";
 import { Activity, ArrowLeft, ArrowRight, Brain, CheckCircle2, Sparkles } from "lucide-react";
 import { BIO_SIMULATOR_TITLE } from "@/lib/content/bio-simulator";
-import { BIO_SYSTEMS, BIO_TOPICS } from "./bio-simulator-data";
-
-type Mode = "modern" | "ayurvedic";
+import { BIO_SYSTEMS, BIO_TOPICS, DEMO_METER_LABELS, type BioSimulatorMode } from "./bio-simulator-data";
 
 export function BioTwinSimulator({ experimental = false }: { experimental?: boolean }) {
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
-  const [mode, setMode] = useState<Mode>("ayurvedic");
+  const [mode, setMode] = useState<BioSimulatorMode>("ayurvedic");
   const glowId = useId();
+  const demoHeadingId = useId();
+  const mapLegendId = useId();
 
   const activeOrgan = BIO_SYSTEMS[selectedIndex];
   const activeData = activeOrgan[mode];
   const isAyurvedic = mode === "ayurvedic";
+  const highlightsFootLink = activeOrgan.id === "ocular" || activeOrgan.id === "plantar";
+  const meterColor = isAyurvedic ? "bg-gradient-to-r from-[#e5c17b] to-emerald-400" : "bg-gradient-to-r from-rose-500 to-orange-500";
 
   const handleSelectOrgan = (index: number) => {
     setSelectedIndex(index);
@@ -23,7 +25,7 @@ export function BioTwinSimulator({ experimental = false }: { experimental?: bool
 
   return (
     <div data-page-main="" className="min-h-screen bg-[#070d0a] text-[#f4f1ea] selection:bg-[#d4af37] selection:text-black pb-16">
-      <header className="border-b border-white/10 bg-[#070d0a]/90 backdrop-blur-md">
+      <header className="border-b border-white/10 bg-[#070d0a]/90 backdrop-blur-md lg:sticky lg:top-[4.3125rem] lg:z-40">
         <div className="site-container-wide flex flex-wrap items-center justify-between gap-3 py-3.5">
           <div className="flex flex-wrap items-center gap-3">
             <Link
@@ -125,12 +127,13 @@ export function BioTwinSimulator({ experimental = false }: { experimental?: bool
             </div>
 
             {/* Interactive SVG Human Silhouette + Nadi Pathways */}
-            <div className="relative my-2 flex items-center justify-center">
+            <div className="relative my-2 flex flex-col items-center justify-center">
               <svg
                 viewBox="0 0 300 370"
                 className="w-full max-w-[270px] h-[310px] sm:h-[340px] select-none"
                 role="group"
                 aria-label="Interactive body map"
+                aria-describedby={mapLegendId}
               >
                 <defs>
                   <radialGradient id={glowId} cx="50%" cy="50%" r="50%">
@@ -185,10 +188,16 @@ export function BioTwinSimulator({ experimental = false }: { experimental?: bool
                   opacity="0.5"
                 />
 
-                {/* Illustrated classical association, identified in the lesson text. */}
-                {isAyurvedic && activeOrgan.id === "plantar" && (
-                  <path d="M150 330 C95 260 95 120 132 60" fill="none" stroke="#34d399" strokeWidth="2" strokeDasharray="3 5" opacity="0.7" />
-                )}
+                <path
+                  data-foot-eye-illustration=""
+                  d="M150 330 C95 260 95 120 132 60"
+                  fill="none"
+                  stroke={isAyurvedic ? "#34d399" : "#fb7185"}
+                  strokeWidth={highlightsFootLink ? 2.5 : 1}
+                  strokeDasharray="3 5"
+                  opacity={highlightsFootLink ? 0.85 : 0.2}
+                  aria-hidden="true"
+                />
 
                 {/* Interactive Organ Nodes */}
                 {BIO_SYSTEMS.map((sys, idx) => {
@@ -239,9 +248,34 @@ export function BioTwinSimulator({ experimental = false }: { experimental?: bool
                   );
                 })}
               </svg>
+              <p id={mapLegendId} className="text-center text-xs leading-relaxed text-white/65">
+                The dashed curve illustrates a traditional association between foot massage and vision.
+              </p>
             </div>
 
-            <div className="bg-black/40 border border-white/10 rounded-2xl p-4 space-y-2.5 z-10">
+            <section aria-labelledby={demoHeadingId} className="z-10 space-y-3 rounded-2xl border border-white/10 bg-black/40 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-1">
+                <h2 id={demoHeadingId} className="text-[11px] font-bold uppercase tracking-wider text-white/75">Bio-telemetry demo</h2>
+                <span className="text-xs font-semibold text-[#e5c17b]">Example time · {activeOrgan.demo.time}</span>
+              </div>
+              <p className="text-xs leading-relaxed text-white/65">The original meters animate using fixed, fictional scores from the prototype.</p>
+              {DEMO_METER_LABELS.map((label, index) => {
+                const value = activeOrgan.demo[mode][index];
+                return (
+                  <div key={label}>
+                    <div aria-hidden="true" className="mb-1 flex justify-between gap-2 text-xs font-bold text-white/85">
+                      <span>{label}</span>
+                      <span className={isAyurvedic ? "text-emerald-300" : "text-rose-300"}>{value}%</span>
+                    </div>
+                    <div role="meter" aria-label={`${label} demo score`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} aria-valuetext={`${value} percent, fictional demo score`} className="h-2 overflow-hidden rounded-full bg-white/10">
+                      <div className={`h-full rounded-full motion-safe:transition-[width] motion-safe:duration-500 ${meterColor}`} style={{ width: `${value}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </section>
+
+            <div className="z-10 mt-3 space-y-2.5 rounded-2xl border border-white/10 bg-black/40 p-4">
               <h2 className="text-[11px] font-bold uppercase tracking-wider text-white/70">Study topics</h2>
               <ul className="space-y-2.5">
                 {BIO_TOPICS.map(({ id, label }) => {
@@ -252,7 +286,7 @@ export function BioTwinSimulator({ experimental = false }: { experimental?: bool
                         <span className="text-white/85">{label}</span>
                         {featured && <span className={isAyurvedic ? "text-emerald-300" : "text-rose-300"}>In this view</span>}
                       </div>
-                      <div aria-hidden="true" className={`h-1.5 rounded-full ${featured ? (isAyurvedic ? "bg-gradient-to-r from-[#e5c17b] to-emerald-400" : "bg-gradient-to-r from-rose-500 to-orange-500") : "bg-white/10"}`} />
+                      <div aria-hidden="true" className={`h-1.5 rounded-full ${featured ? meterColor : "bg-white/10"}`} />
                     </li>
                   );
                 })}
