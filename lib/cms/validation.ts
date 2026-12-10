@@ -1,12 +1,9 @@
 
 import "server-only";
 
-export type CMSKind = "video" | "document";
+import { isVideoPlacement, parseCMSVideo, type VideoPlacement } from "./video";
 
-export type BamsProf =
-  | "prof-1"
-  | "prof-2"
-  | "prof-3";
+export type CMSKind = "video" | "document";
 
 export type CMSDocumentType =
   | "past_paper"
@@ -22,7 +19,7 @@ export type CMSContent =
   | {
       title: string;
       url: string;
-      prof: BamsProf;
+      prof: VideoPlacement;
     }
   | {
       title: string;
@@ -54,12 +51,6 @@ export const CMS_SUBMISSIONS_COLLECTION =
 export const CMS_AUDIT_COLLECTION =
   "admin_audit_logs";
 
-export const CMS_PROFS: readonly BamsProf[] = [
-  "prof-1",
-  "prof-2",
-  "prof-3",
-];
-
 export const CMS_DOCUMENT_TYPES: readonly CMSDocumentType[] = [
   "past_paper",
   "notes",
@@ -82,14 +73,6 @@ export function isCMSKind(
   return (
     value === "video" ||
     value === "document"
-  );
-}
-
-export function isBamsProf(
-  value: unknown
-): value is BamsProf {
-  return CMS_PROFS.some(
-    (prof) => prof === value
   );
 }
 
@@ -122,64 +105,10 @@ export function isCMSDocumentId(
 // URL VALIDATION
 // ------------------------------------------
 
-function validYouTubeId(
-  value: string | null
-): boolean {
-  return (
-    typeof value === "string" &&
-    /^[A-Za-z0-9_-]{11}$/.test(value)
-  );
-}
-
 function validGoogleId(
   value: string
 ): boolean {
   return /^[A-Za-z0-9_-]+$/.test(value);
-}
-
-function validVideoURL(
-  url: URL
-): boolean {
-  const host = url.hostname.toLowerCase();
-  const path = url.pathname;
-
-  if (host === "youtu.be") {
-    return validYouTubeId(
-      path.startsWith("/")
-        ? path.slice(1)
-        : null
-    );
-  }
-
-  const allowedHosts = [
-    "youtube.com",
-    "www.youtube.com",
-    "youtube-nocookie.com",
-    "www.youtube-nocookie.com",
-  ];
-
-  if (!allowedHosts.includes(host)) {
-    return false;
-  }
-
-  if (path === "/watch") {
-    const videoIds =
-      url.searchParams.getAll("v");
-
-    return (
-      videoIds.length === 1 &&
-      validYouTubeId(videoIds[0])
-    );
-  }
-
-  const match = path.match(
-    /^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})\/?$/
-  );
-
-  return (
-    match !== null &&
-    validYouTubeId(match[1])
-  );
 }
 
 function validDocumentURL(
@@ -231,12 +160,8 @@ function validDocumentURL(
   return false;
 }
 
-export function isValidCMSURL(
-  value: unknown,
-  kind: CMSKind
-): value is string {
+function isValidCMSDocumentURL(value: string): boolean {
   if (
-    typeof value !== "string" ||
     value.length === 0 ||
     value.length > 2048 ||
     value !== value.trim()
@@ -265,9 +190,7 @@ export function isValidCMSURL(
       return false;
     }
 
-    return kind === "video"
-      ? validVideoURL(url)
-      : validDocumentURL(url);
+    return validDocumentURL(url);
   } catch {
     return false;
   }
@@ -329,20 +252,20 @@ export function validateCMSContent(
     };
   }
 
-  if (!isValidCMSURL(url, kind)) {
-    return {
-      success: false,
-      error:
-        "Invalid or unsupported resource URL.",
-    };
-  }
-
   if (kind === "video") {
-    if (!isBamsProf(data.prof)) {
+    const video = parseCMSVideo(url);
+    if (!video) {
+      return {
+        success: false,
+        error: "Enter a public Instagram Reel or YouTube video link.",
+      };
+    }
+
+    if (!isVideoPlacement(data.prof)) {
       return {
         success: false,
         error:
-          "Invalid BAMS professional year.",
+          "Select a valid video destination.",
       };
     }
 
@@ -350,9 +273,16 @@ export function validateCMSContent(
       success: true,
       content: {
         title,
-        url,
+        url: video.watchUrl,
         prof: data.prof,
       },
+    };
+  }
+
+  if (!isValidCMSDocumentURL(url)) {
+    return {
+      success: false,
+      error: "Invalid or unsupported resource URL.",
     };
   }
 

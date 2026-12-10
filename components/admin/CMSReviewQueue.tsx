@@ -21,6 +21,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { requestConfirmation } from "@/lib/ui/confirm";
+import { isVideoPlacement, parseCMSVideo, VIDEO_PLACEMENTS } from "@/lib/cms/video";
 
 type SubmissionStatus =
   | "draft"
@@ -252,12 +253,19 @@ export default function CMSReviewQueue({
     }
 
     if (action === "approve") {
+      const publishesVideo = item.kind === "video" && item.operation !== "delete";
       const decision = await requestConfirmation({
         title: "Approve and publish",
         message: approvalMessage(item),
         confirmLabel: "Approve",
+        ...(publishesVideo && {
+          reasonLabel: "Record embedding rights and educational or clinical review (3–1000 characters)",
+          minReasonLength: 3,
+          maxReasonLength: 1000,
+        }),
       });
       if (!decision.confirmed) return;
+      if (publishesVideo) reviewNote = decision.reason;
     }
 
     setBusyId(item.id);
@@ -269,7 +277,7 @@ export default function CMSReviewQueue({
           item.id
         )}`,
         "PATCH",
-        action === "reject"
+        reviewNote
           ? { action, reviewNote }
           : { action }
       )) as {
@@ -426,6 +434,8 @@ export default function CMSReviewQueue({
           {filtered.map((item) => {
             const isDeletion =
               item.operation === "delete";
+            const placement = item.content.prof;
+            const video = item.kind === "video" ? parseCMSVideo(item.content.url) : null;
 
             return (
               <article
@@ -477,6 +487,11 @@ export default function CMSReviewQueue({
                         {item.kind} ·{" "}
                         {item.status}
                       </p>
+                      {item.kind === "video" && isVideoPlacement(placement) && (
+                        <p className="mt-1 text-xs text-zinc-400">
+                          {VIDEO_PLACEMENTS[placement]}{video && ` · ${video.platform}`}
+                        </p>
+                      )}
 
                       {item.content.url && (
                         <a

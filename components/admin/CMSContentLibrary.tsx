@@ -22,9 +22,9 @@ import {
   X,
 } from "lucide-react";
 import { requestConfirmation } from "@/lib/ui/confirm";
+import { parseCMSVideo, VIDEO_PLACEMENTS, type VideoPlacement } from "@/lib/cms/video";
 
 type Kind = "video" | "document";
-type Prof = "prof-1" | "prof-2" | "prof-3";
 type DocType = "past_paper" | "notes" | "template";
 
 type CMSItem = {
@@ -32,7 +32,7 @@ type CMSItem = {
   kind: Kind;
   title: string;
   url: string;
-  prof: Prof | null;
+  prof: VideoPlacement | null;
   type: DocType | null;
   createdAt: string | null;
   updatedAt: string | null;
@@ -61,18 +61,6 @@ type Props = {
   refreshKey?: number;
   onReviewRequested?: () => void;
 };
-
-const PROF_OPTIONS: {
-  value: Prof;
-  label: string;
-}[] = [
-  { value: "prof-1", label: "1st Professional" },
-  { value: "prof-2", label: "2nd Professional" },
-  {
-    value: "prof-3",
-    label: "3rd / Final Professional",
-  },
-];
 
 const DOC_OPTIONS: {
   value: DocType;
@@ -134,11 +122,9 @@ function formatDate(value: string | null) {
 
 function itemCategory(item: CMSItem) {
   if (item.kind === "video") {
-    return (
-      PROF_OPTIONS.find(
-        (option) => option.value === item.prof
-      )?.label ?? "Year not assigned"
-    );
+    const platform = parseCMSVideo(item.url)?.platform;
+    const placement = item.prof ? VIDEO_PLACEMENTS[item.prof] : "Destination unassigned";
+    return platform ? `${placement} · ${platform}` : placement;
   }
 
   return (
@@ -169,7 +155,7 @@ export default function CMSContentLibrary({
   const [editTitle, setEditTitle] = useState("");
   const [editUrl, setEditUrl] = useState("");
   const [editProf, setEditProf] =
-    useState<Prof>("prof-2");
+    useState<VideoPlacement>("prof-2");
   const [editType, setEditType] =
     useState<DocType>("notes");
 
@@ -581,7 +567,7 @@ export default function CMSContentLibrary({
                     htmlFor="edit-prof"
                     className="mb-2 block text-sm text-zinc-300"
                   >
-                    Professional Year
+                    Where the video will appear
                   </label>
 
                   <select
@@ -589,21 +575,14 @@ export default function CMSContentLibrary({
                     value={editProf}
                     onChange={(event) =>
                       setEditProf(
-                        event.target.value as Prof
+                        event.target.value as VideoPlacement
                       )
                     }
                     className={inputClass}
                   >
-                    {PROF_OPTIONS.map(
-                      (option) => (
-                        <option
-                          key={option.value}
-                          value={option.value}
-                        >
-                          {option.label}
-                        </option>
-                      )
-                    )}
+                    {Object.entries(VIDEO_PLACEMENTS).map(([value, label]) => (
+                      <option key={value} value={value}>{label}</option>
+                    ))}
                   </select>
                 </div>
               )}
@@ -636,7 +615,7 @@ export default function CMSContentLibrary({
                   htmlFor="edit-url"
                   className="mb-2 block text-sm text-zinc-300"
                 >
-                  Resource URL
+                  {editing.kind === "video" ? "YouTube or Instagram URL" : "Resource URL"}
                 </label>
 
                 <input

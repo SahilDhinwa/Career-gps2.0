@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, Leaf, Move, Stethoscope } from "lucide-react";
 import { AYURVEDA_BASICS_PATH } from "../../lib/analytics/ayurveda-basics";
+import { AYURVEDA_HISTORY_PATH } from "../../lib/content/ayurveda-history";
 import { isClinicallyApproved, type ClinicalModuleId } from "../../lib/clinical/review-status";
 import { GLOBAL_HUB_DESCRIPTION, GLOBAL_HUB_PATH, GLOBAL_HUB_TITLE, STARTER_REFERENCES } from "../../lib/content/ayurveda-starter";
 import SampleDay from "./_components/SampleDay";
@@ -159,6 +160,9 @@ export default function AyurvedaGlobalPage() {
               </a>
               <Link href={AYURVEDA_BASICS_PATH} className={styles.action + " " + styles.secondaryAction}>
                 Start free lesson
+              </Link>
+              <Link href={AYURVEDA_HISTORY_PATH} className={styles.utilityLink}>
+                Read the history of Ayurveda
               </Link>
             </div>
           </div>

@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 
 import CMSReviewQueue from "@/components/admin/CMSReviewQueue";
+import { parseCMSVideo, VIDEO_PLACEMENTS, type VideoPlacement } from "@/lib/cms/video";
 import CMSContentLibrary from "@/components/admin/CMSContentLibrary";
 import AnalyticsMigrationPanel from "@/components/admin/AnalyticsMigrationPanel";
 import { DINACHARYA_CAMPAIGN_PATH, type AyurvedaBasicsFunnel, type AyurvedaBasicsMetric } from "@/lib/analytics/ayurveda-basics";
@@ -96,11 +97,6 @@ const lessonMetrics: readonly [AyurvedaBasicsMetric, string][] = [
 
 type CMSKind = "video" | "document";
 
-type BamsProf =
-  | "prof-1"
-  | "prof-2"
-  | "prof-3";
-
 type DocumentType =
   | "past_paper"
   | "notes"
@@ -112,24 +108,6 @@ type Notice = {
 };
 
 const PAGE_SIZE = 50;
-
-const PROF_OPTIONS: {
-  value: BamsProf;
-  label: string;
-}[] = [
-  {
-    value: "prof-1",
-    label: "BAMS 1st Professional",
-  },
-  {
-    value: "prof-2",
-    label: "BAMS 2nd Professional",
-  },
-  {
-    value: "prof-3",
-    label: "BAMS 3rd / Final Professional",
-  },
-];
 
 async function apiRequest<T>(
   url: string,
@@ -310,13 +288,14 @@ export default function AdminPage() {
     useState<CMSKind>("video");
 
   const [cmsProf, setCmsProf] =
-    useState<BamsProf>("prof-2");
+    useState<VideoPlacement>("prof-2");
 
   const [cmsTitle, setCmsTitle] =
     useState("");
 
   const [cmsUrl, setCmsUrl] =
     useState("");
+  const videoPlatform = parseCMSVideo(cmsUrl.trim())?.platform;
 
   const [cmsDocType, setCmsDocType] =
     useState<DocumentType>("notes");
@@ -1483,7 +1462,7 @@ export default function AdminPage() {
                     htmlFor="cms-prof"
                     className="mb-2 block text-sm text-zinc-300"
                   >
-                    BAMS Professional Year
+                    Where the video will appear
                   </label>
 
                   <select
@@ -1492,27 +1471,18 @@ export default function AdminPage() {
                     value={cmsProf}
                     onChange={(event) =>
                       setCmsProf(
-                        event.target.value as BamsProf
+                        event.target.value as VideoPlacement
                       )
                     }
                     className={inputClass}
                   >
-                    {PROF_OPTIONS.map(
-                      (option) => (
-                        <option
-                          key={option.value}
-                          value={option.value}
-                        >
-                          {option.label}
-                        </option>
-                      )
-                    )}
+                    {Object.entries(VIDEO_PLACEMENTS).map(([value, label]) => (
+                      <option key={value} value={value}>{label}</option>
+                    ))}
                   </select>
 
                   <p className="mt-2 text-xs text-zinc-500">
-                    After approval, the reel
-                    will appear in the selected
-                    professional dashboard.
+                    An independent reviewer checks the video before it appears on the selected page.
                   </p>
                 </div>
               )}
@@ -1551,7 +1521,7 @@ export default function AdminPage() {
                   className="mb-2 block text-sm text-zinc-300"
                 >
                   {cmsKind === "video"
-                    ? "YouTube URL"
+                    ? "YouTube or Instagram URL"
                     : "Document URL"}
                 </label>
 
@@ -1568,11 +1538,18 @@ export default function AdminPage() {
                   }
                   placeholder={
                     cmsKind === "video"
-                      ? "https://www.youtube.com/watch?v=..."
+                      ? "https://www.instagram.com/reel/…"
                       : "https://..."
                   }
                   className={inputClass}
+                  aria-describedby={cmsKind === "video" ? "cms-video-help" : undefined}
                 />
+                {cmsKind === "video" && (
+                  <p id="cms-video-help" className="mt-2 text-xs text-zinc-400">
+                    Paste a public Instagram Reel, YouTube Short, or YouTube video link with embedding enabled.
+                    {videoPlatform && ` Detected ${videoPlatform}.`}
+                  </p>
+                )}
               </div>
 
               {cmsKind === "document" && (

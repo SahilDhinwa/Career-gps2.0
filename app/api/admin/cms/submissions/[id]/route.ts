@@ -229,7 +229,7 @@ export async function PATCH(
     const action: ReviewAction = data.action;
 
     const allowed =
-      action === "reject"
+      action === "reject" || action === "approve"
         ? ["action", "reviewNote"]
         : ["action"];
 
@@ -322,6 +322,15 @@ export async function PATCH(
           return {
             httpStatus: 409,
             error: "Invalid submission operation.",
+          };
+        }
+
+        const publishesVideo =
+          action === "approve" && kind === "video" && operation !== "delete";
+        if (publishesVideo && (reviewNote.length < 3 || reviewNote.length > 1000)) {
+          return {
+            httpStatus: 400,
+            error: "Record the embedding rights and educational or clinical review (3–1000 characters).",
           };
         }
 
@@ -642,6 +651,7 @@ export async function PATCH(
 
           transaction.create(targetRef, {
             ...validatedContent,
+            ...(publishesVideo && { publicVideoPlacement: validatedContent.prof }),
             status: "published",
             createdAt: now,
             updatedAt: now,
@@ -664,6 +674,7 @@ export async function PATCH(
 
           transaction.update(targetRef, {
             ...validatedContent,
+            ...(publishesVideo && { publicVideoPlacement: validatedContent.prof }),
             status: "published",
             updatedAt: now,
             publishedAt: now,
@@ -689,6 +700,7 @@ export async function PATCH(
         transaction.update(submissionRef, {
           status: "approved",
           targetId,
+          ...(publishesVideo && { reviewNote }),
           reviewedBy: admin.uid,
           reviewedAt: now,
           updatedAt: now,

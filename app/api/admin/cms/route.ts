@@ -14,6 +14,7 @@ import {
 } from "../../../../lib/auth/admin";
 
 import { getAdminDb } from "../../../../lib/firebase-admin";
+import { isVideoPlacement } from "../../../../lib/cms/video";
 
 import {
   CMS_AUDIT_COLLECTION,
@@ -21,7 +22,6 @@ import {
   CMS_SUBMISSIONS_COLLECTION,
   allowedCMSFields,
   hasOnlyCMSFields,
-  isBamsProf,
   isCMSDocumentId,
   isCMSDocumentType,
   isCMSKind,
@@ -220,7 +220,7 @@ export async function GET() {
               : "",
           prof:
             kind === "video" &&
-            isBamsProf(data.prof)
+            isVideoPlacement(data.prof)
               ? data.prof
               : null,
           type:

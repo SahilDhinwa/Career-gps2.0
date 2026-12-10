@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import LessonActions from "./LessonActions";
 import { AYURVEDA_BASICS_PATH } from "../../../lib/analytics/ayurveda-basics";
+import { AYURVEDA_HISTORY_PATH } from "../../../lib/content/ayurveda-history";
 import { STARTER_REFERENCES } from "../../../lib/content/ayurveda-starter";
 import styles from "../global-hub.module.css";
 
@@ -69,6 +70,10 @@ export default function AyurvedaBasicsPage() {
       <Suspense>
         <LessonActions />
       </Suspense>
+
+      <Link href={AYURVEDA_HISTORY_PATH} className={styles.utilityLink + " mt-5 underline underline-offset-4"}>
+        Read the history of Ayurveda
+      </Link>
     </article>
   );
 }
