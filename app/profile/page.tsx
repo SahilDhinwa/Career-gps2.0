@@ -48,6 +48,9 @@ import AccountNotifications from "../../components/AccountNotifications";
 
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
 const MAX_IMAGE_DIMENSION = 250;
+const PROFILE_SHELL = "site-container-wide py-[clamp(1.25rem,2.8vw,2.75rem)]";
+const PROFILE_PANEL = "rounded-xl border border-surfaceBorder bg-surface/90 p-4 shadow-sm sm:p-5 xl:p-6";
+const ACCOUNT_ACTION = "flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-lg px-2.5 py-2.5 text-center text-sm font-bold leading-tight transition-colors";
 
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
@@ -472,10 +475,10 @@ export default function UserProfile() {
 
   if (isLoading || (!user && !isLoggingOut)) {
     return (
-      <div data-page-main="" className="min-h-screen bg-background px-6 py-16">
-        <div className="mx-auto max-w-5xl animate-pulse space-y-8">
-          <div className="h-48 rounded-sm bg-surface/70" />
-          <div className="h-80 rounded-sm bg-surface/70" />
+      <div data-page-main="" className="min-h-screen bg-background">
+        <div className={`${PROFILE_SHELL} animate-pulse space-y-5`}>
+          <div className="h-40 rounded-xl bg-surface/70" />
+          <div className="h-80 rounded-xl bg-surface/70" />
         </div>
       </div>
     );
@@ -503,7 +506,7 @@ export default function UserProfile() {
         <div className="atreya-profile-pattern" />
       )}
 
-      <div className="relative z-10 mx-auto max-w-5xl px-6 py-12 md:py-16">
+      <div className={`${PROFILE_SHELL} relative z-10 [--page-display-size:clamp(1.625rem,3vw,2.25rem)]`}>
         {statusMessage && (
           <div role={statusMessage.type === "error" ? "alert" : "status"} className={`mb-6 rounded-xl border p-4 text-sm font-semibold ${statusMessage.type === "error" ? "border-red-700/40 bg-red-950/10 text-red-600 dark:text-red-300" : "border-emerald-700/40 bg-emerald-950/10 text-successText"}`}>
             {statusMessage.text}
@@ -511,9 +514,9 @@ export default function UserProfile() {
         )}
         <AccountNotifications />
         {/* PROFILE HEADER */}
-        <section className="mb-8 flex flex-col items-center justify-between gap-8 rounded-sm border border-surfaceBorder bg-surface/80 p-6 shadow-xl backdrop-blur-md md:flex-row md:p-10">
-          <div className="flex flex-col items-center gap-6 text-center md:flex-row md:text-left">
-            <div className="relative">
+        <section className={`${PROFILE_PANEL} mb-5 grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] sm:gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-6`}>
+          <div className="flex min-w-0 flex-col items-center gap-3 text-center sm:flex-row sm:gap-4 sm:text-left">
+            <div className="relative shrink-0">
               <button
                 type="button"
                 disabled={isUploading}
@@ -521,7 +524,7 @@ export default function UserProfile() {
                   fileInputRef.current?.click()
                 }
                 aria-label="Change profile picture"
-                className="group relative flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-4 border-surface bg-background shadow-xl disabled:opacity-50"
+                className="group relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-2 border-surface bg-background shadow-md disabled:opacity-50 lg:h-20 lg:w-20"
               >
                 {profilePic ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
@@ -531,7 +534,7 @@ export default function UserProfile() {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <UserRound className="h-12 w-12 text-foreground/30" />
+                  <UserRound className="h-8 w-8 text-foreground/30 lg:h-9 lg:w-9" />
                 )}
 
                 <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
@@ -546,7 +549,7 @@ export default function UserProfile() {
                   fileInputRef.current?.click()
                 }
                 aria-label="Upload profile picture"
-                className="absolute bottom-0 right-0 rounded-full bg-primary p-2 text-white shadow-md"
+                className="absolute -bottom-1 -right-1 rounded-full bg-primary p-2 text-white shadow-md"
               >
                 <Camera size={15} />
               </button>
@@ -560,22 +563,22 @@ export default function UserProfile() {
               />
             </div>
 
-            <div>
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-primary">
+            <div className="min-w-0">
+              <p className="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-primaryText">
                 ATREYA MED SCHOLAR PROFILE
               </p>
 
-              <h1 className="font-heading text-3xl font-bold text-foreground">
+              <h1 className="font-heading font-bold text-foreground">
                 {userData?.displayName ||
                   user?.displayName ||
                   "ATREYA Scholar"}
               </h1>
 
-              <p className="mt-2 break-all text-sm text-foreground/60">
+              <p className="mt-1 text-sm text-foreground/70 [overflow-wrap:anywhere]">
                 {user?.email}
               </p>
 
-              <div className="mt-4 flex flex-wrap justify-center gap-2 md:justify-start">
+              <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
                 <span className="inline-flex items-center gap-2 rounded-sm border border-surfaceBorder bg-background/50 px-3 py-1.5 text-xs font-bold text-foreground/70">
                   <ShieldCheck size={14} />
                   Scholar Account
@@ -596,14 +599,14 @@ export default function UserProfile() {
             </div>
           </div>
 
-          <div className="flex w-full flex-col gap-3 md:w-auto">
+          <div className="grid min-w-0 grid-cols-2 gap-2.5">
             {isVerifiedAdmin && (
               <button
                 type="button"
                 onClick={() => router.push("/admin")}
-                className="flex items-center justify-center gap-2 rounded-sm border border-red-900/50 bg-red-950/30 px-5 py-3 font-bold text-red-500 hover:bg-red-900/40"
+                className={`${ACCOUNT_ACTION} border border-red-800/30 bg-red-900/10 text-red-700 hover:bg-red-900/20 dark:text-red-300 [.batman_&]:text-red-300`}
               >
-                <Terminal size={17} />
+                <Terminal size={16} className="shrink-0" />
                 Batcomputer
               </button>
             )}
@@ -616,12 +619,12 @@ export default function UserProfile() {
                     theme === "dark" ? "light" : "dark"
                   )
                 }
-                className="flex items-center justify-center gap-2 rounded-sm border border-surfaceBorder bg-background/40 px-5 py-3 font-bold text-foreground hover:bg-foreground/5"
+                className={`${ACCOUNT_ACTION} border border-surfaceBorder bg-background/40 text-foreground hover:bg-foreground/5`}
               >
                 {theme === "dark" ? (
-                  <Sun size={17} />
+                  <Sun size={16} className="shrink-0" />
                 ) : (
-                  <Moon size={17} />
+                  <Moon size={16} className="shrink-0" />
                 )}
                 {theme === "dark"
                   ? "Light Mode"
@@ -632,9 +635,9 @@ export default function UserProfile() {
             {!isPremium && (
               <Link
                 href="/pricing"
-                className="flex items-center justify-center gap-2 rounded-sm bg-primary px-5 py-3 font-bold text-white shadow-md hover:bg-primaryHover transition-colors"
+                className={`${ACCOUNT_ACTION} bg-primary text-white hover:bg-primaryHover`}
               >
-                <Sparkles size={17} />
+                <Sparkles size={16} className="shrink-0" />
                 {hasExpiredPass
                   ? "Renew Pro Pass"
                   : "Upgrade to Pro"}
@@ -645,9 +648,9 @@ export default function UserProfile() {
               type="button"
               disabled={isLoggingOut}
               onClick={handleLogout}
-              className="flex items-center justify-center gap-2 rounded-sm border border-surfaceBorder bg-background/40 px-5 py-3 font-bold text-foreground hover:border-red-500/30 hover:text-red-500 disabled:opacity-50"
+              className={`${ACCOUNT_ACTION} border border-surfaceBorder bg-background/40 text-foreground hover:border-red-500/30 hover:text-red-500 disabled:opacity-50`}
             >
-              <LogOut size={17} />
+              <LogOut size={16} className="shrink-0" />
               {isLoggingOut
                 ? "Signing Out..."
                 : "Sign Out"}
@@ -657,11 +660,11 @@ export default function UserProfile() {
 
         {(userData?.audience === "doctor" || userData?.audience === "intern") && (
           <section
-            className="mb-8 rounded-sm border border-surfaceBorder bg-surface/80 p-6 shadow-lg backdrop-blur-md"
+            className={`${PROFILE_PANEL} mb-5`}
             aria-labelledby="clinical-access-heading"
           >
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-              <div>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
                   Professional access
                 </p>
@@ -712,13 +715,13 @@ export default function UserProfile() {
 
         {/* BATMAN OPERATIVE MATRIX */}
         {isBatman && (
-          <section className="mb-8 rounded-sm border border-white/10 border-l-4 border-l-red-500 bg-[#1c1d22]/95 p-6 shadow-2xl">
-            <div className="mb-6 flex items-center gap-2 font-mono text-xs font-bold tracking-[0.2em] text-red-400">
+          <section className="mb-5 rounded-xl border border-white/10 border-l-4 border-l-red-500 bg-[#1c1d22]/95 p-4 shadow-sm sm:p-5 xl:p-6">
+            <div className="mb-4 flex items-center gap-2 font-mono text-xs font-bold tracking-[0.2em] text-red-400">
               <Crosshair size={16} />
               ATREYA OPERATIVE MATRIX
             </div>
 
-            <div className="grid grid-cols-4 gap-3">
+            <div className="grid grid-cols-4 gap-2 sm:gap-3">
               {OPERATIVES.map((operative) => {
                 const Icon = operative.icon;
                 const selected =
@@ -733,14 +736,14 @@ export default function UserProfile() {
                     onClick={() =>
                       setSelectedOperative(operative.id)
                     }
-                    className={`flex flex-col items-center gap-3 rounded-sm border p-3 transition ${
+                    className={`flex min-w-0 flex-col items-center gap-2 rounded-lg border p-2 transition sm:p-3 ${
                       selected
                         ? "border-red-500/40 bg-red-500/10"
                         : "border-white/5 bg-black/20 hover:border-white/20"
                     }`}
                   >
                     <Icon
-                      className={`h-8 w-8 sm:h-12 sm:w-12 ${
+                      className={`h-7 w-7 sm:h-9 sm:w-9 ${
                         selected
                           ? "text-red-400"
                           : "text-zinc-500"
@@ -765,7 +768,7 @@ export default function UserProfile() {
               })}
             </div>
 
-            <div className="mt-6 flex flex-col justify-between gap-4 border-t border-white/10 pt-5 sm:flex-row sm:items-center">
+            <div className="mt-4 flex flex-col justify-between gap-4 border-t border-white/10 pt-4 sm:flex-row sm:items-center">
               <div>
                 <h2 className="font-mono text-sm font-bold uppercase text-white">
                   {activeOperative.name}
@@ -799,13 +802,13 @@ export default function UserProfile() {
         )}
 
         {/* ATREYA LEARNING DASHBOARD */}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-          <div className="space-y-8 lg:col-span-2">
-            <section className="rounded-sm border border-surfaceBorder bg-surface/80 p-6 shadow-lg backdrop-blur-md md:p-8">
-              <div className="mb-6 flex items-center gap-3">
-                <Activity className="h-6 w-6 text-primary" />
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_clamp(18rem,27vw,22rem)] xl:gap-6">
+          <div className="min-w-0 space-y-5 xl:space-y-6">
+            <section className={PROFILE_PANEL}>
+              <div className="mb-4 flex items-center gap-3">
+                <Activity className="h-6 w-6 shrink-0 text-primaryText" />
                 <div>
-                  <h2 className="font-heading text-2xl font-bold text-foreground">
+                  <h2 className="font-heading text-xl font-bold text-foreground sm:text-2xl">
                     My Learning Dashboard
                   </h2>
                   <p className="mt-1 text-sm text-foreground/60">
@@ -814,7 +817,7 @@ export default function UserProfile() {
                 </div>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-2">
                 {LEARNING_MODULES.map((module) => {
                   const Icon = module.icon;
 
@@ -825,25 +828,25 @@ export default function UserProfile() {
                       onClick={() =>
                         router.push(module.href)
                       }
-                      className="group rounded-sm border border-surfaceBorder bg-background/50 p-5 text-left transition hover:border-primary/40 hover:bg-primary/5"
+                      className="group min-w-0 rounded-lg border border-surfaceBorder bg-background/50 p-4 text-left transition hover:border-primary/40 hover:bg-primary/5"
                     >
-                      <div className="mb-4 flex items-center justify-between">
-                        <Icon className="h-7 w-7 text-primary" />
+                      <div className="mb-3 flex items-center justify-between">
+                        <Icon className="h-6 w-6 text-primaryText" />
                         <ArrowUpRight
                           size={17}
                           className="text-foreground/40 transition group-hover:text-primary"
                         />
                       </div>
 
-                      <p className="text-[10px] font-bold tracking-widest text-primary">
+                      <p className="text-[10px] font-bold tracking-widest text-primaryText">
                         {module.tag}
                       </p>
 
-                      <h3 className="mt-2 font-bold text-foreground">
+                      <h3 className="mt-1 font-bold text-foreground">
                         {module.title}
                       </h3>
 
-                      <p className="mt-2 text-sm leading-relaxed text-foreground/60">
+                      <p className="mt-1 text-sm leading-relaxed text-foreground/70">
                         {module.description}
                       </p>
                     </button>
@@ -853,11 +856,11 @@ export default function UserProfile() {
             </section>
 
             {/* ORIGINAL ATREYA PROJECT ASSETS */}
-            <section className="rounded-sm border border-surfaceBorder bg-surface/80 p-6 shadow-lg backdrop-blur-md md:p-8">
-              <div className="mb-6 flex items-center gap-3">
-                <LibraryBig className="h-6 w-6 text-primary" />
+            <section className={PROFILE_PANEL}>
+              <div className="mb-4 flex items-center gap-3">
+                <LibraryBig className="h-6 w-6 shrink-0 text-primaryText" />
                 <div>
-                  <h2 className="font-heading text-2xl font-bold text-foreground">
+                  <h2 className="font-heading text-xl font-bold text-foreground sm:text-2xl">
                     ATREYA Project Assets
                   </h2>
                   <p className="mt-1 text-sm text-foreground/60">
@@ -877,13 +880,13 @@ export default function UserProfile() {
                       onClick={() =>
                         router.push(resource.href)
                       }
-                      className="group flex w-full items-center gap-4 rounded-sm border border-surfaceBorder bg-background/50 p-4 text-left transition hover:border-primary/40"
+                      className="group flex w-full items-center gap-3 rounded-lg border border-surfaceBorder bg-background/50 p-3 text-left transition hover:border-primary/40"
                     >
-                      <div className="rounded-sm bg-primary/10 p-3 text-primary">
+                      <div className="shrink-0 rounded-lg bg-primary/10 p-2.5 text-primaryText">
                         <Icon size={22} />
                       </div>
 
-                      <div className="flex-1">
+                      <div className="min-w-0 flex-1">
                         <h3 className="font-bold text-foreground">
                           {resource.title}
                         </h3>
@@ -895,7 +898,7 @@ export default function UserProfile() {
 
                       <ChevronRight
                         size={18}
-                        className="text-foreground/40 group-hover:text-primary"
+                        className="shrink-0 text-foreground/40 group-hover:text-primary"
                       />
                     </button>
                   );
@@ -905,13 +908,13 @@ export default function UserProfile() {
           </div>
 
           {/* SIDEBAR */}
-          <aside className="space-y-8">
+          <aside className="min-w-0 space-y-5 xl:space-y-6">
             {/* SCHOLAR PASS STATUS CARD */}
-            <section className="rounded-sm border border-surfaceBorder bg-surface/90 p-6 shadow-xl backdrop-blur-md space-y-5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-2.5">
+            <section className={`${PROFILE_PANEL} space-y-4`}>
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <div className="flex min-w-0 items-center gap-2.5">
                   <div
-                    className={`rounded-sm p-2.5 border ${
+                    className={`shrink-0 rounded-lg border p-2.5 ${
                       isPremium
                         ? "border-amber-500/30 bg-amber-500/10 text-amber-500"
                         : "border-surfaceBorder bg-background text-foreground/60"
@@ -930,17 +933,17 @@ export default function UserProfile() {
                 </div>
 
                 {isPremium ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                     <CheckCircle2 size={12} />
                     Active
                   </span>
                 ) : hasExpiredPass ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-rose-500">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-rose-500">
                     <AlertTriangle size={12} />
                     Expired
                   </span>
                 ) : (
-                  <span className="rounded-full border border-surfaceBorder bg-background px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-foreground/60">
+                  <span className="shrink-0 rounded-full border border-surfaceBorder bg-background px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-foreground/60">
                     Free Tier
                   </span>
                 )}
@@ -953,7 +956,7 @@ export default function UserProfile() {
                       <span className="text-foreground/60">
                         Last Pass / Grant
                       </span>
-                      <span className="font-bold text-right text-foreground">
+                      <span className="min-w-0 text-right font-bold text-foreground [overflow-wrap:anywhere]">
                         {premiumPlanName || "ATREYA Scholar Pro"}
                       </span>
                     </div>
@@ -1064,15 +1067,15 @@ export default function UserProfile() {
               )}
             </section>
 
-            <section className="relative overflow-hidden rounded-sm border border-amber-800/30 bg-gradient-to-br from-amber-900 to-black p-8 shadow-2xl dark:from-black dark:to-amber-950">
+            <section className="relative overflow-hidden rounded-xl border border-amber-800/30 bg-gradient-to-br from-amber-900 to-black p-4 shadow-sm sm:p-5 xl:p-6 dark:from-black dark:to-amber-950">
               <div className="relative z-10">
-                <LibraryBig className="mb-4 h-7 w-7 text-amber-400" />
+                <LibraryBig className="mb-3 h-6 w-6 text-amber-400" />
 
-                <h2 className="font-heading text-2xl font-bold text-white">
+                <h2 className="font-heading text-xl font-bold text-white">
                   ATREYA Resource Vault
                 </h2>
 
-                <p className="mt-4 text-sm leading-relaxed text-zinc-300">
+                <p className="mt-2 text-sm leading-relaxed text-zinc-300">
                   Discover BAMS educational materials,
                   clinical resources, and Ayurveda
                   learning content.
@@ -1083,7 +1086,7 @@ export default function UserProfile() {
                   onClick={() =>
                     router.push("/bams-hub")
                   }
-                  className="mt-7 flex w-full items-center justify-between rounded-sm border border-white/20 bg-white/10 px-4 py-4 font-bold text-white hover:bg-white/20"
+                  className="mt-4 flex w-full items-center justify-between gap-2 rounded-lg border border-white/20 bg-white/10 px-3 py-2.5 text-sm font-bold text-white hover:bg-white/20"
                 >
                   Explore Resources
                   <ChevronRight size={18} />
@@ -1091,14 +1094,14 @@ export default function UserProfile() {
               </div>
             </section>
 
-            <section className="rounded-sm border border-surfaceBorder bg-surface/80 p-8 text-center shadow-lg backdrop-blur-md">
-              <ShieldCheck className="mx-auto mb-4 h-10 w-10 text-success" />
+            <section className={`${PROFILE_PANEL} text-center`}>
+              <ShieldCheck className="mx-auto mb-3 h-8 w-8 text-success" />
 
               <h3 className="font-heading text-xl font-bold text-foreground">
                 Secure Scholar Account
               </h3>
 
-              <p className="mt-3 text-sm leading-relaxed text-foreground/60">
+              <p className="mt-2 text-sm leading-relaxed text-foreground/60">
                 Your ATREYA MED account is protected
                 through Firebase Authentication.
                 Administrator access is verified

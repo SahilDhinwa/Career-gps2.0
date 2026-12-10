@@ -38,6 +38,16 @@ test("the profile uses the full viewport and plays the original Batman intro unt
   await expect(page.getByRole("button", { name: "Change profile picture" })).toBeVisible({ timeout: 15_000 });
   await expect(page).toHaveURL(/\/profile$/);
   const navbar = page.getByRole("navigation", { name: "Main navigation" });
+  const profileName = page.getByRole("heading", { name: profile.displayName });
+  const profileHeader = profileName.locator("xpath=ancestor::section[1]");
+  await expect(profileHeader).toBeVisible();
+  expect(await profileName.evaluate((heading) => parseFloat(getComputedStyle(heading).fontSize))).toBeLessThanOrEqual(36);
+  if (testInfo.project.use.viewport?.width === 1280) {
+    const navBounds = await navbar.locator(".site-container-wide").boundingBox();
+    const headerBounds = await profileHeader.boundingBox();
+    expect(headerBounds?.x).toBe(navBounds?.x);
+    expect(headerBounds?.width).toBe(navBounds?.width);
+  }
   if ((page.viewportSize()?.width ?? 0) < 1100) {
     await navbar.getByRole("button", { name: "Open navigation menu" }).click();
   }
