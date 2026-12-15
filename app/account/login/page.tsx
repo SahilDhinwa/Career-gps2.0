@@ -25,7 +25,7 @@ import {
 
 import {
   ArrowRight,
-  Chrome,
+  Globe,
   Lock,
   Mail,
   ShieldCheck,
@@ -433,7 +433,7 @@ function LoginForm() {
         disabled={isLoading}
         className="mb-6 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-surfaceBorder bg-surface px-4 py-3 font-bold text-foreground transition-all hover:bg-background disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <Chrome className="h-5 w-5 text-blue-500" />
+        <Globe className="h-5 w-5 text-blue-500" aria-hidden="true" />
         Continue with Google
       </button>
 
