@@ -1,8 +1,5 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: {
-    useTypeScriptCli: false,
-  },
   async redirects() {
     return [
       { source: "/dincharya", destination: "/dinacharya", permanent: true },
