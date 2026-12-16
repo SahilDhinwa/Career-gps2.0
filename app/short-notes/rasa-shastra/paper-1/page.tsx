@@ -24,8 +24,8 @@ const PAPER1_CHAPTERS: readonly ChapterItem[] = [
   {
     name: "Chapter 2: Paribhasha (Terminology / परिभाषा प्रकरण)",
     marks: "10 Marks",
-    link: "#",
-    status: "Draft",
+    link: "/short-notes/rasa-shastra/paper-1/chapter-2",
+    status: "Active",
   },
   {
     name: "Chapter 3: Adharbhuta Siddhanta (Application of Fundamental Principles)",
