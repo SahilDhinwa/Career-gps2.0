@@ -28,10 +28,10 @@ const PAPER1_CHAPTERS: readonly ChapterItem[] = [
     status: "Active",
   },
   {
-    name: "Chapter 3: Adharbhuta Siddhanta (Application of Fundamental Principles)",
+    name: "Chapter 3: Adharbhuta Siddhanta (आधारभूत सिद्धांत)",
     marks: "5 Marks",
-    link: "#",
-    status: "Draft",
+    link: "/short-notes/rasa-shastra/paper-1/chapter-3",
+    status: "Active",
   },
   {
     name: "Chapter 4: Yantropakaranani - I (Equipments & Machineries)",
