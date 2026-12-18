@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, Instagram, Leaf, Stethoscope, Sun } from "lucide-react";
+import { ArrowUpRight, BookOpen, Camera, Leaf, Stethoscope, Sun } from "lucide-react";
 
 const TOPICS = [
   { kind: "Classical practices", title: "Shirodhara and relaxation research", icon: Leaf },
@@ -27,7 +27,7 @@ export default function LandingReels() {
             rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primaryText hover:underline"
           >
-            <Instagram className="h-4 w-4" aria-hidden="true" /> Open Instagram <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            <Camera className="h-4 w-4" aria-hidden="true" /> Open Instagram <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
         <ul className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-3">
