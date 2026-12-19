@@ -5,130 +5,6 @@ import {
   HandwrittenTitle,
   HandwrittenBox,
 } from "@/components/HandwrittenCanvas";
-import { NAccent, NCard, NList } from "@/components/NoteElements";
-
-const DRAVYA_SANGRAHA = [
-  {
-    point: "संग्रह स्थान",
-    rule: "जाङ्गल, अनूप या साधारण देश — द्रव्य व ऋतु के अनुसार उपयुक्त स्थान चुनना; श्मशान, मार्ग, दोष-दूषित या विषैले स्थान से संग्रह न करना।",
-    examPoint: "स्थान के गुणों का द्रव्य के वीर्य व गुण पर सीधा प्रभाव पड़ता है।",
-  },
-  {
-    point: "संग्रह काल एवं ऋतु",
-    rule: "औषध के अंग (मूल, पत्र, त्वक्, क्षीर, सार, फल, पुष्प) के अनुसार विशिष्ट ऋतु व समय में संग्रह।",
-    examPoint: "सही ऋतु में संग्रहीत द्रव्य में सवीर्यता व गुण सर्वोत्तम होते हैं।",
-  },
-  {
-    point: "भूमि / महाभूत प्राधान्य",
-    rule: "पार्थिव, जलीय, आग्नेय, वायवीय एवं आकाशीय महाभूतों के प्रभाव के आधार पर द्रव्यों की प्रकृति व उपयोगिता समझना।",
-    examPoint: "रस व भैषज्य कल्पना में खनिज व वानस्पतिक द्रव्यों की प्रकृति स्पष्ट होती है।",
-  },
-  {
-    point: "संग्रह के सामान्य नियम",
-    rule: "पूर्ण परिपक्व, स्वच्छ, रोग/कीट-रहित, दोष-रहित द्रव्यों का संग्रह; संग्रहण के समय शुचिता व विधि का पालन।",
-    examPoint: "अयोग्य/अपक्व द्रव्य औषधि की गुणवत्ता घटाते हैं।",
-  },
-] as const;
-
-const SAVEERYATA_AVADHI = [
-  {
-    form: "चूर्ण",
-    shelfLife: "लगभग 2 मास",
-    examPoint: "नमी व हवा से बचाकर रखना आवश्यक।",
-  },
-  {
-    form: "गुटिका / वटी",
-    shelfLife: "लगभग 1 वर्ष",
-    examPoint: "शुष्क व वायुरोधी पात्र में सुरक्षित रखें।",
-  },
-  {
-    form: "अवलेह",
-    shelfLife: "लगभग 1 वर्ष",
-    examPoint: "गुड़ या शर्करा के सही पाक पर निर्भर।",
-  },
-  {
-    form: "घृत / तैल (स्नेह कल्पना)",
-    shelfLife: "लगभग 1 वर्ष 4 मास",
-    examPoint: "मूर्छना व उचित संग्रहण से स्थायित्व बढ़ता है।",
-  },
-  {
-    form: "आसव / अरिष्ट (संधान कल्पना)",
-    shelfLife: "पुराने होने पर गुण बढ़ते हैं",
-    examPoint: "संधान पूर्ण होने के बाद समय के साथ गुण वृद्धि मानी जाती है।",
-  },
-  {
-    form: "धातु / खनिज / भस्म / रस योग",
-    shelfLife: "दीर्घकालीन / अधिक समय तक प्रभावशाली",
-    examPoint: "उचित संग्रहण व नमी से बचाव के साथ लंबे समय तक उपयोगी।",
-  },
-  {
-    form: "आधुनिक / AFI दृष्टिकोण",
-    shelfLife: "निर्माण तिथि, पैकिंग, संग्रहण स्थिति व Stability के आधार पर निर्धारित",
-    examPoint: "AFI एवं वर्तमान नियमों के अनुसार लेबल व Expiry/Use-before मानकों का पालन।",
-  },
-] as const;
-
-const AUSHADHA_MATRA = [
-  {
-    factor: "व्याधि बल एवं दोष बल",
-    rule: "रोग व दोषों की तीव्रता के अनुसार मात्रा कम या अधिक करना।",
-    examPoint: "तीव्र व्याधि में वैद्यकीय विवेक से मात्रा समायोजन।",
-  },
-  {
-    factor: "रोगी बल एवं अग्नि बल",
-    rule: "रोगी की शारीरिक शक्ति व पाचन अग्नि के अनुसार मात्रा तय करना।",
-    examPoint: "मन्दाग्नि व दुर्बल रोगी में अल्प मात्रा।",
-  },
-  {
-    factor: "वय (आयु) एवं प्रकृति",
-    rule: "बाल, युवा, वृद्ध अवस्था तथा वात-पित्त-कफ प्रकृति के अनुसार समायोजन।",
-    examPoint: "बच्चों व वृद्धों में संवेदनशीलता के अनुरूप मात्रा।",
-  },
-  {
-    factor: "कल्पना भेद",
-    rule: "चूर्ण, वटी, क्वाथ, अवलेह, स्नेह, रसौषधि आदि के अनुसार विशिष्ट मात्रा।",
-    examPoint: "रस व धातु योगों की मात्रा अपेक्षाकृत सूक्ष्म व नियंत्रित होती है।",
-  },
-] as const;
-
-const ANUPANA_SAHAPANA = [
-  {
-    term: "अनुपान",
-    meaning:
-      "औषधि सेवन के बाद (या साथ) पिया या लिया जाने वाला द्रव/द्रव्य (जैसे: उष्ण जल, मधु, घृत, दुग्ध, क्वाथ, तक्र)।",
-    benefit:
-      "औषधि की क्रियाशीलता बढ़ाना, अवशोषण व रस-धातु तक पहुँच सुगम बनाना, दोष शमन।",
-  },
-  {
-    term: "सहपान",
-    meaning: "औषधि के साथ मिलाकर या साथ में लिया जाने वाला द्रव्य।",
-    benefit:
-      "औषधि की तीक्ष्णता कम करना, स्वाद/ग्रहण योग्य बनाना व विशिष्ट कर्म को साधना।",
-  },
-  {
-    term: "चयन के आधार",
-    meaning: "दोष, व्याधि, ऋतु, अग्नि तथा औषधि के गुणों के अनुसार अनुपान का चयन।",
-    benefit: "गलत अनुपान से लाभ कम हो सकता है या दोष बढ़ सकते हैं।",
-  },
-] as const;
-
-const SEVANA_KALA = [
-This PDF matches **Paper 1, Chapter 3 (*Adharbhuta Siddhanta / आधारभूत सिद्धांत* — 5 Marks)** from the NCISM `AyUG-RB` syllabus, covering the five core exam areas: *Dravya Sangraha*, *Saveeryata Avadhi*, *Aushadha Matra*, *Anupana & Sahapana*, and *Sevana Kala*[cite: 12, 131, 132, 133, 134]. I fixed two minor PDF typos (`उपयोग्य` → `उपयोगी` and `लाग लाभ` → `लाभ`) in the code below[cite: 132, 133].
-
-*(Note: Four short NCISM sub-points—**Dwiguna Mana / Ardra-Shushka rule**, **Anukta-Visheshokta Grahana**, **Aushadha Namakarana**, and **Yougika Dravya Siddhanta**—are not in this PDF[cite: 12, 131, 132, 133, 134]. Let me know if you want a quick bonus card added for those later.)*
-
----
-
-### 1. Create New File: `app/short-notes/rasa-shastra/paper-1/chapter-3/page.tsx`
-
-```tsx
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import {
-  HandwrittenCanvas,
-  HandwrittenTitle,
-  HandwrittenBox,
-} from "@/components/HandwrittenCanvas";
 import { NAccent, NCard, NList, NText } from "@/components/NoteElements";
 
 const DRAVYA_SANGRAHA = [
@@ -283,8 +159,11 @@ export default function RasaShastraPaper1Chapter3Notes() {
   return (
     <HandwrittenCanvas layout="chapter">
       <div className="mb-6">
-        <Link className="inline-flex items-center gap-2 font-sans text-base font-bold text-[var(--theme-text)] opacity-75 transition-colors hover:text-[var(--theme-accent)] hover:opacity-100" href="/short-notes/rasa-shastra/paper-1">
-          <ArrowLeft className="h-5 w-5"/> Back to Paper 1 Syllabus
+        <Link
+          href="/short-notes/rasa-shastra/paper-1"
+          className="inline-flex items-center gap-2 font-sans text-base font-bold text-[var(--theme-text)] opacity-75 transition-colors hover:text-[var(--theme-accent)] hover:opacity-100"
+        >
+          <ArrowLeft className="h-5 w-5" /> Back to Paper 1 Syllabus
         </Link>
       </div>
 
@@ -462,7 +341,10 @@ export default function RasaShastraPaper1Chapter3Notes() {
         {/* परीक्षा के लिए त्वरित रिवीजन */}
         <section>
           <div className="mb-4 flex items-center gap-4">
-            <HandwrittenBox borderColor="border-[var(--theme-accent)]" textColor="text-[var(--theme-accent)]">
+            <HandwrittenBox
+              borderColor="border-[var(--theme-accent)]"
+              textColor="text-[var(--theme-accent)]"
+            >
               परीक्षा के लिए त्वरित रिवीजन (5 Marks · MCQ + SAQ)
             </HandwrittenBox>
             <div className="flex-grow border-b-2 border-dashed border-[var(--theme-border)] opacity-60" />
@@ -491,10 +373,16 @@ export default function RasaShastraPaper1Chapter3Notes() {
 
         {/* Chapter Navigation */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-dashed border-[var(--theme-border)]/60 pt-6 font-sans text-sm font-bold">
-          <Link className="text-[var(--theme-text)] opacity-80 transition-colors hover:text-[var(--theme-accent)] hover:opacity-100" href="/short-notes/rasa-shastra/paper-1/chapter-2">
+          <Link
+            href="/short-notes/rasa-shastra/paper-1/chapter-2"
+            className="text-[var(--theme-text)] opacity-80 transition-colors hover:text-[var(--theme-accent)] hover:opacity-100"
+          >
             ← Chapter 2: परिभाषा प्रकरण
           </Link>
-          <Link className="text-[var(--theme-accent)] hover:underline" href="/short-notes/rasa-shastra/paper-1">
+          <Link
+            href="/short-notes/rasa-shastra/paper-1"
+            className="text-[var(--theme-accent)] hover:underline"
+          >
             All Paper 1 Chapters →
           </Link>
         </div>
