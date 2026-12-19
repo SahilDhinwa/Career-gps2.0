@@ -33,11 +33,11 @@ const PAPER1_CHAPTERS: readonly ChapterItem[] = [
     link: "/short-notes/rasa-shastra/paper-1/chapter-3",
     status: "Active",
   },
-  {
-    name: "Chapter 4: Yantropakaranani - I (Equipments & Machineries)",
+ {
+    name: "Chapter 4: Yantropakaranani - I (Equipments & Machineries / यन्त्रोपकरणानि-I)",
     marks: "5 Marks",
-    link: "#",
-    status: "Draft",
+    link: "/short-notes/rasa-shastra/paper-1/chapter-4",
+    status: "Active",
   },
   {
     name: "Chapter 5: Yantropakaranani - II (Puta, Musha, Koshthi, Fuel & Heating Devices)",
