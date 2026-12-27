@@ -289,6 +289,8 @@ export default function RasaShastraPaper1Chapter4Notes() {
 
         {/* 2. शास्त्रीय यन्त्र */}
         <NCard title="2. शास्त्रीय यन्त्र (Classical Yantras — Syllabus List)">
+          <ClassicalYantraGallery />
+
           <div className="overflow-x-auto">
             <table className="w-full min-w-[700px] border-collapse text-left text-base text-[var(--theme-text)]">
               <thead>
