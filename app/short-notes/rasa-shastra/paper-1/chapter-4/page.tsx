@@ -12,100 +12,104 @@ const CLASSICAL_YANTRAS = [
   {
     name: "दोल यन्त्र",
     structure:
-      "द्रव भरे पात्र पर दण्ड रखकर पोटली में बंधे द्रव्य को लटकाना और नीचे से अग्नि देना।",
+      "द्रव भरे पात्र के मुख पर दण्ड रखकर पोटली में बंधे द्रव्य को लटकाना (पेंदे से स्पर्श न हो) और नीचे से अग्नि देना।",
     utility: "स्वेदन (पारद शोधन, विष/खनिज शोधन)",
     correlation: "Steam / Liquid bath digestion / Reflux / Extraction setup",
   },
   {
     name: "वालुका यन्त्र",
-    structure: "बालू (रेत) से भरे पात्र के भीतर औषधि पात्र रखकर अग्नि देना।",
+    structure:
+      "बालू (रेत) से भरे पात्र के भीतर कपड़मिट्टी लिप्त काचकूपी रखकर क्रमशः मन्द, मध्य व तीव्र अग्नि देना।",
     utility: "समान व नियंत्रित ऊष्मा (कूपीपक्व रसायन व पाक)",
     correlation: "Sand bath / Controlled uniform heating bath",
   },
   {
     name: "पुट यन्त्र",
-    structure: "उपलों या ऊष्मा-व्यवस्था के साथ पात्र रखकर पुट पाक करना।",
-    utility: "मारण व भस्म संस्कार के लिए नियंत्रित ऊष्मा",
+    structure:
+      "मिट्टी के दो शरावों के सम्पुट में औषध रखकर संधि-बंधन कर करीषाग्नि (उपलों) या चूल्हे पर पकाना।",
+    utility: "मारण, जारण व भस्म संस्कार के लिए नियंत्रित ऊष्मा",
     correlation: "Muffle furnace / Controlled thermal treatment chamber",
   },
   {
     name: "खल्व यन्त्र",
-    structure: "पत्थर, लोहा या काष्ठ से बना मर्दन पात्र व मूसल।",
-    utility: "मर्दन, कज्जली निर्माण, चूर्ण/कल्क घोटना",
-    correlation: "Mortar & pestle / Triturator / Ball or Edge runner mill",
+    structure: "चिकने पत्थर, लोहा या काष्ठ से बना मर्दन पात्र (खरल) व मूसल।",
+    utility: "मर्दन, भावना, कज्जली निर्माण व सूक्ष्म चूर्ण/कल्क घोटना",
+    correlation: "Mortar & pestle / Triturator / End runner or Ball mill",
   },
   {
     name: "पातन यन्त्र",
-    structure: "ऊर्ध्व, अधः या तिर्यक् पातन हेतु निर्मित पात्र संयोजन।",
-    utility: "ऊर्ध्व पातन, अधः पातन, तिर्यक् पातन",
+    structure: "ऊर्ध्व, अधः या तिर्यक् पातन हेतु निर्मित दो पात्रों का संयोजन।",
+    utility: "ऊर्ध्व पातन, अधः पातन एवं तिर्यक् पातन (पारद संस्कार)",
     correlation: "Sublimation / Distillation / Condensation apparatus",
   },
   {
     name: "दर्वीका यन्त्र",
-    structure: "कछुल / कलछी जैसा पात्र (प्रायः लोहे या तांबे का)।",
-    utility: "द्रव/पाक को चलाना, घोलना या अल्प मात्रा में गरम करना",
+    structure: "कछुल / कलछी जैसा लंबा डण्डा युक्त पात्र (प्रायः लोहे या तांबे का)।",
+    utility: "द्रव/पाक को चलाना, घोलना, भर्जन या अल्प मात्रा में गन्धक/द्रव्य पिघलाना",
     correlation: "Stirrer / Ladle / Mixing & heating scoop",
   },
   {
     name: "उलूखल यन्त्र",
-    structure: "खरल/ओखली जैसा गहरा पात्र व मूसल (कूटने हेतु)।",
-    utility: "कठोर/स्थूल द्रव्यों को कूटकर तोड़ना",
-    correlation: "Pestle & mortar / Impact crusher / Disintegrator",
+    structure: "लोहे या पत्थर की गहरी ओखली (इमामदस्ता) व भारी मूसल।",
+    utility: "कठोर, रेशेदार व स्थूल द्रव्यों को आघात (Impact) द्वारा कूटकर तोड़ना",
+    correlation: "Impact crusher / Disintegrator / Edge runner mill",
   },
   {
     name: "पाताल यन्त्र",
     structure:
-      "दो पात्रों को ऊपर-नीचे रखकर ऊपरी पात्र से नीचे पात्र में अधः पातन करना।",
-    utility: "अधः पातन (जैसे: तैल या वाष्प/द्रव का अधः संग्रहण)",
+      "भूमि में गड़े अधः पात्र पर छिद्रित जाली व उल्टा ऊर्ध्व पात्र रखकर ऊपर से अग्नि देना।",
+    utility: "अधः पातन (भल्लातक तैल, काष्ठ तैल व वाष्प/द्रव का अधः संग्रहण)",
     correlation: "Downward distillation / Pyrolysis collection unit",
   },
   {
     name: "कूपी यन्त्र",
-    structure: "काँच या मिट्टी की लंबी गर्दन वाली कूपी (मृदा-कपड़ा लिप्त)।",
-    utility: "कूपीपक्व रसायन (जैसे: रससिन्दूर, मल्लसिन्दूर) निर्माण",
+    structure: "काँच की लंबी गर्दन वाली बोतल जिस पर 7 स्तर कपड़मिट्टी लेप किया हो।",
+    utility: "कूपीपक्व रसायन (जैसे: रससिन्दूर, मकरध्वज, मल्लसिन्दूर) निर्माण",
     correlation: "Controlled temperature glass/retort heating unit",
   },
   {
     name: "अर्कपातन यन्त्र",
-    structure: "पात्र, नली व ग्राहक पात्र से युक्त आसवन व्यवस्था।",
+    structure: "आसवन पात्र, शीतल जल युक्त वाष्प नली (Condenser) व ग्राहक पात्र की व्यवस्था।",
     utility: "अर्क कल्पना (सुगंधित वाष्प का आसवन व संघनन)",
     correlation: "Distillation plant / Steam distillation & condenser",
   },
   {
     name: "पिठर यन्त्र",
-    structure: "बड़े मिट्टी/धातु के पिठर (पात्र) से युक्त व्यवस्था।",
-    utility: "स्वेदन, क्वाथ/पाक या वाष्प/द्रव संस्कार",
+    structure: "बड़े मिट्टी या धातु के पिठर (घट/पात्र) व ढक्कन से युक्त व्यवस्था।",
+    utility: "स्वेदन, क्वाथ/पाक या बड़े स्तर पर वाष्प व द्रव संस्कार",
     correlation: "Large boiling / steaming vessel / Kettle",
   },
   {
     name: "शराव यन्त्र",
-    structure: "मिट्टी के दो शराव (कटोरे/ढक्कन) को जोड़कर संधि-बंधन करना।",
-    utility: "पुटपाक, मारण, ढक्कन व बंद पाक व्यवस्था",
+    structure: "मिट्टी के दो शराव (कटोरे/ढक्कन) को मुख से मुख मिलाकर संधि-बंधन करना।",
+    utility: "पुटपाक, मारण, भस्म निर्माण व बंद पाक व्यवस्था (शराव सम्पुट)",
     correlation: "Covered crucible / Enclosed heating vessel",
   },
   {
     name: "पालिका यन्त्र",
-    structure: "पालिका (पात्र/यन्त्र) के माध्यम से विशिष्ट पाक/संस्कार।",
-    utility: "विशिष्ट ऊष्मा या द्रव संस्कार",
-    correlation: "Specialized processing vessel",
+    structure:
+      "गोलाकार लौह कटोरी (चषक) जिसमें ऊपर की ओर मुड़ा हुआ लंबा डण्डा जुड़ा हो।",
+    utility: "गन्धक जारण (बलिजारण) तथा अल्प मात्रा में धातु/गन्धक द्रवण व ढालन",
+    correlation: "Specialized heating ladle / Crucible spoon",
   },
   {
     name: "स्थाली यन्त्र",
-    structure: "स्थाली (गहरे पात्र) का ऊष्मा/पाक में उपयोग।",
-    utility: "क्वाथ, पाक, स्वेदन या द्रव गर्म करना",
+    structure: "चौड़े मुख वाला गहरा मिट्टी या तांबे का पात्र (ढक्कन सहित) जिसे नीचे से अग्नि दी जाए।",
+    utility: "ताम्रादि भस्म पाक, क्वाथ, स्नेह पाक व स्वेदन हेतु",
     correlation: "Boiling pan / Steam-jacketed kettle",
   },
   {
     name: "स्वेदन यन्त्र",
-    structure: "द्रव्य को वाष्प या उबलते द्रव के माध्यम से स्वेदित करने की व्यवस्था।",
-    utility: "स्वेदन (शोधन व मृदुकरण)",
+    structure:
+      "जल/द्रव भरे घट के मुख पर वस्त्र बाँधकर उस पर औषध रखना, ऊपर शराव ढककर वाष्प देना।",
+    utility: "वाष्प स्वेदन द्वारा शोधन व द्रव्य मृदुकरण",
     correlation: "Steamer / Autoclave-like steam processing unit",
   },
   {
     name: "विद्याधर यन्त्र",
     structure:
-      "दो पात्रों को जोड़कर ऊपरी भाग से शीतलन व निचले भाग से ऊष्मा देना।",
-    utility: "ऊर्ध्व पातन व विशेष रस संस्कार",
+      "दो समान पात्रों को संधि-बंधित कर ऊपरी पात्र में शीतल जल भरना व निचले पात्र को अग्नि देना।",
+    utility: "हिङ्गुल से पारद निष्कासन, ऊर्ध्व पातन व विशेष रस संस्कार",
     correlation: "Reflux / Sublimation condenser assembly",
   },
 ] as const;
@@ -173,13 +177,14 @@ const MODERN_MACHINERY = [
   },
   {
     machine: "End Runner Machine",
-    principle: "स्थिर पात्र में घूमते/घिसते मूसल (Pestle) द्वारा घर्षण व दाब",
-    role: "खल्व यन्त्र का आधुनिक रूप; मर्दन व महीन पीसना।",
+    principle:
+      "घूमते पात्र (Rotating Mortar) व उस पर टिके भारी मूसल (Eccentric Pestle) द्वारा घर्षण (Attrition) व संपीडन (Crushing)",
+    role: "खल्व यन्त्र का यांत्रिक रूप; निरंतर मर्दन, भावना व महीन पीसना।",
   },
   {
     machine: "Edge Runner Machine",
-    principle: "क्षैतिज आधार पर खड़े भारी पहियों (Rollers) का घूमना",
-    role: "उलूखल/खल्व का बड़े स्तर का रूप; कठोर द्रव्य व मिश्रण।",
+    principle: "क्षैतिज आधार पर खड़े भारी पहियों (Rollers) द्वारा संपीडन व कतरन (Crushing & Shear)",
+    role: "उलूखल/खल्व का बड़े स्तर का रूप; कठोर द्रव्य पीसना व मिश्रण।",
   },
   {
     machine: "Capsule Filling Machine",
@@ -198,7 +203,7 @@ const MODERN_MACHINERY = [
   },
   {
     machine: "Sieves & Meshes",
-    principle: "मानक छिद्र आकार (Mesh number) से कण छानना",
+    principle: "मानक छिद्र आकार (Mesh number — प्रति इंच छिद्र संख्या) से कण छानना",
     role: "कणों का आकार मानकीकरण (Particle size grading)।",
   },
   {
@@ -223,8 +228,8 @@ const MODERN_MACHINERY = [
   },
   {
     machine: "Pyrometer",
-    principle: "तापीय विकिरण (Thermal radiation) या संवेदी मापन",
-    role: "उच्च ताप (भट्टी, पुट, कूपीपक्व आदि) का सटीक मापन।",
+    principle: "तापीय विकिरण (Thermal radiation) या थर्मोकपल (Thermocouple) सिद्धांत",
+    role: "उच्च ताप (भट्टी, पुट, कूपीपक्व व मफल फर्नेस आदि) का सटीक मापन।",
   },
 ] as const;
 
@@ -253,14 +258,16 @@ export default function RasaShastraPaper1Chapter4Notes() {
           <NList className="list-disc">
             <li>
               <NAccent>ऊष्मा स्थानांतरण (Heat Transfer):</NAccent> चालन
-              (Conduction — वालुका/पुट/स्थाली/खल्व-घर्षण), संवहन (Convection —
-              दोल/स्वेदनी/द्रव माध्यम) तथा विकिरण/वाष्पीकरण-संघनन
-              (Distillation/Condensation — अर्कपातन/पातन यन्त्र) पर आधारित।
+              (Conduction — वालुका/पुट/स्थाली यन्त्र), संवहन (Convection —
+              दोल/स्वेदन यन्त्र में द्रव व वाष्प माध्यम), विकिरण (Radiation —
+              पुट/भट्टी) तथा वाष्पीकरण-संघनन (Vaporization &amp; Condensation —
+              अर्कपातन/पातन यन्त्र) पर आधारित।
             </li>
             <li>
               <NAccent>यांत्रिक बल (Mechanical Forces):</NAccent> संपीडन
-              (Compression), घर्षण (Attrition/Friction), आघात (Impact) तथा कतरन
-              (Shear) द्वारा आकार घटाना, मिश्रण, संपीडन व पातन।
+              (Compression), घर्षण (Attrition/Friction — खल्व/End Runner), आघात
+              (Impact — उलूखल/Disintegrator) तथा कतरन (Shear) द्वारा आकार घटाना,
+              मिश्रण व संपीडन।
             </li>
             <li>
               <NAccent>पात्र-संधि व दाब नियंत्रण (Containment &amp; Vapor Control):</NAccent>{" "}
