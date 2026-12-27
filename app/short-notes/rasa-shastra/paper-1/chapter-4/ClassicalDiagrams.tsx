@@ -14,6 +14,87 @@ const MIN_ZOOM = 1;
 const MAX_ZOOM = 2.5;
 const ZOOM_STEP = 0.25;
 
+/** Realistic multi-layered 3-tongue flame centered at (cx, baseY) rising upward */
+function FlameCluster({
+  cx,
+  baseY,
+  scale = 1,
+}: {
+  cx: number;
+  baseY: number;
+  scale?: number;
+}) {
+  return (
+    <g transform={`translate(${cx}, ${baseY}) scale(${scale})`}>
+      {/* Soft glowing ember bed */}
+      <ellipse cx="0" cy="2.5" rx="23" ry="3.2" fill="#ea580c" fillOpacity="0.24" />
+      <line
+        x1="-17"
+        y1="2.2"
+        x2="17"
+        y2="2.2"
+        stroke="#c2410c"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        opacity="0.7"
+      />
+
+      {/* Outer flame silhouette (vivid orange-red) */}
+      <path
+        d="M -22 0 C -28 -6, -27 -17, -20 -25 C -18 -18, -16 -14, -12 -14 C -12 -24, -6 -32, 1 -38 C 0 -29, 8 -25, 11 -14 C 15 -18, 18 -21, 21 -26 C 26 -18, 27 -6, 22 0 Q 0 5, -22 0 Z"
+        fill="#ea580c"
+        stroke="#c2410c"
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+      />
+
+      {/* Middle flame layer (amber-gold) */}
+      <path
+        d="M -15 0 C -19 -6, -18 -13, -14 -18 C -12 -13, -9 -11, -7 -10 C -7 -18, -3 -24, 1 -29 C 1 -22, 6 -19, 8 -11 C 11 -14, 13 -16, 15 -19 C 18 -13, 19 -6, 15 0 Q 0 3.5, -15 0 Z"
+        fill="#f59e0b"
+      />
+
+      {/* Hot inner core (luminous pale yellow) */}
+      <path
+        d="M -7.5 -0.5 C -10 -5, -8 -12, 0 -19 C 2 -13, 8 -10, 7.5 -0.5 Q 0 2, -7.5 -0.5 Z"
+        fill="#fef08a"
+      />
+
+      {/* Tiny rising sparks */}
+      <circle cx="-9" cy="-31" r="1.3" fill="#f97316" opacity="0.85" />
+      <circle cx="11" cy="-32" r="1.1" fill="#fbbf24" opacity="0.85" />
+    </g>
+  );
+}
+
+/** Single flickering flame tongue for fire-mound surfaces (e.g., Patala Yantra) */
+function SmallFlame({
+  cx,
+  baseY,
+  scale = 1,
+  rotate = 0,
+}: {
+  cx: number;
+  baseY: number;
+  scale?: number;
+  rotate?: number;
+}) {
+  return (
+    <g transform={`translate(${cx}, ${baseY}) rotate(${rotate}) scale(${scale})`}>
+      <path
+        d="M -6.5 0 C -9 -5, -5.5 -11.5, 1 -19 C 1 -13, 6.5 -10, 6.5 0 Q 0 2.2, -6.5 0 Z"
+        fill="#ea580c"
+        stroke="#c2410c"
+        strokeWidth="0.7"
+      />
+      <path
+        d="M -3.5 -0.2 C -4.8 -3.8, -2.5 -8, 0.5 -12.5 C 1 -8.5, 3.8 -6.2, 3.5 -0.2 Q 0 1.2, -3.5 -0.2 Z"
+        fill="#fde047"
+      />
+    </g>
+  );
+}
+
 function DolaYantraSvg() {
   return (
     <svg
@@ -82,22 +163,8 @@ function DolaYantraSvg() {
         strokeWidth="2"
       />
 
-      {/* Flame (Agni) */}
-      <path
-        d="M148 186 Q162 204 156 220 Q148 226 140 220 Q134 204 148 186 Z"
-        fill="var(--theme-accent)"
-        fillOpacity="0.85"
-      />
-      <path
-        d="M126 196 Q135 208 131 220 Q124 224 120 218 Q118 206 126 196 Z"
-        fill="var(--theme-accent)"
-        fillOpacity="0.55"
-      />
-      <path
-        d="M170 196 Q178 206 176 218 Q172 224 165 220 Q161 208 170 196 Z"
-        fill="var(--theme-accent)"
-        fillOpacity="0.55"
-      />
+      {/* Realistic Manda Agni flame */}
+      <FlameCluster cx={148} baseY={223} scale={0.95} />
 
       {/* Pointer lines & Labels */}
       <g stroke="var(--theme-border)" strokeWidth="1.2" strokeDasharray="3 2">
@@ -105,7 +172,7 @@ function DolaYantraSvg() {
         <line x1="204" y1="100" x2="250" y2="100" />
         <line x1="170" y1="128" x2="250" y2="128" />
         <line x1="214" y1="158" x2="250" y2="158" />
-        <line x1="176" y1="208" x2="250" y2="208" />
+        <line x1="175" y1="208" x2="250" y2="208" />
       </g>
       <g fill="var(--theme-text)" fontSize="11.5" fontWeight="700">
         <text x="254" y="64">दण्ड (Rod)</text>
@@ -177,12 +244,8 @@ function ValukaYantraSvg() {
         fillOpacity="0.65"
       />
 
-      {/* Flame below */}
-      <path
-        d="M144 190 Q158 206 152 222 Q144 228 136 222 Q130 206 144 190 Z"
-        fill="var(--theme-accent)"
-        fillOpacity="0.85"
-      />
+      {/* Realistic Kramasha Agni flame */}
+      <FlameCluster cx={144} baseY={226} scale={1.02} />
 
       {/* Labels */}
       <g stroke="var(--theme-border)" strokeWidth="1.2" strokeDasharray="3 2">
@@ -190,7 +253,7 @@ function ValukaYantraSvg() {
         <line x1="196" y1="98" x2="236" y2="98" />
         <line x1="178" y1="130" x2="236" y2="130" />
         <line x1="162" y1="154" x2="236" y2="154" />
-        <line x1="158" y1="208" x2="236" y2="208" />
+        <line x1="173" y1="208" x2="236" y2="208" />
       </g>
       <g fill="var(--theme-text)" fontSize="11.5" fontWeight="700">
         <text x="240" y="58" fill="var(--theme-accent)">काचकूपी मुख</text>
@@ -224,12 +287,18 @@ function PatalaYantraSvg() {
       {/* Cow-dung / Fire mound around upper pot */}
       <path
         d="M52 126 Q56 64 128 38 Q200 64 204 126"
-        fill="var(--theme-accent)"
-        fillOpacity="0.16"
-        stroke="var(--theme-accent)"
+        fill="#ea580c"
+        fillOpacity="0.14"
+        stroke="#ea580c"
         strokeWidth="1.6"
         strokeDasharray="5 3"
       />
+
+      {/* Flickering flame tongues around cow-dung mound */}
+      <SmallFlame cx={68} baseY={92} scale={0.85} rotate={-22} />
+      <SmallFlame cx={96} baseY={58} scale={0.9} rotate={-10} />
+      <SmallFlame cx={160} baseY={58} scale={0.9} rotate={12} />
+      <SmallFlame cx={188} baseY={92} scale={0.85} rotate={24} />
 
       {/* Inverted Upper Pot */}
       <path
@@ -352,12 +421,8 @@ function VidyadharaYantraSvg() {
         fillOpacity="0.45"
       />
 
-      {/* Flame below */}
-      <path
-        d="M138 192 Q152 208 146 222 Q138 228 130 222 Q124 208 138 192 Z"
-        fill="var(--theme-accent)"
-        fillOpacity="0.85"
-      />
+      {/* Realistic Agni / Chulha flame */}
+      <FlameCluster cx={138} baseY={227} scale={0.96} />
 
       {/* Labels */}
       <g stroke="var(--theme-border)" strokeWidth="1.2" strokeDasharray="3 2">
@@ -365,7 +430,7 @@ function VidyadharaYantraSvg() {
         <line x1="201" y1="112" x2="222" y2="112" />
         <line x1="166" y1="124" x2="222" y2="140" />
         <line x1="192" y1="172" x2="222" y2="172" />
-        <line x1="154" y1="210" x2="222" y2="210" />
+        <line x1="165" y1="210" x2="222" y2="210" />
       </g>
       <g fill="var(--theme-text)" fontSize="11.5" fontWeight="700">
         <text x="226" y="72">शीतल जल पात्र</text>
@@ -465,12 +530,8 @@ function ArkapatanaYantraSvg() {
         fillOpacity="0.3"
       />
 
-      {/* Flame below pot */}
-      <path
-        d="M68 178 Q80 194 74 206 Q68 211 62 206 Q56 194 68 178 Z"
-        fill="var(--theme-accent)"
-        fillOpacity="0.85"
-      />
+      {/* Realistic flame below distillation pot */}
+      <FlameCluster cx={68} baseY={210} scale={0.86} />
 
       {/* Condenser water tank */}
       <rect
