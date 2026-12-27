@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, Instagram, Leaf, Stethoscope, Sun } from "lucide-react";
+import { ArrowUpRight, BookOpen, Leaf, Stethoscope, Sun } from "lucide-react";
 
 const TOPICS = [
   { kind: "Classical practices", title: "Shirodhara and relaxation research", icon: Leaf },
@@ -27,7 +27,21 @@ export default function LandingReels() {
             rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primaryText hover:underline"
           >
-            <Instagram className="h-4 w-4" aria-hidden="true" /> Open Instagram <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            <svg
+              viewBox="0 0 24 24"
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="18" height="18" x="3" y="3" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+            </svg>
+            Open Instagram <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
         <ul className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-3">
