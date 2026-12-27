@@ -474,10 +474,10 @@ function ArkapatanaYantraSvg() {
 
       {/* Condenser water tank */}
       <rect
-        x="146"
-        y="78"
-        width="96"
-        height="68"
+        x="140"
+        y="72"
+        width="102"
+        height="70"
         rx="8"
         fill="var(--theme-accent-bg)"
         fillOpacity="0.5"
@@ -485,9 +485,9 @@ function ArkapatanaYantraSvg() {
         strokeWidth="2"
       />
 
-      {/* Vapor tube through condenser */}
+      {/* Vapor tube passing cleanly through condenser into receiver neck */}
       <path
-        d="M68 68 L68 48 L138 48 L266 146"
+        d="M68 68 L68 50 L118 50 L140 86 L242 126 L287 126 L287 154"
         fill="none"
         stroke="var(--theme-accent)"
         strokeWidth="3.2"
@@ -507,13 +507,13 @@ function ArkapatanaYantraSvg() {
         fill="var(--theme-accent)"
         fillOpacity="0.45"
       />
-      <circle cx="287" cy="172" r="2.5" fill="var(--theme-accent)" />
+      <circle cx="287" cy="170" r="2.5" fill="var(--theme-accent)" />
 
       {/* Labels */}
       <g fill="var(--theme-text)" fontSize="11" fontWeight="700" textAnchor="middle">
         <text x="68" y="34">आसवन पात्र</text>
-        <text x="194" y="38" fill="var(--theme-accent)">वाष्प नली (Condenser)</text>
-        <text x="194" y="164">शीतल जल पात्र</text>
+        <text x="191" y="58" fill="var(--theme-accent)">वाष्प नली (Condenser)</text>
+        <text x="191" y="162">शीतल जल पात्र</text>
         <text x="68" y="226" fill="var(--theme-accent)">अग्नि (ऊष्मा)</text>
         <text x="287" y="226" fill="var(--theme-accent)">ग्राहक पात्र (अर्क)</text>
       </g>
