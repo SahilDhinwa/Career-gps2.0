@@ -6,6 +6,7 @@ import {
   HandwrittenBox,
 } from "@/components/HandwrittenCanvas";
 import { NAccent, NCard, NList, NText } from "@/components/NoteElements";
+import { ClassicalYantraGallery } from "./ClassicalDiagrams";
 
 const CLASSICAL_YANTRAS = [
   {
