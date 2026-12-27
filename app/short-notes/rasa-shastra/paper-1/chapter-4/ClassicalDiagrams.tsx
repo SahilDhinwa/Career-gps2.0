@@ -1,24 +1,18 @@
-import React from "react";
+"use client";
 
-type DiagramCardProps = {
-  title: string;
-  caption: string;
-  children: React.ReactNode;
-};
+import React, { useEffect, useRef, useState } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 
-function DiagramCard({ title, caption, children }: DiagramCardProps) {
-  return (
-    <figure className="flex flex-col justify-between rounded-xl border-2 border-dashed border-[var(--theme-border)] bg-[var(--theme-accent-bg)]/30 p-3 sm:p-4">
-      <div className="mb-2 text-center text-sm font-bold text-[var(--theme-accent)]">
-        {title}
-      </div>
-      {children}
-      <figcaption className="mt-2 border-t border-dashed border-[var(--theme-border)]/45 pt-2 text-center text-xs font-semibold text-[var(--theme-text)] opacity-80">
-        {caption}
-      </figcaption>
-    </figure>
-  );
-}
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 2.5;
+const ZOOM_STEP = 0.25;
 
 function DolaYantraSvg() {
   return (
@@ -26,7 +20,7 @@ function DolaYantraSvg() {
       viewBox="0 0 360 240"
       role="img"
       aria-label="दोल यन्त्र (Dola Yantra) नामांकित चित्र"
-      className="mx-auto h-auto w-full max-w-[360px]"
+      className="block h-auto w-full"
     >
       {/* Vessel */}
       <path
@@ -135,7 +129,7 @@ function ValukaYantraSvg() {
       viewBox="0 0 360 240"
       role="img"
       aria-label="वालुका यन्त्र (Valuka Yantra) नामांकित चित्र"
-      className="mx-auto h-auto w-full max-w-[360px]"
+      className="block h-auto w-full"
     >
       {/* Outer Sand Vessel */}
       <path
@@ -215,7 +209,7 @@ function PatalaYantraSvg() {
       viewBox="0 0 360 240"
       role="img"
       aria-label="पाताल यन्त्र (Patala Yantra) नामांकित चित्र"
-      className="mx-auto h-auto w-full max-w-[360px]"
+      className="block h-auto w-full"
     >
       {/* Ground line */}
       <line
@@ -298,7 +292,7 @@ function VidyadharaYantraSvg() {
       viewBox="0 0 360 240"
       role="img"
       aria-label="विद्याधर यन्त्र (Vidyadhara Yantra) नामांकित चित्र"
-      className="mx-auto h-auto w-full max-w-[360px]"
+      className="block h-auto w-full"
     >
       {/* Upper Pot (Cold Water) */}
       <path
@@ -390,7 +384,7 @@ function KhalvaYantraSvg() {
       viewBox="0 0 360 240"
       role="img"
       aria-label="खल्व यन्त्र (Khalva Yantra) नामांकित चित्र"
-      className="mx-auto h-auto w-full max-w-[360px]"
+      className="block h-auto w-full"
     >
       {/* Stone Mortar outer */}
       <path
@@ -454,7 +448,7 @@ function ArkapatanaYantraSvg() {
       viewBox="0 0 360 240"
       role="img"
       aria-label="अर्कपातन यन्त्र (Arkapatana Yantra) नामांकित चित्र"
-      className="mx-auto h-auto w-full max-w-[360px]"
+      className="block h-auto w-full"
     >
       {/* Distillation pot */}
       <path
@@ -533,7 +527,7 @@ function KupiYantraSvg() {
       viewBox="0 0 360 240"
       role="img"
       aria-label="कूपी यन्त्र (Kupi Yantra) नामांकित चित्र"
-      className="mx-auto h-auto w-full max-w-[360px]"
+      className="block h-auto w-full"
     >
       {/* Cork stopper */}
       <rect
@@ -605,7 +599,7 @@ function SharavaSamputaSvg() {
       viewBox="0 0 360 240"
       role="img"
       aria-label="शराव सम्पुट यन्त्र (Sharava Samputa) नामांकित चित्र"
-      className="mx-auto h-auto w-full max-w-[360px]"
+      className="block h-auto w-full"
     >
       {/* Upper inverted saucer */}
       <path
@@ -664,64 +658,303 @@ function SharavaSamputaSvg() {
   );
 }
 
+const CLASSICAL_DIAGRAMS = [
+  {
+    id: "dola-yantra",
+    title: "1. दोल यन्त्र (Dola Yantra)",
+    caption: "उपयोग: स्वेदन — पारद, विष व खनिज शोधन",
+    render: () => <DolaYantraSvg />,
+  },
+  {
+    id: "valuka-yantra",
+    title: "2. वालुका यन्त्र (Valuka Yantra)",
+    caption: "उपयोग: समान ऊष्मा द्वारा कूपीपक्व रसायन निर्माण",
+    render: () => <ValukaYantraSvg />,
+  },
+  {
+    id: "patala-yantra",
+    title: "3. पाताल यन्त्र (Patala Yantra)",
+    caption: "उपयोग: अधः पातन — तैल व द्रव संग्रहण",
+    render: () => <PatalaYantraSvg />,
+  },
+  {
+    id: "vidyadhara-yantra",
+    title: "4. विद्याधर यन्त्र (Vidyadhara Yantra)",
+    caption: "उपयोग: ऊर्ध्व पातन व पारद संस्कार",
+    render: () => <VidyadharaYantraSvg />,
+  },
+  {
+    id: "khalva-yantra",
+    title: "5. खल्व यन्त्र (Khalva Yantra)",
+    caption: "उपयोग: मर्दन, कज्जली व सूक्ष्म चूर्ण निर्माण",
+    render: () => <KhalvaYantraSvg />,
+  },
+  {
+    id: "arkapatana-yantra",
+    title: "6. अर्कपातन यन्त्र (Arkapatana Yantra)",
+    caption: "उपयोग: वाष्पीकरण व संघनन द्वारा अर्क कल्पना",
+    render: () => <ArkapatanaYantraSvg />,
+  },
+  {
+    id: "kupi-yantra",
+    title: "7. कूपी यन्त्र (Kupi Yantra)",
+    caption: "उपयोग: रससिन्दूर / मल्लसिन्दूर (कूपीपक्व)",
+    render: () => <KupiYantraSvg />,
+  },
+  {
+    id: "sharava-samputa",
+    title: "8. शराव सम्पुट (Sharava Yantra)",
+    caption: "उपयोग: पुटपाक व भस्म मारण (बंद व्यवस्था)",
+    render: () => <SharavaSamputaSvg />,
+  },
+] as const;
+
 export function ClassicalYantraGallery() {
+  const galleryRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [zoom, setZoom] = useState<number>(MIN_ZOOM);
+  const [modalSurfaceStyle, setModalSurfaceStyle] =
+    useState<React.CSSProperties>({});
+
+  const activeDiagram =
+    activeIndex !== null ? CLASSICAL_DIAGRAMS[activeIndex] : null;
+
+  const openModal = (index: number) => {
+    const canvas = galleryRef.current?.closest("[data-handwritten-canvas]");
+    if (canvas) {
+      const styles = window.getComputedStyle(canvas);
+      setModalSurfaceStyle({
+        backgroundColor: styles.backgroundColor,
+        backgroundImage:
+          styles.backgroundImage !== "none" ? styles.backgroundImage : undefined,
+      });
+    }
+    setZoom(MIN_ZOOM);
+    setActiveIndex(index);
+  };
+
+  const closeModal = () => {
+    setActiveIndex(null);
+    setZoom(MIN_ZOOM);
+  };
+
+  const showPrev = () => {
+    setZoom(MIN_ZOOM);
+    setActiveIndex((prev) =>
+      prev === null
+        ? null
+        : (prev - 1 + CLASSICAL_DIAGRAMS.length) % CLASSICAL_DIAGRAMS.length
+    );
+  };
+
+  const showNext = () => {
+    setZoom(MIN_ZOOM);
+    setActiveIndex((prev) =>
+      prev === null ? null : (prev + 1) % CLASSICAL_DIAGRAMS.length
+    );
+  };
+
+  const zoomIn = () =>
+    setZoom((z) => Math.min(MAX_ZOOM, Number((z + ZOOM_STEP).toFixed(2))));
+
+  const zoomOut = () =>
+    setZoom((z) => Math.max(MIN_ZOOM, Number((z - ZOOM_STEP).toFixed(2))));
+
+  const resetZoom = () => setZoom(MIN_ZOOM);
+
+  useEffect(() => {
+    if (activeIndex === null) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setActiveIndex(null);
+        setZoom(MIN_ZOOM);
+      } else if (event.key === "ArrowLeft") {
+        setZoom(MIN_ZOOM);
+        setActiveIndex((prev) =>
+          prev === null
+            ? null
+            : (prev - 1 + CLASSICAL_DIAGRAMS.length) % CLASSICAL_DIAGRAMS.length
+        );
+      } else if (event.key === "ArrowRight") {
+        setZoom(MIN_ZOOM);
+        setActiveIndex((prev) =>
+          prev === null ? null : (prev + 1) % CLASSICAL_DIAGRAMS.length
+        );
+      } else if (event.key === "+" || event.key === "=") {
+        setZoom((z) => Math.min(MAX_ZOOM, Number((z + ZOOM_STEP).toFixed(2))));
+      } else if (event.key === "-") {
+        setZoom((z) => Math.max(MIN_ZOOM, Number((z - ZOOM_STEP).toFixed(2))));
+      } else if (event.key === "0") {
+        setZoom(MIN_ZOOM);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [activeIndex]);
+
   return (
-    <div className="my-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-      <DiagramCard
-        title="1. दोल यन्त्र (Dola Yantra)"
-        caption="उपयोग: स्वेदन — पारद, विष व खनिज शोधन"
-      >
-        <DolaYantraSvg />
-      </DiagramCard>
+    <div ref={galleryRef}>
+      <p className="mt-4 font-sans text-xs font-semibold text-[var(--theme-text)] opacity-70">
+        किसी भी चित्र पर टैप/क्लिक करके बड़े आकार (Zoom) में नामांकन देखें।
+      </p>
 
-      <DiagramCard
-        title="2. वालुका यन्त्र (Valuka Yantra)"
-        caption="उपयोग: समान ऊष्मा द्वारा कूपीपक्व रसायन निर्माण"
-      >
-        <ValukaYantraSvg />
-      </DiagramCard>
+      <div className="my-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+        {CLASSICAL_DIAGRAMS.map((diagram, index) => (
+          <figure
+            key={diagram.id}
+            className="flex flex-col justify-between rounded-xl border-2 border-dashed border-[var(--theme-border)] bg-[var(--theme-accent-bg)]/30 p-3 transition-colors hover:border-[var(--theme-accent)] sm:p-4"
+          >
+            <button
+              type="button"
+              onClick={() => openModal(index)}
+              aria-label={`ज़ूम करके देखें: ${diagram.title}`}
+              className="group flex w-full cursor-zoom-in flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+            >
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="text-sm font-bold text-[var(--theme-accent)]">
+                  {diagram.title}
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--theme-border)]/70 bg-[var(--theme-accent-bg)] px-2 py-0.5 font-sans text-[11px] font-bold text-[var(--theme-text)] opacity-80 transition-opacity group-hover:border-[var(--theme-accent)] group-hover:text-[var(--theme-accent)] group-hover:opacity-100">
+                  <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
+                  Zoom
+                </span>
+              </div>
 
-      <DiagramCard
-        title="3. पाताल यन्त्र (Patala Yantra)"
-        caption="उपयोग: अधः पातन — तैल व द्रव संग्रहण"
-      >
-        <PatalaYantraSvg />
-      </DiagramCard>
+              <div className="mx-auto w-full max-w-[360px]">
+                {diagram.render()}
+              </div>
+            </button>
 
-      <DiagramCard
-        title="4. विद्याधर यन्त्र (Vidyadhara Yantra)"
-        caption="उपयोग: ऊर्ध्व पातन व पारद संस्कार"
-      >
-        <VidyadharaYantraSvg />
-      </DiagramCard>
+            <figcaption className="mt-2 border-t border-dashed border-[var(--theme-border)]/45 pt-2 text-center text-xs font-semibold text-[var(--theme-text)] opacity-80">
+              {diagram.caption}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
 
-      <DiagramCard
-        title="5. खल्व यन्त्र (Khalva Yantra)"
-        caption="उपयोग: मर्दन, कज्जली व सूक्ष्म चूर्ण निर्माण"
-      >
-        <KhalvaYantraSvg />
-      </DiagramCard>
+      {/* TAP-TO-ZOOM MODAL VIEWER */}
+      {activeDiagram && activeIndex !== null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="yantra-modal-title"
+          onClick={closeModal}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm sm:p-6"
+        >
+          <div
+            onClick={(event) => event.stopPropagation()}
+            style={modalSurfaceStyle}
+            className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border-2 border-[var(--theme-accent)] bg-surface text-[var(--theme-text)] shadow-2xl"
+          >
+            {/* Modal Header */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[var(--theme-border)]/60 bg-[var(--theme-accent-bg)]/45 px-4 py-3">
+              <div className="min-w-0">
+                <span className="block font-sans text-[11px] font-bold uppercase tracking-wider text-[var(--theme-text)] opacity-70">
+                  Diagram {activeIndex + 1} of {CLASSICAL_DIAGRAMS.length}
+                </span>
+                <h3
+                  id="yantra-modal-title"
+                  className="truncate text-base font-bold text-[var(--theme-accent)] sm:text-lg"
+                >
+                  {activeDiagram.title}
+                </h3>
+              </div>
 
-      <DiagramCard
-        title="6. अर्कपातन यन्त्र (Arkapatana Yantra)"
-        caption="उपयोग: वाष्पीकरण व संघनन द्वारा अर्क कल्पना"
-      >
-        <ArkapatanaYantraSvg />
-      </DiagramCard>
+              {/* Zoom & Close Controls */}
+              <div className="flex items-center gap-1.5 font-sans">
+                <button
+                  type="button"
+                  onClick={zoomOut}
+                  disabled={zoom <= MIN_ZOOM}
+                  aria-label="Zoom out"
+                  title="Zoom out (-)"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--theme-border)] bg-[var(--theme-accent-bg)]/60 text-[var(--theme-text)] transition-colors hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ZoomOut className="h-4 w-4" aria-hidden="true" />
+                </button>
 
-      <DiagramCard
-        title="7. कूपी यन्त्र (Kupi Yantra)"
-        caption="उपयोग: रससिन्दूर / मल्लसिन्दूर (कूपीपक्व)"
-      >
-        <KupiYantraSvg />
-      </DiagramCard>
+                <button
+                  type="button"
+                  onClick={resetZoom}
+                  aria-label="Reset zoom"
+                  title="Reset zoom (0)"
+                  className="inline-flex h-9 min-w-[64px] items-center justify-center gap-1 rounded-lg border border-[var(--theme-border)] bg-[var(--theme-accent-bg)]/60 px-2 text-xs font-bold text-[var(--theme-text)] transition-colors hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)]"
+                >
+                  {Math.round(zoom * 100)}%
+                  {zoom > MIN_ZOOM && (
+                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                  )}
+                </button>
 
-      <DiagramCard
-        title="8. शराव सम्पुट (Sharava Yantra)"
-        caption="उपयोग: पुटपाक व भस्म मारण (बंद व्यवस्था)"
-      >
-        <SharavaSamputaSvg />
-      </DiagramCard>
+                <button
+                  type="button"
+                  onClick={zoomIn}
+                  disabled={zoom >= MAX_ZOOM}
+                  aria-label="Zoom in"
+                  title="Zoom in (+)"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--theme-border)] bg-[var(--theme-accent-bg)]/60 text-[var(--theme-text)] transition-colors hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ZoomIn className="h-4 w-4" aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  aria-label="Close diagram viewer"
+                  title="Close (Esc)"
+                  className="ml-1 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--theme-accent)] bg-[var(--theme-accent)]/15 text-[var(--theme-accent)] transition-colors hover:bg-[var(--theme-accent)] hover:text-white"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            {/* Scrollable / Zoomable SVG Stage */}
+            <div className="flex-1 overflow-auto p-3 sm:p-6">
+              <div
+                className="mx-auto transition-[width] duration-200"
+                style={{ width: `${Math.round(zoom * 100)}%`, minWidth: "100%" }}
+              >
+                {activeDiagram.render()}
+              </div>
+            </div>
+
+            {/* Modal Footer with Prev / Next */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-[var(--theme-border)]/60 bg-[var(--theme-accent-bg)]/35 px-4 py-3">
+              <p className="text-xs font-bold text-[var(--theme-text)] opacity-85 sm:text-sm">
+                {activeDiagram.caption}
+              </p>
+
+              <div className="flex items-center gap-2 font-sans">
+                <button
+                  type="button"
+                  onClick={showPrev}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--theme-border)] bg-[var(--theme-accent-bg)]/60 px-3 py-1.5 text-xs font-bold text-[var(--theme-text)] transition-colors hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)]"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  Prev
+                </button>
+                <button
+                  type="button"
+                  onClick={showNext}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--theme-border)] bg-[var(--theme-accent-bg)]/60 px-3 py-1.5 text-xs font-bold text-[var(--theme-text)] transition-colors hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)]"
+                >
+                  Next
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
