@@ -7,6 +7,7 @@ import {
 } from "@/components/HandwrittenCanvas";
 import { NAccent, NCard, NList, NText } from "@/components/NoteElements";
 import { ClassicalYantraGallery } from "./ClassicalDiagrams";
+import { ModernMachineryGallery } from "./ModernDiagrams";
 
 const CLASSICAL_YANTRAS = [
   {
@@ -335,6 +336,8 @@ export default function RasaShastraPaper1Chapter4Notes() {
 
         {/* 3. आधुनिक मशीनें एवं उपकरण */}
         <NCard title="3. आधुनिक मशीनें एवं उपकरण (Modern Machinery & Equipments)">
+          <ModernMachineryGallery />
+
           <div className="overflow-x-auto">
             <table className="w-full min-w-[660px] border-collapse text-left text-base text-[var(--theme-text)]">
               <thead>
